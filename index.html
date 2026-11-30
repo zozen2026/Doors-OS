@@ -3,206 +3,80 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Doors OS v4.0 - Doors Code, 50 Profiles & Zeno AI</title>
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <title>Doors OS v5.0 - Zozen App Launcher</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap');
-
         * { box-sizing: border-box; }
-
-        body {
-            font-family: 'Inter', sans-serif;
-            user-select: none;
-            overflow: hidden;
-            margin: 0;
-            padding: 0;
-            width: 100vw;
-            height: 100vh;
-            transition: background 0.35s ease;
-        }
-
-        .code-font {
-            font-family: 'JetBrains Mono', monospace;
-        }
-
-        body.custom-cursor-active,
-        body.custom-cursor-active * {
-            cursor: none !important;
-        }
-
-        #doors-cursor {
-            position: fixed;
-            top: 0;
-            left: 0;
-            pointer-events: none;
-            z-index: 999999;
-            transform: translate(-3px, -3px);
-            will-change: left, top;
-        }
-
-        #doors-cursor .cursor-ring {
-            position: absolute;
-            top: -8px;
-            left: -8px;
-            width: 22px;
-            height: 22px;
-            border: 1.5px solid rgba(234, 88, 12, 0.5);
-            border-radius: 50%;
-            transition: transform 0.14s ease, border-color 0.14s ease, background 0.14s ease;
-        }
-
-        #doors-cursor.hovering .cursor-ring {
-            transform: scale(1.42);
-            border-color: rgba(234, 88, 12, 0.95);
-            background: rgba(234, 88, 12, 0.14);
-        }
-
-        #doors-cursor.clicking svg {
-            transform: scale(0.86);
-        }
-
-        .desktop-item {
-            position: absolute;
-            width: 96px;
-            padding: 8px 4px;
-            border-radius: 14px;
-            transition: background 0.15s ease, box-shadow 0.15s ease;
-            touch-action: none;
-        }
-
-        .desktop-item:hover {
-            background: rgba(255, 255, 255, 0.32);
-            backdrop-filter: blur(6px);
-        }
-
-        .desktop-item.selected {
-            background: rgba(234, 88, 12, 0.2);
-            box-shadow: inset 0 0 0 1.5px rgba(234, 88, 12, 0.75);
-        }
-
-        .os-window {
-            position: absolute;
-            border-radius: 18px;
-            overflow: hidden;
-            box-shadow: 0 25px 60px -15px rgba(15, 23, 42, 0.38);
-            display: flex;
-            flex-direction: column;
-            min-width: 440px;
-            min-height: 300px;
-            resize: both;
-        }
-
-        .os-window.maximized {
-            top: 8px !important;
-            left: 8px !important;
-            width: calc(100vw - 16px) !important;
-            height: calc(100vh - 76px) !important;
-            resize: none;
-        }
-
-        .dragging-window iframe {
-            pointer-events: none !important;
-        }
-
-        .context-menu {
-            position: fixed;
-            min-width: 245px;
-            z-index: 99990;
-            animation: popIn 0.12s ease-out;
-        }
-
-        @keyframes popIn {
-            from { opacity: 0; transform: scale(0.95); }
-            to { opacity: 1; transform: scale(1); }
-        }
-
-        .submenu-trigger:hover .submenu-panel {
-            display: block;
-        }
-
+        body { font-family: 'Inter', sans-serif; user-select: none; overflow: hidden; margin: 0; width: 100vw; height: 100vh; }
+        .code-font { font-family: 'JetBrains Mono', monospace; }
+        body.custom-cursor-active, body.custom-cursor-active * { cursor: none !important; }
+        #doors-cursor { position: fixed; top: 0; left: 0; pointer-events: none; z-index: 999999; transform: translate(-3px, -3px); }
+        #doors-cursor .cursor-ring { position: absolute; top: -8px; left: -8px; width: 22px; height: 22px; border: 1.5px solid rgba(234,88,12,.5); border-radius: 50%; transition: transform .14s ease, border-color .14s ease, background .14s ease; }
+        #doors-cursor.hovering .cursor-ring { transform: scale(1.42); border-color: rgba(234,88,12,.95); background: rgba(234,88,12,.14); }
+        #doors-cursor.clicking svg { transform: scale(.86); }
+        .desktop-item { position: absolute; width: 96px; padding: 8px 4px; border-radius: 14px; transition: background .15s ease, box-shadow .15s ease; touch-action: none; }
+        .desktop-item:hover { background: rgba(255,255,255,.32); backdrop-filter: blur(6px); }
+        .desktop-item.selected { background: rgba(234,88,12,.2); box-shadow: inset 0 0 0 1.5px rgba(234,88,12,.75); }
+        .os-window { position: absolute; border-radius: 18px; overflow: hidden; box-shadow: 0 25px 60px -15px rgba(15,23,42,.38); display: flex; flex-direction: column; min-width: 440px; min-height: 300px; resize: both; }
+        .os-window.maximized { top: 8px !important; left: 8px !important; width: calc(100vw - 16px) !important; height: calc(100vh - 76px) !important; resize: none; }
+        #external-drop-overlay { position: fixed; inset: 0; z-index: 99995; background: rgba(15,23,42,.55); backdrop-filter: blur(8px); display: none; align-items: center; justify-content: center; pointer-events: none; }
+        #external-drop-overlay.active { display: flex; }
+        #doors-context-menu { position: fixed; z-index: 99990; min-width: 210px; background: rgba(255,255,255,.98); backdrop-filter: blur(16px); border: 1px solid #e2e8f0; border-radius: 16px; box-shadow: 0 20px 45px rgba(15,23,42,.22); padding: 6px; display: none; }
+        #doors-context-menu.active { display: block; }
         ::-webkit-scrollbar { width: 6px; height: 6px; }
-        ::-webkit-scrollbar-track { background: transparent; }
-        ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.65); border-radius: 10px; }
+        ::-webkit-scrollbar-thumb { background: rgba(148,163,184,.65); border-radius: 10px; }
     </style>
 </head>
 <body class="custom-cursor-active relative bg-slate-100 text-slate-800">
 
-    <!-- Custom System Cursor -->
-    <div id="doors-cursor" style="opacity: 0;">
+    <div id="external-drop-overlay">
+        <div class="bg-white/95 border-2 border-dashed border-orange-600 rounded-3xl px-10 py-8 text-center shadow-2xl max-w-md">
+            <div class="w-16 h-16 mx-auto mb-3 rounded-2xl bg-orange-100 text-orange-600 flex items-center justify-center text-3xl"><i class="fa-solid fa-cloud-arrow-down"></i></div>
+            <div class="text-lg font-extrabold text-slate-900">Drop Files or Images Here</div>
+            <p class="text-xs text-slate-500 mt-1">Files and images will be added directly to your Doors desktop.</p>
+        </div>
+    </div>
+
+    <div id="doors-context-menu"></div>
+
+    <div id="doors-cursor" style="opacity:0;">
         <div class="cursor-ring"></div>
-        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" style="filter: drop-shadow(0 2px 4px rgba(0,0,0,0.28)); transition: transform 0.1s ease;">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" style="filter:drop-shadow(0 2px 4px rgba(0,0,0,.28));transition:transform .1s ease;">
             <path d="M4 3L19.5 11.2L12.5 13.3L9.8 20.5L4 3Z" fill="#0f172a" stroke="#ea580c" stroke-width="1.8" stroke-linejoin="round"/>
             <circle cx="9.2" cy="9.2" r="1.5" fill="#fb923c"/>
         </svg>
     </div>
 
-    <!-- Account & Session Screen -->
-    <div id="auth-screen" class="fixed inset-0 z-[90000] hidden items-center justify-center p-4" style="background: radial-gradient(circle at top left, #fff7ed 0%, #f1f5f9 45%, #e2e8f0 100%);">
+    <!-- Auth Screen -->
+    <div id="auth-screen" class="fixed inset-0 z-[90000] hidden items-center justify-center p-4" style="background:radial-gradient(circle at top left,#fff7ed 0%,#f1f5f9 45%,#e2e8f0 100%);">
         <div class="w-full max-w-xl bg-white/92 backdrop-blur-2xl border border-slate-200 rounded-3xl shadow-2xl p-7 max-h-[94vh] overflow-y-auto">
             <div class="flex flex-col items-center text-center mb-5">
-                <div class="w-16 h-16 bg-orange-600 text-white rounded-2xl flex items-center justify-center text-3xl shadow-xl shadow-orange-600/30 mb-3">
-                    <i class="fa-solid fa-door-open"></i>
-                </div>
-                <h1 class="text-2xl font-extrabold text-slate-900">Doors OS v4.0</h1>
-                <p class="text-xs text-slate-500 mt-1">Persistent Session • Doors Code Editor • 50 Custom Profiles • Zeno AI</p>
+                <div class="w-16 h-16 bg-orange-600 text-white rounded-2xl flex items-center justify-center text-3xl shadow-xl shadow-orange-600/30 mb-3"><i class="fa-solid fa-door-open"></i></div>
+                <h1 class="text-2xl font-extrabold text-slate-900">Doors OS v5.0</h1>
+                <p class="text-xs text-slate-500 mt-1">Zozen Apps • Zozen Store • Doors Code</p>
             </div>
-
             <div class="grid grid-cols-2 gap-2 bg-slate-100 p-1 rounded-xl mb-5 text-xs font-bold">
-                <button id="tab-login" onclick="switchAuthTab('login')" class="py-2 rounded-lg bg-white text-orange-600 shadow-sm transition">Sign In</button>
-                <button id="tab-register" onclick="switchAuthTab('register')" class="py-2 rounded-lg text-slate-500 hover:text-slate-800 transition">Create Account</button>
+                <button id="tab-login" type="button" onclick="switchAuthTab('login')" class="py-2 rounded-lg bg-white text-orange-600 shadow-sm">Sign In</button>
+                <button id="tab-register" type="button" onclick="switchAuthTab('register')" class="py-2 rounded-lg text-slate-500 hover:text-slate-800">Create Account</button>
             </div>
-
-            <!-- Login Form -->
             <form id="login-form" onsubmit="handleLogin(event)" class="space-y-3.5 text-xs">
-                <div>
-                    <label class="block font-bold text-slate-700 mb-1">Username</label>
-                    <input type="text" id="login-username" required placeholder="e.g. mustafa" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 focus:outline-none focus:border-orange-500">
-                </div>
-                <div>
-                    <label class="block font-bold text-slate-700 mb-1">Password</label>
-                    <input type="password" id="login-password" required placeholder="••••••••" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 focus:outline-none focus:border-orange-500">
-                </div>
-                <label class="flex items-center gap-2 text-[11px] text-slate-500 pt-1">
-                    <input type="checkbox" id="login-remember" checked class="accent-orange-600 rounded">
-                    <span>Keep session saved automatically</span>
-                </label>
+                <div><label class="block font-bold text-slate-700 mb-1">Username</label><input type="text" id="login-username" required placeholder="e.g. mustafa" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 focus:outline-none focus:border-orange-500"></div>
+                <div><label class="block font-bold text-slate-700 mb-1">Password</label><input type="password" id="login-password" required placeholder="••••••••" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 focus:outline-none focus:border-orange-500"></div>
                 <p id="login-error" class="text-red-600 font-semibold hidden"></p>
-                <button type="submit" class="w-full bg-orange-600 hover:bg-orange-500 text-white font-bold py-3 rounded-xl shadow-lg shadow-orange-600/25 transition text-sm">
-                    Enter Doors OS <i class="fa-solid fa-arrow-right ml-1"></i>
-                </button>
+                <button type="submit" class="w-full bg-orange-600 hover:bg-orange-500 text-white font-bold py-3 rounded-xl shadow-lg text-sm">Enter Doors OS <i class="fa-solid fa-arrow-right ml-1"></i></button>
             </form>
-
-            <!-- Register Form with 50 Profiles, Language & Country -->
             <form id="register-form" onsubmit="handleRegister(event)" class="space-y-3.5 text-xs hidden">
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <div>
-                        <label class="block font-bold text-slate-700 mb-1">Display Name</label>
-                        <input type="text" id="reg-fullname" required placeholder="e.g. Mustafa" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 focus:outline-none focus:border-orange-500">
-                    </div>
-                    <div>
-                        <label class="block font-bold text-slate-700 mb-1">Username</label>
-                        <input type="text" id="reg-username" required placeholder="e.g. mustafa2026" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 focus:outline-none focus:border-orange-500">
-                    </div>
+                    <div><label class="block font-bold text-slate-700 mb-1">Display Name</label><input type="text" id="reg-fullname" required placeholder="e.g. Mustafa" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 focus:outline-none focus:border-orange-500"></div>
+                    <div><label class="block font-bold text-slate-700 mb-1">Username</label><input type="text" id="reg-username" required placeholder="e.g. mustafa2026" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 focus:outline-none focus:border-orange-500"></div>
                 </div>
-
-                <div>
-                    <label class="block font-bold text-slate-700 mb-1">Password</label>
-                    <input type="password" id="reg-password" required minlength="4" placeholder="At least 4 characters" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 focus:outline-none focus:border-orange-500">
-                </div>
-
+                <div><label class="block font-bold text-slate-700 mb-1">Password</label><input type="password" id="reg-password" required minlength="4" placeholder="At least 4 characters" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 focus:outline-none focus:border-orange-500"></div>
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <div>
-                        <label class="block font-bold text-slate-700 mb-1">Preferred Language</label>
-                        <select id="reg-language" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 focus:outline-none focus:border-orange-500"></select>
-                    </div>
-                    <div>
-                        <label class="block font-bold text-slate-700 mb-1">Country of Residence</label>
-                        <select id="reg-country" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 focus:outline-none focus:border-orange-500"></select>
-                    </div>
+                    <div><label class="block font-bold text-slate-700 mb-1">Preferred Language</label><select id="reg-language" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 focus:outline-none focus:border-orange-500"></select></div>
+                    <div><label class="block font-bold text-slate-700 mb-1">Country of Residence</label><select id="reg-country" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 focus:outline-none focus:border-orange-500"></select></div>
                 </div>
-
                 <div>
                     <div class="flex items-center justify-between mb-1.5">
                         <label class="font-bold text-slate-700">Choose Your Doors Profile (50 Custom Profiles)</label>
@@ -211,1565 +85,761 @@
                     <input type="hidden" id="reg-profile-id" value="1">
                     <div id="reg-profiles-grid" class="grid grid-cols-10 gap-1.5 max-h-36 overflow-y-auto p-2 bg-slate-50 border border-slate-200 rounded-2xl"></div>
                 </div>
-
                 <p id="reg-error" class="text-red-600 font-semibold hidden"></p>
-                <button type="submit" class="w-full bg-slate-900 hover:bg-orange-600 text-white font-bold py-3 rounded-xl shadow-lg transition text-sm">
-                    Create Account & Launch Doors <i class="fa-solid fa-user-plus ml-1"></i>
-                </button>
+                <button type="submit" class="w-full bg-slate-900 hover:bg-orange-600 text-white font-bold py-3 rounded-xl shadow-lg text-sm">Create Account & Launch Doors <i class="fa-solid fa-user-plus ml-1"></i></button>
             </form>
-
-            <!-- Saved Accounts -->
-            <div id="saved-accounts-box" class="mt-5 pt-4 border-t border-slate-100 hidden">
-                <p class="text-[11px] font-bold text-slate-500 mb-2">Saved Accounts on This Device:</p>
-                <div id="saved-accounts-list" class="flex flex-wrap gap-2"></div>
-            </div>
         </div>
     </div>
 
-    <!-- Desktop Area -->
     <div id="desktop-area" class="absolute inset-0 bottom-16 z-0 overflow-hidden"></div>
-
-    <!-- Windows Layer -->
     <div id="windows-layer" class="absolute inset-0 bottom-16 pointer-events-none z-20"></div>
 
-    <!-- Doors Start Menu -->
+    <!-- Start Menu -->
     <div id="doors-start-menu" class="fixed bottom-20 left-3 w-[380px] max-w-[94vw] bg-white/95 backdrop-blur-2xl border border-slate-200/90 rounded-2xl shadow-2xl hidden flex-col z-[80000] overflow-hidden">
-        <div class="p-4 bg-gradient-to-r from-orange-600 to-amber-500 text-white flex items-center justify-between">
-            <div class="flex items-center gap-3">
-                <div id="start-user-avatar" class="w-11 h-11 rounded-xl bg-white/20 backdrop-blur flex items-center justify-center text-xl border border-white/30">
-                    <i class="fa-solid fa-user-astronaut"></i>
-                </div>
-                <div>
-                    <div id="start-user-name" class="font-bold text-sm">User</div>
-                    <div id="start-user-meta" class="text-[10px] text-orange-100">Profile #01 • English • Iraq</div>
-                </div>
-            </div>
-            <button onclick="openIframeWindow('settings'); toggleStartMenu(false);" class="w-9 h-9 rounded-xl bg-white/15 hover:bg-white/30 flex items-center justify-center transition" title="Settings">
-                <i class="fa-solid fa-gear"></i>
-            </button>
-        </div>
-
-        <div class="p-3 border-b border-slate-100">
-            <div class="relative">
-                <i class="fa-solid fa-magnifying-glass left-3 top-3 absolute text-slate-400 text-xs"></i>
-                <input type="text" id="start-search-input" oninput="filterStartApps()" placeholder="Search apps, code files, folders..." class="w-full bg-slate-100 border border-slate-200 rounded-xl pl-9 pr-3 py-2 text-xs focus:outline-none focus:border-orange-500">
+        <div class="p-4 bg-gradient-to-r from-orange-600 to-amber-500 text-white flex items-center gap-3">
+            <div id="start-user-avatar" class="w-11 h-11 rounded-xl bg-white/20 flex items-center justify-center text-xl border border-white/30"><i class="fa-solid fa-user-astronaut"></i></div>
+            <div>
+                <div id="start-user-name" class="font-bold text-sm">User</div>
+                <div id="start-user-meta" class="text-[10px] text-orange-100">Profile #01 • English • Iraq</div>
             </div>
         </div>
-
+        <div class="p-3 border-b border-slate-100 relative">
+            <i class="fa-solid fa-magnifying-glass left-6 top-6 absolute text-slate-400 text-xs"></i>
+            <input type="text" id="start-search-input" oninput="filterStartApps()" placeholder="Search apps, files..." class="w-full bg-slate-100 border border-slate-200 rounded-xl pl-9 pr-3 py-2 text-xs focus:outline-none focus:border-orange-500">
+        </div>
         <div class="p-3 max-h-60 overflow-y-auto">
             <div class="text-[11px] font-bold text-slate-400 mb-2 px-1">Installed & Default Apps</div>
             <div id="start-apps-grid" class="grid grid-cols-3 gap-2"></div>
         </div>
-
-        <div class="px-3 pb-3 grid grid-cols-3 gap-1.5 text-[11px] font-bold">
-            <button onclick="createNewItemPrompt('folder', 'desktop'); toggleStartMenu(false);" class="flex items-center justify-center gap-1 bg-amber-50 hover:bg-amber-100 text-amber-700 py-2 rounded-xl border border-amber-200 transition">
-                <i class="fa-solid fa-folder-plus"></i> Folder
-            </button>
-            <button onclick="createNewItemPrompt('code', 'desktop'); toggleStartMenu(false);" class="flex items-center justify-center gap-1 bg-sky-50 hover:bg-sky-100 text-sky-700 py-2 rounded-xl border border-sky-200 transition">
-                <i class="fa-solid fa-code"></i> Code File
-            </button>
-            <button onclick="createNewItemPrompt('html', 'desktop'); toggleStartMenu(false);" class="flex items-center justify-center gap-1 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 py-2 rounded-xl border border-emerald-200 transition">
-                <i class="fa-brands fa-html5"></i> .html
-            </button>
-        </div>
-
         <div class="px-4 py-2.5 bg-slate-50 border-t border-slate-200 flex items-center justify-between text-xs">
-            <button onclick="openIframeWindow('store'); toggleStartMenu(false);" class="text-indigo-600 hover:text-indigo-800 font-bold flex items-center gap-1.5">
-                <i class="fa-solid fa-store"></i> Zozen Store
-            </button>
-            <button onclick="logoutSession()" class="text-red-600 hover:bg-red-50 px-3 py-1.5 rounded-lg font-bold flex items-center gap-1.5 transition">
-                <i class="fa-solid fa-right-from-bracket"></i> Sign Out
-            </button>
+            <div class="flex items-center gap-3">
+                <button type="button" onclick="openNativeStoreWindow();toggleStartMenu(false);" class="text-indigo-600 hover:text-indigo-800 font-bold flex items-center gap-1.5"><i class="fa-solid fa-store"></i> Zozen Store</button>
+                <button type="button" onclick="openSettingsWindow();toggleStartMenu(false);" class="text-slate-600 hover:text-slate-900 font-bold flex items-center gap-1.5"><i class="fa-solid fa-gear"></i> Settings</button>
+            </div>
+            <button type="button" onclick="logoutSession()" class="text-red-600 hover:bg-red-50 px-3 py-1.5 rounded-lg font-bold flex items-center gap-1.5"><i class="fa-solid fa-right-from-bracket"></i> Sign Out</button>
         </div>
     </div>
 
-    <!-- Zozen Search Modal -->
+    <!-- Search Modal -->
     <div id="zozen-search-modal" class="fixed inset-0 bg-slate-900/40 backdrop-blur-sm hidden items-start justify-center pt-20 z-[85000]">
-        <div class="bg-white border border-slate-200 w-[600px] max-w-[94vw] rounded-2xl p-5 shadow-2xl text-slate-800">
+        <div class="bg-white border border-slate-200 w-[600px] max-w-[94vw] rounded-2xl p-5 shadow-2xl">
             <div class="flex items-center justify-between mb-3 pb-2 border-b border-slate-100">
-                <div class="flex items-center gap-2 font-bold text-sm text-orange-600">
-                    <i class="fa-solid fa-bolt"></i> Zozen Sovereign Search Hub
-                </div>
-                <button onclick="toggleZozenSearch()" class="text-slate-400 hover:text-slate-700 text-base"><i class="fa-solid fa-xmark"></i></button>
+                <div class="flex items-center gap-2 font-bold text-sm text-orange-600"><i class="fa-solid fa-bolt"></i> Zozen Search Hub</div>
+                <button type="button" onclick="toggleZozenSearch()" class="text-slate-400 hover:text-slate-700"><i class="fa-solid fa-xmark"></i></button>
             </div>
-            <input type="text" id="zozen-search-input" oninput="executeZozenSearch()" placeholder="Search apps, Zeno AI, Doors Code files, folders..." class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-orange-500 text-slate-800 mb-4">
+            <input type="text" id="zozen-search-input" oninput="executeZozenSearch()" placeholder="Search apps, files..." class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-orange-500 mb-4">
             <div id="zozen-search-results" class="max-h-72 overflow-y-auto space-y-2 text-xs"></div>
         </div>
     </div>
-
-    <!-- Custom Right-Click Context Menu -->
-    <div id="context-menu" class="context-menu hidden bg-white/95 backdrop-blur-xl border border-slate-200 rounded-2xl shadow-2xl py-2 text-xs text-slate-700"></div>
 
     <!-- System Dialog -->
     <div id="system-dialog" class="fixed inset-0 bg-slate-900/40 backdrop-blur-sm hidden items-center justify-center z-[95000] p-4">
         <div class="bg-white border border-slate-200 rounded-2xl shadow-2xl w-full max-w-md overflow-hidden">
             <div class="px-5 py-3.5 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
                 <h3 id="dialog-title" class="font-bold text-sm text-slate-800">System Dialog</h3>
-                <button onclick="closeDialog()" class="w-7 h-7 rounded-lg hover:bg-slate-200 text-slate-500 flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
+                <button type="button" onclick="closeDialog()" class="w-7 h-7 rounded-lg hover:bg-slate-200 text-slate-500 flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
             </div>
             <div id="dialog-body" class="p-5 text-xs"></div>
         </div>
     </div>
 
-    <!-- Taskbar: Orange Open-Door Icon on the Left -->
-    <div id="taskbar" class="h-16 bg-white/85 backdrop-blur-xl border-t border-slate-200/80 px-3 flex items-center justify-between z-[70000] fixed bottom-0 left-0 right-0 text-slate-800 shadow-[0_-4px_25px_rgba(0,0,0,0.06)]">
+    <!-- Taskbar -->
+    <div id="taskbar" class="h-16 bg-white/85 backdrop-blur-xl border-t border-slate-200/80 px-3 flex items-center justify-between z-[70000] fixed bottom-0 left-0 right-0 shadow-[0_-4px_25px_rgba(0,0,0,.06)]">
         <div class="flex items-center gap-2 overflow-x-auto">
-            <button id="doors-start-btn" onclick="toggleStartMenu()" title="Doors Menu" class="w-11 h-11 shrink-0 bg-orange-600 hover:bg-orange-500 active:scale-95 text-white rounded-xl flex items-center justify-center text-xl shadow-lg shadow-orange-600/35 transition">
-                <i class="fa-solid fa-door-open"></i>
-            </button>
-
+            <button id="doors-start-btn" type="button" onclick="toggleStartMenu()" title="Doors Menu" class="w-11 h-11 shrink-0 bg-orange-600 hover:bg-orange-500 text-white rounded-xl flex items-center justify-center text-xl shadow-lg shadow-orange-600/35"><i class="fa-solid fa-door-open"></i></button>
             <div class="h-7 w-[1px] bg-slate-200 mx-0.5 shrink-0"></div>
-
-            <button onclick="openDoorsCodeEditor()" class="h-10 px-3 shrink-0 bg-sky-50 hover:bg-sky-100 border border-sky-200 rounded-xl font-bold flex items-center gap-2 transition text-xs text-sky-900" title="Doors Code Editor">
-                <i class="fa-solid fa-code text-sky-600"></i>
-                <span class="hidden sm:inline">Doors Code</span>
-            </button>
-
-            <button onclick="openInternalChromeWindow('https://www.google.com', 'Google Chrome')" class="h-10 px-3 shrink-0 bg-amber-50 hover:bg-amber-100 border border-amber-200 rounded-xl font-bold flex items-center gap-2 transition text-xs text-slate-800" title="Google Chrome">
-                <i class="fa-brands fa-chrome text-orange-600 text-base"></i>
-                <span class="hidden md:inline">Chrome</span>
-            </button>
-
-            <button onclick="launchApp('zeno_ai')" class="h-10 px-3 shrink-0 bg-violet-50 hover:bg-violet-100 border border-violet-200 rounded-xl font-bold flex items-center gap-2 transition text-xs text-violet-900" title="Zeno AI">
-                <i class="fa-solid fa-sparkles text-violet-600"></i>
-                <span class="hidden lg:inline">Zeno AI</span>
-            </button>
-
-            <button onclick="toggleZozenSearch()" class="h-10 px-3 shrink-0 bg-slate-100 hover:bg-orange-50 hover:text-orange-600 border border-slate-200 rounded-xl font-bold flex items-center gap-2 transition text-xs text-slate-700">
-                <i class="fa-solid fa-magnifying-glass text-orange-600"></i>
-                <span class="hidden xl:inline">Nice Search</span>
-            </button>
-
-            <button onclick="openIframeWindow('store')" class="h-10 px-3 shrink-0 bg-indigo-600 hover:bg-indigo-500 rounded-xl font-bold flex items-center gap-2 shadow-md transition text-white text-xs">
-                <i class="fa-solid fa-store"></i>
-                <span class="hidden xl:inline">Zozen Store</span>
-            </button>
-
-            <button onclick="openIframeWindow('settings')" class="h-10 w-10 shrink-0 bg-slate-800 hover:bg-slate-700 rounded-xl flex items-center justify-center shadow-md transition text-white text-sm" title="Settings">
-                <i class="fa-solid fa-gear"></i>
-            </button>
-
+            <button type="button" onclick="openDoorsCodeEditor()" class="h-10 px-3 shrink-0 bg-sky-50 hover:bg-sky-100 border border-sky-200 rounded-xl font-bold flex items-center gap-2 text-xs text-sky-900"><i class="fa-solid fa-code text-sky-600"></i><span class="hidden sm:inline">Doors Code</span></button>
+            <button type="button" onclick="launchApp('zeno_studio')" class="h-10 px-3 shrink-0 bg-violet-50 hover:bg-violet-100 border border-violet-200 rounded-xl font-bold flex items-center gap-2 text-xs text-violet-900"><i class="fa-solid fa-microchip text-violet-600"></i><span class="hidden lg:inline">Zeno Studio</span></button>
+            <button type="button" onclick="launchApp('google_chrome')" class="h-10 px-3 shrink-0 bg-amber-50 hover:bg-amber-100 border border-amber-200 rounded-xl font-bold flex items-center gap-2 text-xs text-amber-900"><i class="fa-brands fa-chrome text-amber-600"></i><span class="hidden lg:inline">Google Chrome</span></button>
+            <button type="button" onclick="toggleZozenSearch()" class="h-10 px-3 shrink-0 bg-slate-100 hover:bg-orange-50 hover:text-orange-600 border border-slate-200 rounded-xl font-bold flex items-center gap-2 text-xs"><i class="fa-solid fa-magnifying-glass text-orange-600"></i><span class="hidden xl:inline">Search</span></button>
+            <button type="button" onclick="openNativeStoreWindow()" class="h-10 px-3 shrink-0 bg-indigo-600 hover:bg-indigo-500 rounded-xl font-bold flex items-center gap-2 shadow-md text-white text-xs"><i class="fa-solid fa-store"></i><span>Zozen Store</span></button>
+            <button type="button" onclick="openSettingsWindow()" class="h-10 px-3 shrink-0 bg-slate-100 hover:bg-slate-200 border border-slate-200 rounded-xl font-bold flex items-center gap-2 text-xs"><i class="fa-solid fa-gear text-slate-600"></i><span class="hidden xl:inline">Settings</span></button>
             <div id="taskbar-windows" class="flex items-center gap-1.5 ml-2"></div>
         </div>
-
         <div class="flex items-center gap-2 shrink-0">
-            <button onclick="openIframeWindow('settings')" class="hidden md:flex items-center gap-2 bg-slate-100 hover:bg-slate-200/80 border border-slate-200 px-3 py-1.5 rounded-xl transition">
+            <div class="hidden md:flex items-center gap-2 bg-slate-100 border border-slate-200 px-3 py-1.5 rounded-xl">
                 <span id="taskbar-user-name" class="text-xs font-bold text-slate-700">User</span>
                 <span id="taskbar-user-badge" class="w-6 h-6 rounded-lg bg-orange-600 text-white text-xs flex items-center justify-center"><i class="fa-solid fa-user-astronaut"></i></span>
-            </button>
+            </div>
             <div class="bg-slate-100 px-3 py-1.5 rounded-xl border border-slate-200 text-center leading-tight">
-                <div id="clock-time" class="text-xs font-bold text-slate-800">00:00</div>
-                <div id="clock-date" class="text-[9px] text-slate-500">24/11/2026</div>
+                <div id="clock-time" class="text-xs font-bold">00:00</div>
+                <div id="clock-date" class="text-[9px] text-slate-500">30/11/2026</div>
             </div>
         </div>
     </div>
 
     <script>
-        const SUPABASE_URL = "https://lzvtnfdgynwczrkwlwhf.supabase.co";
-        const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imx6dnRuZmRneW53Y3pya3dsd2hmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODkxNDIxMTEsImV4cCI6MjEwNDcxODExMX0.w2hNlJ4SszyMBkUVjr1qiWNTTPxHMHkM9YOFtVP-pVI";
-        const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+        const PROFILE_ICONS = ['fa-user-astronaut','fa-code','fa-bolt','fa-crown','fa-robot','fa-dragon','fa-rocket','fa-ghost','fa-meteor','fa-sparkles'];
+        const PROFILE_COLORS = ['bg-orange-600','bg-indigo-600','bg-emerald-600','bg-rose-600','bg-violet-600','bg-sky-600','bg-amber-600','bg-teal-600','bg-fuchsia-600','bg-slate-800'];
+        const CUSTOM_PROFILES = Array.from({ length: 50 }, (_, i) => ({
+            id: i + 1, name: `Profile #${String(i + 1).padStart(2, '0')}`,
+            icon: PROFILE_ICONS[i % PROFILE_ICONS.length], bg: PROFILE_COLORS[i % PROFILE_COLORS.length]
+        }));
+        const LANGUAGES = ['English', 'Arabic', 'Spanish', 'French', 'German', 'Turkish'];
+        const COUNTRIES = ['Iraq', 'United States', 'United Kingdom', 'Saudi Arabia', 'United Arab Emirates', 'Egypt'];
 
-        // 50 Custom Profiles for Users
-        const PROFILE_ICONS = [
-            'fa-user-astronaut', 'fa-code', 'fa-bolt', 'fa-crown', 'fa-robot', 'fa-dragon', 'fa-rocket', 'fa-ghost', 'fa-meteor', 'fa-sparkles',
-            'fa-shield-halved', 'fa-gamepad', 'fa-headphones', 'fa-laptop-code', 'fa-terminal', 'fa-microchip', 'fa-compass', 'fa-mountain-sun', 'fa-fire', 'fa-snowflake',
-            'fa-moon', 'fa-sun', 'fa-star', 'fa-bolt-lightning', 'fa-atom', 'fa-satellite', 'fa-wand-magic-sparkles', 'fa-chess-knight', 'fa-feather', 'fa-key',
-            'fa-lock', 'fa-eye', 'fa-heart', 'fa-gem', 'fa-trophy', 'fa-medal', 'fa-flag', 'fa-globe', 'fa-earth-americas', 'fa-paper-plane',
-            'fa-camera', 'fa-palette', 'fa-music', 'fa-book', 'fa-graduation-cap', 'fa-briefcase', 'fa-seedling', 'fa-leaf', 'fa-paw', 'fa-cat'
-        ];
-
-        const PROFILE_COLORS = [
-            'bg-orange-600', 'bg-indigo-600', 'bg-emerald-600', 'bg-rose-600', 'bg-violet-600', 'bg-sky-600', 'bg-amber-600', 'bg-teal-600', 'bg-fuchsia-600', 'bg-slate-800'
-        ];
-
-        const CUSTOM_PROFILES = Array.from({ length: 50 }, (_, idx) => {
-            const id = idx + 1;
-            const label = `Profile #${String(id).padStart(2, '0')}`;
-            return {
-                id,
-                name: label,
-                icon: PROFILE_ICONS[idx % PROFILE_ICONS.length],
-                bg: PROFILE_COLORS[idx % PROFILE_COLORS.length]
-            };
-        });
-
-        const LANGUAGES = [
-            'English', 'Arabic', 'Spanish', 'French', 'German', 'Turkish', 'Japanese', 'Korean', 'Portuguese', 'Russian'
-        ];
-
-        const COUNTRIES = [
-            'Iraq', 'United States', 'United Kingdom', 'Saudi Arabia', 'United Arab Emirates', 'Egypt', 'Jordan', 'Germany', 'France', 'Canada', 'Turkey', 'Japan'
+        const PREINSTALLED_CATALOG = [
+            { id: 'pre_zozen_app', title: 'Zozen', organization: 'Zozen Ecosystem', appUrl: 'https://zozen.vercel.app', icon: 'fa-solid fa-bolt', bg: 'bg-orange-600' },
+            { id: 'pre_youtube_app', title: 'YouTube', organization: 'YouTube', appUrl: 'https://www.youtube.com', icon: 'fa-brands fa-youtube', bg: 'bg-rose-600' }
         ];
 
         const DEFAULT_APPS = [
-            { id: 'doors_code', title: 'Doors Code', enTitle: 'Doors Code', type: 'doors_code', icon: 'fa-solid fa-code', bg: 'bg-sky-600', company: 'Doors Studio', desc: 'Built-in code and text editor for Doors OS', isDefault: true },
-            { id: 'chrome', title: 'Google Chrome', enTitle: 'Google Chrome', type: 'internal_chrome', url: 'https://www.google.com', icon: 'fa-brands fa-chrome', bg: 'bg-gradient-to-br from-red-500 via-amber-400 to-emerald-500', company: 'Google LLC', desc: 'Internal Google Chrome browser & .html runner', isDefault: true },
-            { id: 'zeno_ai', title: 'Zeno AI', enTitle: 'Zeno AI', type: 'url', url: 'https://zenoai-five.vercel.app', icon: 'fa-solid fa-sparkles', bg: 'bg-violet-600', company: 'Zeno AI', desc: 'Zeno AI Assistant (https://zenoai-five.vercel.app)', isDefault: true },
-            { id: 'youtube', title: 'YouTube', enTitle: 'YouTube', type: 'url', url: 'https://www.youtube.com', icon: 'fa-brands fa-youtube', bg: 'bg-red-600', company: 'Google', desc: 'Video streaming platform', isDefault: true },
-            { id: 'tiktok', title: 'TikTok', enTitle: 'TikTok', type: 'url', url: 'https://www.tiktok.com', icon: 'fa-brands fa-tiktok', bg: 'bg-neutral-900', company: 'ByteDance', desc: 'Short video platform', isDefault: true },
-            { id: 'zozen', title: 'Zozen', enTitle: 'Zozen', type: 'url', url: 'https://zozen.vercel.app', icon: 'fa-solid fa-bolt', bg: 'bg-orange-600', company: 'Zozen Ecosystem', desc: 'Official Zozen platform', isDefault: true },
-            { id: 'store', title: 'Zozen Store', enTitle: 'Zozen Store', type: 'iframe_store', icon: 'fa-solid fa-store', bg: 'bg-indigo-600', company: 'Zozen Corp', desc: 'Cloud app store & developer portal', isDefault: true },
-            { id: 'settings', title: 'Settings', enTitle: 'Settings', type: 'iframe_settings', icon: 'fa-solid fa-gear', bg: 'bg-slate-700', company: 'Doors OS', desc: 'Account, 50 profiles, language, country & appearance', isDefault: true },
-            { id: 'steam', title: 'Steam', enTitle: 'Steam', type: 'url', url: 'https://store.steampowered.com', icon: 'fa-brands fa-steam', bg: 'bg-slate-900', company: 'Valve Corporation', desc: 'Gaming platform', isDefault: true },
-            { id: 'facebook', title: 'Facebook', enTitle: 'Facebook', type: 'url', url: 'https://www.facebook.com', icon: 'fa-brands fa-facebook-f', bg: 'bg-blue-600', company: 'Meta', desc: 'Social network', isDefault: true }
+            { id: 'doors_code', title: 'Doors Code', icon: 'fa-solid fa-code', bg: 'bg-sky-600', isDefault: true, locked: true },
+            { id: 'zeno_studio', title: 'Zeno Studio', icon: 'fa-solid fa-microchip', bg: 'bg-violet-600', isDefault: true, locked: true },
+            { id: 'google_chrome', title: 'Google Chrome', appUrl: 'https://www.google.com', icon: 'fa-brands fa-chrome', bg: 'bg-amber-600', isDefault: true, locked: true },
+            { id: 'store', title: 'Zozen Store', icon: 'fa-solid fa-store', bg: 'bg-indigo-600', isDefault: true, locked: true }
         ];
 
-        const WALLPAPERS = {
-            sovereign: { name: 'Sovereign Light', css: 'radial-gradient(circle at top left, #fff7ed 0%, #f1f5f9 45%, #dbeafe 100%)', textDark: true },
-            sunset: { name: 'Doors Sunset', css: 'linear-gradient(135deg, #ffedd5 0%, #fed7aa 40%, #fdba74 100%)', textDark: true },
-            midnight: { name: 'Midnight Slate', css: 'radial-gradient(circle at top right, #1e293b 0%, #0f172a 60%, #020617 100%)', textDark: false },
-            aurora: { name: 'Digital Aurora', css: 'linear-gradient(135deg, #0f172a 0%, #312e81 50%, #7c2d12 100%)', textDark: false },
-            emerald: { name: 'Emerald Calm', css: 'radial-gradient(circle at center, #ecfdf5 0%, #d1fae5 55%, #a7f3d0 100%)', textDark: true }
-        };
+        let currentUser = null, userData = null, topZIndex = 100, openWindows = {}, dragCounter = 0;
+        const $ = id => document.getElementById(id);
+        const dropOverlay = $('external-drop-overlay'), cursorEl = $('doors-cursor'), contextMenuEl = $('doors-context-menu');
 
-        let currentUser = null;
-        let userData = null;
-        let topZIndex = 100;
-        let openWindows = {};
-        let selectedItemId = null;
+        const isImageExtension = (n = '') => /\.(png|jpe?g|gif|webp|svg|bmp)$/i.test(n);
+        const escapeHtml = s => String(s).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
 
-        // Populate Language, Country & 50 Profiles in Register Form
+        function normalizeRequiredAppUrl(raw) {
+            const t = String(raw || '').trim();
+            if (!t) return '';
+            try {
+                const u = new URL(/^https?:\/\//i.test(t) ? t : 'https://' + t);
+                return (u.protocol === 'http:' || u.protocol === 'https:') && u.hostname.includes('.') ? u.href : '';
+            } catch { return ''; }
+        }
+
         function initAuthFormOptions() {
-            const langSel = document.getElementById('reg-language');
-            const countrySel = document.getElementById('reg-country');
-            const profGrid = document.getElementById('reg-profiles-grid');
-
-            langSel.innerHTML = LANGUAGES.map(l => `<option value="${l}">${l}</option>`).join('');
-            countrySel.innerHTML = COUNTRIES.map(c => `<option value="${c}">${c}</option>`).join('');
-
-            profGrid.innerHTML = '';
+            $('reg-language').innerHTML = LANGUAGES.map(l => `<option value="${l}" ${l === 'English' ? 'selected' : ''}>${l}</option>`).join('');
+            $('reg-country').innerHTML = COUNTRIES.map(c => `<option value="${c}">${c}</option>`).join('');
+            const grid = $('reg-profiles-grid');
+            grid.innerHTML = '';
             CUSTOM_PROFILES.forEach(p => {
                 const btn = document.createElement('button');
-                btn.type = 'button';
-                btn.title = p.name;
-                btn.dataset.pid = p.id;
+                btn.type = 'button'; btn.title = p.name; btn.dataset.pid = p.id;
                 btn.className = `reg-prof-btn h-8 rounded-lg ${p.bg} text-white text-xs flex items-center justify-center transition ${p.id === 1 ? 'ring-2 ring-orange-600 ring-offset-2 scale-105' : 'opacity-80 hover:opacity-100'}`;
                 btn.innerHTML = `<i class="fa-solid ${p.icon}"></i>`;
-                btn.onclick = () => selectRegisterProfile(p.id);
-                profGrid.appendChild(btn);
+                btn.onclick = () => {
+                    $('reg-profile-id').value = p.id;
+                    $('reg-selected-profile-label').textContent = p.name;
+                    document.querySelectorAll('.reg-prof-btn').forEach(b => {
+                        const a = Number(b.dataset.pid) === p.id;
+                        b.classList.toggle('ring-2', a); b.classList.toggle('ring-orange-600', a);
+                        b.classList.toggle('ring-offset-2', a); b.classList.toggle('scale-105', a);
+                        b.classList.toggle('opacity-80', !a);
+                    });
+                };
+                grid.appendChild(btn);
             });
         }
 
-        function selectRegisterProfile(pid) {
-            document.getElementById('reg-profile-id').value = pid;
-            document.getElementById('reg-selected-profile-label').textContent = `Profile #${String(pid).padStart(2, '0')}`;
-            document.querySelectorAll('.reg-prof-btn').forEach(b => {
-                const active = Number(b.dataset.pid) === Number(pid);
-                b.classList.toggle('ring-2', active);
-                b.classList.toggle('ring-orange-600', active);
-                b.classList.toggle('ring-offset-2', active);
-                b.classList.toggle('scale-105', active);
-                b.classList.toggle('opacity-80', !active);
+        const getProfileById = id => CUSTOM_PROFILES.find(p => p.id === Number(id)) || CUSTOM_PROFILES[0];
+        const getAccountsDB = () => JSON.parse(localStorage.getItem('doors_accounts_db_v5')) || {};
+        const saveAccountsDB = db => localStorage.setItem('doors_accounts_db_v5', JSON.stringify(db));
+
+        function ensurePreinstalledApps(data) {
+            if (!Array.isArray(data.storeCatalog)) data.storeCatalog = [];
+            if (!Array.isArray(data.installedPackages)) data.installedPackages = [];
+            PREINSTALLED_CATALOG.forEach(pre => {
+                if (!data.storeCatalog.some(p => p.id === pre.id)) data.storeCatalog.unshift({ ...pre });
+                if (!data.installedPackages.includes(pre.id)) data.installedPackages.push(pre.id);
             });
-        }
-
-        function getProfileById(id) {
-            return CUSTOM_PROFILES.find(p => p.id === Number(id)) || CUSTOM_PROFILES[0];
-        }
-
-        // =========================================================================
-        // Account & Persistent Session
-        // =========================================================================
-        function getAccountsDB() {
-            return JSON.parse(localStorage.getItem('doors_accounts_db_v4')) || {};
-        }
-
-        function saveAccountsDB(db) {
-            localStorage.setItem('doors_accounts_db_v4', JSON.stringify(db));
-        }
-
-        function createDefaultUserData() {
-            return {
-                customApps: [],
-                fsItems: [
-                    {
-                        id: 'folder_workspace',
-                        parentId: 'desktop',
-                        type: 'folder',
-                        name: 'Workspace',
-                        createdAt: new Date().toISOString()
-                    },
-                    {
-                        id: 'file_hello_html',
-                        parentId: 'desktop',
-                        type: 'html',
-                        name: 'welcome.html',
-                        content: `<!DOCTYPE html>\n<html lang="en">\n<head>\n  <meta charset="UTF-8">\n  <title>Doors OS + Google Chrome</title>\n</head>\n<body style="font-family:sans-serif;padding:32px;background:#fff7ed;color:#0f172a;">\n  <h1 style="color:#ea580c;">Opened in Google Chrome inside Doors OS</h1>\n  <p>Edit this file anytime using <b>Doors Code</b>.</p>\n</body>\n</html>`,
-                        createdAt: new Date().toISOString(),
-                        updatedAt: new Date().toISOString()
-                    },
-                    {
-                        id: 'file_script_js',
-                        parentId: 'desktop',
-                        type: 'code',
-                        name: 'app.js',
-                        content: `// Doors Code sample script\nfunction greetDoors(user) {\n  return "Welcome to Doors OS, " + user;\n}\nconsole.log(greetDoors("Developer"));`,
-                        createdAt: new Date().toISOString(),
-                        updatedAt: new Date().toISOString()
-                    },
-                    {
-                        id: 'file_run_bat',
-                        parentId: 'desktop',
-                        type: 'exe',
-                        name: 'build.bat',
-                        content: `@echo off\necho Building Doors project...\necho Doors Code: Ready\necho Build succeeded.`,
-                        createdAt: new Date().toISOString(),
-                        updatedAt: new Date().toISOString()
-                    }
-                ],
-                positions: {},
-                settings: {
-                    wallpaper: 'sovereign',
-                    customWallpaperUrl: '',
-                    customCursor: true
-                }
-            };
         }
 
         function loadUserData(username) {
-            const key = 'doors_userdata_v4_' + username;
-            const stored = localStorage.getItem(key);
-            if (stored) return JSON.parse(stored);
-            const fresh = createDefaultUserData();
-            localStorage.setItem(key, JSON.stringify(fresh));
-            return fresh;
+            const raw = localStorage.getItem('doors_userdata_v5_' + username);
+            const data = raw ? JSON.parse(raw) : {
+                storeCatalog: PREINSTALLED_CATALOG.map(p => ({ ...p })),
+                installedPackages: PREINSTALLED_CATALOG.map(p => p.id),
+                fsItems: [
+                    { id: 'folder_workspace', parentId: 'desktop', type: 'folder', name: 'Workspace' },
+                    { id: 'file_script_js', parentId: 'desktop', type: 'code', name: 'app.js', content: '// Doors Code script\nconsole.log("Doors OS v5.0 Ready");' }
+                ],
+                positions: {},
+                settings: { language: 'English' }
+            };
+            ensurePreinstalledApps(data);
+            if (!Array.isArray(data.fsItems)) data.fsItems = [];
+            if (!data.positions || typeof data.positions !== 'object') data.positions = {};
+            if (!data.settings) data.settings = { language: 'English' };
+            return data;
         }
 
-        function saveUserData() {
+        const saveUserData = () => currentUser && userData && localStorage.setItem('doors_userdata_v5_' + currentUser.username, JSON.stringify(userData));
+
+        function updateUserMetaHeader() {
             if (!currentUser || !userData) return;
-            localStorage.setItem('doors_userdata_v4_' + currentUser.username, JSON.stringify(userData));
-        }
-
-        function checkSessionOnBoot() {
-            const saved = localStorage.getItem('doors_active_session_v4') || sessionStorage.getItem('doors_active_session_v4');
-            const db = getAccountsDB();
-            if (saved && db[saved]) {
-                startUserSession(db[saved], true);
-            } else {
-                showAuthScreen();
-            }
-        }
-
-        function showAuthScreen() {
-            const el = document.getElementById('auth-screen');
-            el.classList.remove('hidden');
-            el.classList.add('flex');
-            renderSavedAccountsList();
-        }
-
-        function renderSavedAccountsList() {
-            const db = getAccountsDB();
-            const keys = Object.keys(db);
-            const box = document.getElementById('saved-accounts-box');
-            const list = document.getElementById('saved-accounts-list');
-            if (!keys.length) {
-                box.classList.add('hidden');
-                return;
-            }
-            box.classList.remove('hidden');
-            list.innerHTML = '';
-            keys.forEach(u => {
-                const acc = db[u];
-                const prof = getProfileById(acc.profileId);
-                const btn = document.createElement('button');
-                btn.type = 'button';
-                btn.className = 'flex items-center gap-2 bg-slate-100 hover:bg-orange-50 border border-slate-200 px-3 py-1.5 rounded-xl text-xs font-bold transition';
-                btn.innerHTML = `<span class="w-5 h-5 rounded-md ${prof.bg} text-white text-[10px] flex items-center justify-center"><i class="fa-solid ${prof.icon}"></i></span><span>${acc.fullname}</span>`;
-                btn.onclick = () => {
-                    switchAuthTab('login');
-                    document.getElementById('login-username').value = u;
-                    document.getElementById('login-password').focus();
-                };
-                list.appendChild(btn);
-            });
+            const prof = getProfileById(currentUser.profileId);
+            const lang = userData.settings.language || currentUser.language || 'English';
+            $('start-user-name').textContent = currentUser.fullName || currentUser.username;
+            $('start-user-meta').textContent = `${prof.name} • ${lang} • ${currentUser.country}`;
+            $('taskbar-user-name').textContent = currentUser.fullName || currentUser.username;
+            $('taskbar-user-badge').innerHTML = `<i class="fa-solid ${prof.icon}"></i>`;
+            $('start-user-avatar').innerHTML = `<i class="fa-solid ${prof.icon}"></i>`;
         }
 
         function switchAuthTab(tab) {
-            const isLogin = tab === 'login';
-            document.getElementById('login-form').classList.toggle('hidden', !isLogin);
-            document.getElementById('register-form').classList.toggle('hidden', isLogin);
-            document.getElementById('tab-login').className = isLogin ? 'py-2 rounded-lg bg-white text-orange-600 shadow-sm transition' : 'py-2 rounded-lg text-slate-500 hover:text-slate-800 transition';
-            document.getElementById('tab-register').className = !isLogin ? 'py-2 rounded-lg bg-white text-orange-600 shadow-sm transition' : 'py-2 rounded-lg text-slate-500 hover:text-slate-800 transition';
-        }
-
-        function handleRegister(e) {
-            e.preventDefault();
-            const fullname = document.getElementById('reg-fullname').value.trim();
-            const username = document.getElementById('reg-username').value.trim().toLowerCase();
-            const password = document.getElementById('reg-password').value;
-            const language = document.getElementById('reg-language').value;
-            const country = document.getElementById('reg-country').value;
-            const profileId = Number(document.getElementById('reg-profile-id').value) || 1;
-            const errEl = document.getElementById('reg-error');
-            const db = getAccountsDB();
-
-            if (db[username]) {
-                errEl.textContent = 'Username already exists. Please choose another.';
-                errEl.classList.remove('hidden');
-                return;
-            }
-
-            const acc = {
-                username,
-                fullname,
-                password,
-                language,
-                country,
-                profileId,
-                createdAt: new Date().toISOString()
-            };
-            db[username] = acc;
-            saveAccountsDB(db);
-            startUserSession(acc, true);
+            const login = tab === 'login';
+            $('login-form').classList.toggle('hidden', !login);
+            $('register-form').classList.toggle('hidden', login);
+            $('tab-login').className = login ? 'py-2 rounded-lg bg-white text-orange-600 shadow-sm' : 'py-2 rounded-lg text-slate-500 hover:text-slate-800';
+            $('tab-register').className = !login ? 'py-2 rounded-lg bg-white text-orange-600 shadow-sm' : 'py-2 rounded-lg text-slate-500 hover:text-slate-800';
         }
 
         function handleLogin(e) {
             e.preventDefault();
-            const username = document.getElementById('login-username').value.trim().toLowerCase();
-            const password = document.getElementById('login-password').value;
-            const remember = document.getElementById('login-remember').checked;
-            const errEl = document.getElementById('login-error');
-            const db = getAccountsDB();
-            const acc = db[username];
-
-            if (!acc || acc.password !== password) {
-                errEl.textContent = 'Invalid username or password.';
-                errEl.classList.remove('hidden');
-                return;
-            }
-            startUserSession(acc, remember);
+            const u = $('login-username').value.trim().toLowerCase(), p = $('login-password').value, err = $('login-error');
+            const acc = getAccountsDB()[u];
+            if (!acc || acc.password !== p) { err.textContent = 'Invalid username or password.'; err.classList.remove('hidden'); return; }
+            err.classList.add('hidden');
+            startSessionForUser(acc);
         }
 
-        function startUserSession(account, persist) {
-            currentUser = account;
-            userData = loadUserData(account.username);
-            if (persist) localStorage.setItem('doors_active_session_v4', account.username);
-            else sessionStorage.setItem('doors_active_session_v4', account.username);
+        function handleRegister(e) {
+            e.preventDefault();
+            const fullName = $('reg-fullname').value.trim(), username = $('reg-username').value.trim().toLowerCase();
+            const password = $('reg-password').value, language = $('reg-language').value || 'English';
+            const country = $('reg-country').value, profileId = Number($('reg-profile-id').value) || 1, err = $('reg-error');
+            const db = getAccountsDB();
+            if (db[username]) { err.textContent = 'This username already exists.'; err.classList.remove('hidden'); return; }
+            err.classList.add('hidden');
+            const newAcc = { fullName, username, password, language, country, profileId };
+            db[username] = newAcc;
+            saveAccountsDB(db);
+            startSessionForUser(newAcc);
+        }
 
-            document.getElementById('auth-screen').classList.add('hidden');
-            document.getElementById('auth-screen').classList.remove('flex');
-            updateAccountUI();
-            applySystemSettings();
+        function startSessionForUser(acc) {
+            currentUser = acc;
+            userData = loadUserData(acc.username);
+            if (!userData.settings.language && acc.language) userData.settings.language = acc.language;
+            saveUserData();
+            localStorage.setItem('doors_active_session_v5', acc.username);
+            $('auth-screen').classList.add('hidden'); $('auth-screen').classList.remove('flex');
+            updateUserMetaHeader();
             renderDesktop();
             renderStartApps();
         }
 
         function logoutSession() {
-            localStorage.removeItem('doors_active_session_v4');
-            sessionStorage.removeItem('doors_active_session_v4');
-            Object.keys(openWindows).forEach(id => closeWindow(id));
-            toggleStartMenu(false);
-            currentUser = null;
-            userData = null;
-            showAuthScreen();
+            currentUser = null; userData = null;
+            localStorage.removeItem('doors_active_session_v5');
+            Object.keys(openWindows).forEach(closeWindow);
+            $('auth-screen').classList.remove('hidden'); $('auth-screen').classList.add('flex');
         }
 
-        function updateAccountUI() {
-            if (!currentUser) return;
-            const prof = getProfileById(currentUser.profileId);
-            const lang = currentUser.language || 'English';
-            const country = currentUser.country || 'Iraq';
-
-            document.getElementById('start-user-name').textContent = currentUser.fullname;
-            document.getElementById('start-user-meta').textContent = `${prof.name} • ${lang} • ${country}`;
-            document.getElementById('start-user-avatar').className = `w-11 h-11 rounded-xl ${prof.bg} text-white flex items-center justify-center text-xl shadow border border-white/30`;
-            document.getElementById('start-user-avatar').innerHTML = `<i class="fa-solid ${prof.icon}"></i>`;
-
-            document.getElementById('taskbar-user-name').textContent = currentUser.fullname;
-            document.getElementById('taskbar-user-badge').className = `w-6 h-6 rounded-lg ${prof.bg} text-white text-xs flex items-center justify-center`;
-            document.getElementById('taskbar-user-badge').innerHTML = `<i class="fa-solid ${prof.icon}"></i>`;
+        function checkSessionOnBoot() {
+            const saved = localStorage.getItem('doors_active_session_v5'), db = getAccountsDB();
+            if (saved && db[saved]) startSessionForUser(db[saved]);
+            else { $('auth-screen').classList.remove('hidden'); $('auth-screen').classList.add('flex'); }
         }
 
-        function applySystemSettings() {
+        const getInstalledPackageApps = () => !userData ? [] : (userData.installedPackages || [])
+            .map(id => (userData.storeCatalog || []).find(p => p.id === id))
+            .filter(Boolean)
+            .map(p => ({ id: p.id, title: p.title, appUrl: p.appUrl, icon: p.icon, bg: p.bg, isDefault: false, locked: false }));
+
+        const getAllApps = () => [...DEFAULT_APPS, ...getInstalledPackageApps()];
+
+        // =========================================================================
+        // Real Browser Standalone Popup Window (Inside Chrome When Chrome Is Used)
+        // =========================================================================
+        function openStandaloneChromePopup(rawUrl, winName = 'zozen_standalone_app') {
+            const url = normalizeRequiredAppUrl(rawUrl);
+            if (!url) return;
+            const safeName = String(winName || 'zozen_app').replace(/[^a-zA-Z0-9_-]/g, '_');
+            const features = 'popup=yes,width=1024,height=680,resizable=yes,scrollbars=yes';
+            window.open(url, safeName, features);
+        }
+
+        function triggerDeviceAppDownload(pkg) {
+            const url = normalizeRequiredAppUrl(pkg.appUrl);
+            if (!url) return;
+            const blob = new Blob([JSON.stringify({ name: pkg.title, organization: pkg.organization, url, launcher: 'Google Chrome Standalone Window', platform: 'Doors OS v5.0' }, null, 2)], { type: 'application/json' });
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = (pkg.title || 'app').toLowerCase().replace(/[^a-z0-9-_]+/gi, '_') + '.zozenapp.json';
+            document.body.appendChild(a); a.click(); a.remove();
+            setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+        }
+
+        function launchApp(appId) {
+            if (appId === 'doors_code') return openDoorsCodeEditor();
+            if (appId === 'store') return openNativeStoreWindow();
+            if (appId === 'google_chrome') return openStandaloneChromePopup('https://www.google.com', 'chrome_home_win');
+            if (appId === 'zeno_studio') {
+                return createOSWindow({
+                    id: 'zeno_studio_win', title: 'Zeno Studio', icon: 'fa-solid fa-microchip', iconBg: 'bg-violet-600', width: 640, height: 380,
+                    contentHtml: `<div class="h-full bg-slate-900 text-slate-100 p-5 flex flex-col justify-between">
+                        <div><div class="font-extrabold text-base text-violet-300 mb-1">Zeno Studio</div><p class="text-xs text-slate-400">Open apps in a standalone Chrome popup window.</p></div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 my-auto">
+                            <button type="button" onclick="launchApp('pre_zozen_app')" class="p-4 rounded-2xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-left"><div class="font-bold text-xs text-orange-400">Open Zozen</div><div class="text-[11px] text-slate-400 mt-1">https://zozen.vercel.app</div></button>
+                            <button type="button" onclick="launchApp('pre_youtube_app')" class="p-4 rounded-2xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-left"><div class="font-bold text-xs text-rose-400">Open YouTube</div><div class="text-[11px] text-slate-400 mt-1">https://www.youtube.com</div></button>
+                        </div>
+                        <div class="text-[11px] text-slate-500">Doors OS v5.0</div>
+                    </div>`
+                });
+            }
+            const pkg = (userData?.storeCatalog || []).find(p => p.id === appId);
+            if (pkg) return openStandaloneChromePopup(pkg.appUrl, 'win_' + pkg.id);
+            const sc = (userData?.fsItems || []).find(f => f.id === appId && f.type === 'shortcut');
+            if (sc) sc.targetAppId ? launchApp(sc.targetAppId) : openStandaloneChromePopup(sc.targetUrl, 'win_' + sc.id);
+        }
+
+        function openSettingsWindow() {
             if (!userData) return;
-            const s = userData.settings;
-            if (s.customWallpaperUrl) {
-                document.body.style.background = `url('${s.customWallpaperUrl}') center/cover no-repeat`;
-            } else {
-                const wp = WALLPAPERS[s.wallpaper] || WALLPAPERS.sovereign;
-                document.body.style.background = wp.css;
-            }
-            const customCursorOn = s.customCursor !== false;
-            document.body.classList.toggle('custom-cursor-active', customCursorOn);
-            document.getElementById('doors-cursor').style.display = customCursorOn ? 'block' : 'none';
-            renderDesktop();
-        }
-
-        // =========================================================================
-        // Desktop & File Types
-        // =========================================================================
-        function getAllApps() {
-            return [...DEFAULT_APPS, ...(userData?.customApps || [])];
-        }
-
-        function getDesktopFSItems() {
-            return (userData?.fsItems || []).filter(i => i.parentId === 'desktop');
-        }
-
-        function isHtmlExtension(name) {
-            return /\.(html?|xhtml)$/i.test(name || '');
-        }
-
-        function isExecutableExtension(name) {
-            return /\.(exe|bat|cmd|ps1|msi|vbs|sh)$/i.test(name || '');
-        }
-
-        function isWallpaperDark() {
-            if (!userData) return false;
-            if (userData.settings.customWallpaperUrl) return true;
-            const wp = WALLPAPERS[userData.settings.wallpaper] || WALLPAPERS.sovereign;
-            return !wp.textDark;
-        }
-
-        function renderDesktop() {
-            if (!userData) return;
-            const area = document.getElementById('desktop-area');
-            area.innerHTML = '';
-
-            const entities = [
-                ...getAllApps().map(a => ({ kind: 'app', data: a, id: 'app_' + a.id })),
-                ...getDesktopFSItems().map(f => ({ kind: 'fs', data: f, id: f.id }))
-            ];
-
-            const labelClass = !isWallpaperDark()
-                ? 'text-slate-800 drop-shadow-[0_1px_1px_rgba(255,255,255,0.85)]'
-                : 'text-white drop-shadow-[0_1px_3px_rgba(0,0,0,0.85)]';
-
-            const maxRows = Math.max(4, Math.floor((window.innerHeight - 105) / 108));
-
-            entities.forEach((entity, idx) => {
-                const pos = userData.positions[entity.id] || {
-                    x: 24 + Math.floor(idx / maxRows) * 102,
-                    y: 22 + (idx % maxRows) * 106
-                };
-
-                const div = document.createElement('div');
-                div.className = `desktop-item flex flex-col items-center group ${selectedItemId === entity.id ? 'selected' : ''}`;
-                div.style.left = pos.x + 'px';
-                div.style.top = pos.y + 'px';
-                div.dataset.entityId = entity.id;
-
-                if (entity.kind === 'app') {
-                    const app = entity.data;
-                    div.innerHTML = `
-                        <div class="w-14 h-14 ${app.bg || 'bg-orange-600'} rounded-2xl flex items-center justify-center text-white text-2xl shadow-lg mb-1.5 group-hover:scale-105 transition relative">
-                            <i class="${app.icon || 'fa-solid fa-cube'}"></i>
-                            ${app.isDefault ? '' : '<span class="absolute -top-1 -right-1 w-4 h-4 bg-emerald-500 border-2 border-white rounded-full text-[8px] flex items-center justify-center"><i class="fa-solid fa-cloud"></i></span>'}
-                        </div>
-                        <span class="text-[11px] font-bold text-center leading-tight line-clamp-2 px-1 ${labelClass}">${app.title}</span>
-                    `;
-                } else {
-                    const item = entity.data;
-                    let iconBox = '';
-                    if (item.type === 'folder') {
-                        iconBox = `<div class="w-14 h-14 bg-gradient-to-br from-amber-400 to-orange-500 rounded-2xl flex items-center justify-center text-white text-2xl shadow-lg mb-1.5 group-hover:scale-105 transition"><i class="fa-solid fa-folder"></i></div>`;
-                    } else if (item.type === 'html' || isHtmlExtension(item.name)) {
-                        iconBox = `<div class="w-14 h-14 bg-gradient-to-br from-orange-500 to-rose-600 rounded-2xl flex items-center justify-center text-white text-2xl shadow-lg mb-1.5 group-hover:scale-105 transition"><i class="fa-brands fa-html5"></i></div>`;
-                    } else if (item.type === 'exe' || isExecutableExtension(item.name)) {
-                        iconBox = `<div class="w-14 h-14 bg-gradient-to-br from-slate-700 to-slate-900 rounded-2xl flex items-center justify-center text-emerald-400 text-2xl shadow-lg mb-1.5 group-hover:scale-105 transition"><i class="fa-solid fa-terminal"></i></div>`;
-                    } else {
-                        iconBox = `<div class="w-14 h-14 bg-gradient-to-br from-sky-500 to-blue-600 rounded-2xl flex items-center justify-center text-white text-2xl shadow-lg mb-1.5 group-hover:scale-105 transition"><i class="fa-solid fa-code"></i></div>`;
-                    }
-                    div.innerHTML = `${iconBox}<span class="text-[11px] font-bold text-center leading-tight line-clamp-2 px-1 ${labelClass}">${item.name}</span>`;
-                }
-
-                enableDesktopIconDrag(div, entity);
-
-                div.addEventListener('contextmenu', (e) => {
-                    e.preventDefault();
-                    e.stopPropagation();
-                    selectedItemId = entity.id;
-                    highlightSelectedDesktopIcon();
-                    showContextMenu(e.clientX, e.clientY, entity.kind, entity.data);
-                });
-
-                area.appendChild(div);
+            const cur = userData.settings.language || 'English';
+            const win = createOSWindow({
+                id: 'doors_settings_win', title: 'System Settings', icon: 'fa-solid fa-gear', iconBg: 'bg-slate-800', width: 460, height: 290,
+                contentHtml: `<div class="h-full bg-white p-5 flex flex-col justify-between text-xs">
+                    <div>
+                        <div class="font-extrabold text-sm text-slate-900 mb-1">Language Settings</div>
+                        <p class="text-[11px] text-slate-500 mb-2">Default system language is English. Select your preferred language:</p>
+                        <select id="settings-lang-select" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 font-bold">${LANGUAGES.map(l => `<option value="${l}" ${l === cur ? 'selected' : ''}>${l}</option>`).join('')}</select>
+                    </div>
+                    <div class="flex justify-end pt-3 border-t border-slate-100"><button type="button" id="save-settings-btn" class="px-4 py-2 rounded-xl bg-orange-600 hover:bg-orange-500 text-white font-bold">Save Language</button></div>
+                </div>`
             });
+            win.querySelector('#save-settings-btn').onclick = () => {
+                userData.settings.language = win.querySelector('#settings-lang-select').value || 'English';
+                if (currentUser) {
+                    currentUser.language = userData.settings.language;
+                    const db = getAccountsDB();
+                    if (db[currentUser.username]) { db[currentUser.username].language = userData.settings.language; saveAccountsDB(db); }
+                }
+                saveUserData(); updateUserMetaHeader(); closeWindow('doors_settings_win');
+            };
         }
 
-        function highlightSelectedDesktopIcon() {
-            document.querySelectorAll('.desktop-item').forEach(el => {
-                el.classList.toggle('selected', el.dataset.entityId === selectedItemId);
+        function openDoorsCodeEditor(targetFileId = null) {
+            const files = (userData?.fsItems || []).filter(f => ['code', 'html', 'text'].includes(f.type));
+            const file = files.find(f => f.id === targetFileId) || files[0] || { id: 'file_script_js', name: 'app.js', content: '' };
+            const win = createOSWindow({
+                id: 'doors_code_editor', title: `Doors Code — ${file.name}`, icon: 'fa-solid fa-code', iconBg: 'bg-sky-600', width: 800, height: 500,
+                contentHtml: `<div class="h-full flex flex-col bg-slate-950 text-slate-100">
+                    <div class="h-11 px-3 bg-slate-900 border-b border-slate-800 flex items-center justify-between text-xs">
+                        <span class="font-bold text-sky-400">${escapeHtml(file.name)}</span>
+                        <button type="button" id="save-code-btn" class="px-3 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-500 text-white font-bold">Save File</button>
+                    </div>
+                    <textarea id="doors-code-area" class="flex-1 w-full p-4 bg-slate-950 text-slate-100 code-font text-xs focus:outline-none resize-none">${escapeHtml(file.content || '')}</textarea>
+                </div>`
             });
-        }
-
-        function enableDesktopIconDrag(el, entity) {
-            let startX, startY, origX, origY, moved = false;
-            el.addEventListener('mousedown', (e) => {
-                if (e.button !== 0) return;
-                e.stopPropagation();
-                hideContextMenu();
-                toggleStartMenu(false);
-                selectedItemId = entity.id;
-                highlightSelectedDesktopIcon();
-                startX = e.clientX;
-                startY = e.clientY;
-                origX = parseInt(el.style.left, 10) || 0;
-                origY = parseInt(el.style.top, 10) || 0;
-                moved = false;
-
-                function onMove(ev) {
-                    if (Math.abs(ev.clientX - startX) > 5 || Math.abs(ev.clientY - startY) > 5) moved = true;
-                    if (moved) {
-                        el.style.left = Math.max(8, Math.min(window.innerWidth - 100, origX + ev.clientX - startX)) + 'px';
-                        el.style.top = Math.max(8, Math.min(window.innerHeight - 165, origY + ev.clientY - startY)) + 'px';
-                    }
-                }
-
-                function onUp() {
-                    document.removeEventListener('mousemove', onMove);
-                    document.removeEventListener('mouseup', onUp);
-                    if (moved) {
-                        userData.positions[entity.id] = { x: parseInt(el.style.left, 10), y: parseInt(el.style.top, 10) };
-                        saveUserData();
-                    } else if (entity.kind === 'app') {
-                        launchApp(entity.data.id);
-                    } else {
-                        openFSItem(entity.data.id);
-                    }
-                }
-
-                document.addEventListener('mousemove', onMove);
-                document.addEventListener('mouseup', onUp);
-            });
-        }
-
-        // =========================================================================
-        // App Launching, Google Chrome & Doors Code Editor
-        // =========================================================================
-        function launchApp(appId, mode = 'default') {
-            const app = getAllApps().find(a => a.id === appId);
-            if (!app) return;
-
-            if (app.type === 'doors_code') {
-                openDoorsCodeEditor();
-                return;
-            }
-            if (app.type === 'internal_chrome') {
-                openInternalChromeWindow(app.url || 'https://www.google.com', app.title);
-                return;
-            }
-            if (app.type === 'iframe_store') {
-                openIframeWindow('store');
-                return;
-            }
-            if (app.type === 'iframe_settings') {
-                openIframeWindow('settings');
-                return;
-            }
-            if (mode === 'chrome_internal') {
-                openInternalChromeWindow(app.url, `${app.title} - Google Chrome`);
-                return;
-            }
-            if (mode === 'newtab') {
-                window.open(app.url, '_blank');
-                return;
-            }
-
-            const width = Math.min(1180, window.screen.availWidth - 70);
-            const height = Math.min(760, window.screen.availHeight - 70);
-            const left = Math.round((window.screen.availWidth - width) / 2);
-            const top = Math.round((window.screen.availHeight - height) / 2);
-            const features = ['popup=yes', `width=${width}`, `height=${height}`, `left=${left}`, `top=${top}`, 'toolbar=no', 'menubar=no', 'location=no', 'status=no', 'scrollbars=yes', 'resizable=yes'].join(',');
-            const win = window.open(app.url, 'DoorsStandalone_' + app.id, features);
-            if (win) win.focus();
-            else showInfoDialog('Popup Blocked', 'Please allow popups so apps open in their standalone window.');
-        }
-
-        function openInternalChromeWindow(initialTarget = 'https://www.google.com', customTitle = 'Google Chrome', htmlContentOverride = null) {
-            const winId = 'doors_internal_chrome';
-            const existing = openWindows[winId];
-
-            const chromeHtml = `
-                <div class="h-full flex flex-col bg-slate-100" dir="ltr">
-                    <div class="bg-slate-200/90 px-2.5 pt-2 pb-1.5 border-b border-slate-300 flex items-center gap-2">
-                        <div class="flex items-center gap-1">
-                            <button id="chrome-back-btn" class="w-7 h-7 rounded-full hover:bg-slate-300/80 text-slate-700 flex items-center justify-center text-xs" title="Back"><i class="fa-solid fa-arrow-left"></i></button>
-                            <button id="chrome-forward-btn" class="w-7 h-7 rounded-full hover:bg-slate-300/80 text-slate-700 flex items-center justify-center text-xs" title="Forward"><i class="fa-solid fa-arrow-right"></i></button>
-                            <button id="chrome-reload-btn" class="w-7 h-7 rounded-full hover:bg-slate-300/80 text-slate-700 flex items-center justify-center text-xs" title="Reload"><i class="fa-solid fa-rotate-right"></i></button>
-                            <button id="chrome-home-btn" class="w-7 h-7 rounded-full hover:bg-slate-300/80 text-slate-700 flex items-center justify-center text-xs" title="Home"><i class="fa-solid fa-house"></i></button>
-                        </div>
-                        <div class="flex-1 flex items-center bg-white rounded-full px-3.5 py-1.5 border border-slate-300 shadow-inner gap-2">
-                            <i class="fa-brands fa-chrome text-orange-600 text-sm"></i>
-                            <input id="chrome-url-bar" type="text" class="flex-1 text-xs text-slate-800 focus:outline-none bg-transparent" placeholder="Enter URL or system .html file path...">
-                            <button id="chrome-go-btn" class="bg-orange-600 hover:bg-orange-500 text-white px-3 py-0.5 rounded-full text-[11px] font-bold">Go</button>
-                        </div>
-                        <span class="text-[10px] font-bold bg-emerald-100 text-emerald-700 px-2.5 py-1 rounded-full shrink-0">Google Chrome</span>
-                    </div>
-                    <div class="flex-1 relative bg-white overflow-hidden">
-                        <iframe id="chrome-internal-frame" sandbox="allow-scripts allow-forms allow-same-origin allow-popups" class="w-full h-full border-0"></iframe>
-                    </div>
-                </div>
-            `;
-
-            const win = existing
-                ? (focusWindow(winId), existing.el)
-                : createOSWindow({
-                    id: winId,
-                    title: customTitle,
-                    icon: 'fa-brands fa-chrome',
-                    iconBg: 'bg-gradient-to-br from-red-500 via-amber-400 to-emerald-500',
-                    width: 960,
-                    height: 620,
-                    contentHtml: chromeHtml
-                });
-
-            if (openWindows[winId]) {
-                openWindows[winId].title = customTitle;
-                win.querySelector('.win-title-text').textContent = customTitle;
-                renderTaskbarWindows();
-            }
-
-            const frame = win.querySelector('#chrome-internal-frame');
-            const bar = win.querySelector('#chrome-url-bar');
-            const goBtn = win.querySelector('#chrome-go-btn');
-            const backBtn = win.querySelector('#chrome-back-btn');
-            const fwdBtn = win.querySelector('#chrome-forward-btn');
-            const reloadBtn = win.querySelector('#chrome-reload-btn');
-            const homeBtn = win.querySelector('#chrome-home-btn');
-
-            function navigateChrome(target, htmlDoc = null) {
-                bar.value = target;
-                if (htmlDoc !== null) {
-                    frame.removeAttribute('src');
-                    frame.srcdoc = htmlDoc;
-                } else {
-                    let finalUrl = target.trim();
-                    if (!/^https?:\/\//i.test(finalUrl)) finalUrl = 'https://' + finalUrl;
-                    frame.removeAttribute('srcdoc');
-                    frame.src = finalUrl;
-                }
-            }
-
-            goBtn.onclick = () => navigateChrome(bar.value);
-            bar.onkeydown = (e) => { if (e.key === 'Enter') navigateChrome(bar.value); };
-            backBtn.onclick = () => { try { frame.contentWindow.history.back(); } catch (_) {} };
-            fwdBtn.onclick = () => { try { frame.contentWindow.history.forward(); } catch (_) {} };
-            reloadBtn.onclick = () => {
-                if (frame.hasAttribute('srcdoc')) frame.srcdoc = frame.srcdoc;
-                else frame.src = frame.src;
+            win.querySelector('#save-code-btn').onclick = () => {
+                const item = (userData.fsItems || []).find(f => f.id === file.id);
+                if (item) { item.content = win.querySelector('#doors-code-area').value; saveUserData(); }
             };
-            homeBtn.onclick = () => navigateChrome('https://www.google.com');
-
-            navigateChrome(initialTarget, htmlContentOverride);
-        }
-
-        // Doors Code Editor (supports opening any editable file from desktop/folders or creating new code files)
-        function openDoorsCodeEditor(fileId = null) {
-            const winId = 'doors_code_studio';
-            const editableFiles = (userData?.fsItems || []).filter(i => i.type !== 'folder');
-            let activeFile = fileId ? editableFiles.find(f => f.id === fileId) : editableFiles[0];
-
-            const editorHtml = `
-                <div class="h-full flex flex-col bg-slate-900 text-slate-100" dir="ltr">
-                    <!-- Top Toolbar -->
-                    <div class="h-11 bg-slate-950 border-b border-slate-800 px-3 flex items-center justify-between gap-2 text-xs">
-                        <div class="flex items-center gap-2">
-                            <span class="font-extrabold text-sky-400 flex items-center gap-1.5"><i class="fa-solid fa-code"></i> Doors Code</span>
-                            <select id="dc-file-select" class="bg-slate-800 border border-slate-700 text-slate-200 rounded-lg px-2.5 py-1 text-xs focus:outline-none focus:border-sky-500"></select>
-                            <button id="dc-new-btn" class="bg-slate-800 hover:bg-slate-700 text-slate-200 px-2.5 py-1 rounded-lg font-semibold">+ New</button>
-                        </div>
-                        <div class="flex items-center gap-2">
-                            <span id="dc-status" class="text-[11px] text-emerald-400 font-semibold">Saved</span>
-                            <button id="dc-save-btn" class="bg-sky-600 hover:bg-sky-500 text-white px-3 py-1 rounded-lg font-bold">Save</button>
-                            <button id="dc-chrome-btn" class="bg-orange-600 hover:bg-orange-500 text-white px-3 py-1 rounded-lg font-bold"><i class="fa-brands fa-chrome mr-1"></i> Run in Google Chrome</button>
-                        </div>
-                    </div>
-
-                    <!-- Editor Body -->
-                    <div class="flex-1 flex overflow-hidden">
-                        <div id="dc-line-numbers" class="w-12 bg-slate-950/70 text-slate-500 code-font text-xs py-4 text-right pr-2.5 select-none overflow-hidden leading-6 border-r border-slate-800">1</div>
-                        <textarea id="dc-textarea" spellcheck="false" class="flex-1 bg-slate-900 text-emerald-300 code-font text-xs p-4 leading-6 focus:outline-none resize-none" placeholder="Write your code here in Doors Code..."></textarea>
-                    </div>
-                </div>
-            `;
-
-            const win = openWindows[winId]
-                ? (focusWindow(winId), openWindows[winId].el)
-                : createOSWindow({
-                    id: winId,
-                    title: 'Doors Code - Code Editor',
-                    icon: 'fa-solid fa-code',
-                    iconBg: 'bg-sky-600',
-                    width: 860,
-                    height: 560,
-                    contentHtml: editorHtml
-                });
-
-            const sel = win.querySelector('#dc-file-select');
-            const ta = win.querySelector('#dc-textarea');
-            const linesEl = win.querySelector('#dc-line-numbers');
-            const statusEl = win.querySelector('#dc-status');
-            const saveBtn = win.querySelector('#dc-save-btn');
-            const chromeBtn = win.querySelector('#dc-chrome-btn');
-            const newBtn = win.querySelector('#dc-new-btn');
-
-            function refreshFileSelector(currentId) {
-                const files = (userData?.fsItems || []).filter(i => i.type !== 'folder');
-                sel.innerHTML = files.map(f => `<option value="${f.id}" ${f.id === currentId ? 'selected' : ''}>${f.name}</option>`).join('');
-            }
-
-            function updateLineNumbers() {
-                const count = (ta.value || '').split('\n').length;
-                linesEl.innerHTML = Array.from({ length: count }, (_, i) => i + 1).join('<br>');
-            }
-
-            function loadFileIntoEditor(id) {
-                activeFile = (userData?.fsItems || []).find(f => f.id === id);
-                if (!activeFile) {
-                    ta.value = '';
-                    updateLineNumbers();
-                    return;
-                }
-                ta.value = activeFile.content || '';
-                updateLineNumbers();
-                win.querySelector('.win-title-text').textContent = `Doors Code — ${activeFile.name}`;
-                if (openWindows[winId]) {
-                    openWindows[winId].title = `Doors Code — ${activeFile.name}`;
-                    renderTaskbarWindows();
-                }
-            }
-
-            function saveCurrentCode() {
-                if (!activeFile) return;
-                activeFile.content = ta.value;
-                activeFile.updatedAt = new Date().toISOString();
-                saveUserData();
-                statusEl.textContent = 'Saved ✓';
-            }
-
-            ta.oninput = () => {
-                updateLineNumbers();
-                saveCurrentCode();
-            };
-
-            ta.onscroll = () => {
-                linesEl.scrollTop = ta.scrollTop;
-            };
-
-            sel.onchange = () => loadFileIntoEditor(sel.value);
-            saveBtn.onclick = saveCurrentCode;
-
-            chromeBtn.onclick = () => {
-                saveCurrentCode();
-                const name = activeFile ? activeFile.name : 'preview.html';
-                const htmlCode = isHtmlExtension(name)
-                    ? ta.value
-                    : `<!DOCTYPE html><html><body style="font-family:monospace;padding:24px;background:#0f172a;color:#38bdf8;"><h2>${escapeHtml(name)}</h2><pre>${escapeHtml(ta.value)}</pre></body></html>`;
-                openInternalChromeWindow(`doors://code/${name}`, `${name} - Google Chrome`, htmlCode);
-            };
-
-            newBtn.onclick = () => {
-                closeWindow(winId);
-                createNewItemPrompt('code', 'desktop');
-            };
-
-            refreshFileSelector(activeFile?.id);
-            if (activeFile) loadFileIntoEditor(activeFile.id);
-            else { ta.value = ''; updateLineNumbers(); }
         }
 
         function openFSItem(itemId) {
-            const item = userData.fsItems.find(i => i.id === itemId);
+            const item = (userData?.fsItems || []).find(f => f.id === itemId);
             if (!item) return;
-
-            if (item.type === 'folder') {
-                openFolderWindow(item.id);
-            } else if (item.type === 'html' || isHtmlExtension(item.name)) {
-                openInternalChromeWindow(`doors://system/${item.name}`, `${item.name} - Google Chrome`, item.content || '<h1>Empty HTML File</h1>');
-            } else if (item.type === 'exe' || isExecutableExtension(item.name)) {
-                runWindowsLikeExecutable(item);
-            } else {
-                // Any editable code/text file opens in Doors Code by default
-                openDoorsCodeEditor(item.id);
-            }
-        }
-
-        function runWindowsLikeExecutable(item) {
-            const winId = 'win_runner_' + item.id;
-            const lines = (item.content || `Executing ${item.name}...`)
-                .split('\n')
-                .filter(Boolean)
-                .map(l => l.replace(/^@?echo\s+/i, ''));
-
-            const html = `
-                <div dir="ltr" class="h-full bg-slate-950 text-emerald-400 code-font p-4 text-xs overflow-y-auto space-y-1.5">
-                    <div class="text-slate-400">Doors Windows-Compat Runtime [v4.0]</div>
-                    <div class="pt-2 text-amber-300">C:\\Doors\\${escapeHtml(currentUser.username)}&gt; ${escapeHtml(item.name)}</div>
-                    ${lines.map(line => `<div>&gt; ${escapeHtml(line)}</div>`).join('')}
-                    <div class="pt-2 text-emerald-300">[Process exited with code 0]</div>
-                </div>
-            `;
-
-            createOSWindow({
-                id: winId,
-                title: `Run: ${item.name}`,
-                icon: 'fa-solid fa-terminal',
-                iconBg: 'bg-slate-900',
-                width: 640,
-                height: 380,
-                contentHtml: html
-            });
-        }
-
-        function escapeHtml(str) {
-            return String(str).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
-        }
-
-        // =========================================================================
-        // Folders, File Creation, Rename, Delete & Properties
-        // =========================================================================
-        function openFolderWindow(folderId) {
-            const folder = userData.fsItems.find(i => i.id === folderId);
-            if (!folder) return;
-            const winId = 'folder_' + folderId;
-            if (openWindows[winId]) { focusWindow(winId); renderFolderContents(folderId); return; }
-
-            createOSWindow({
-                id: winId,
-                title: folder.name,
-                icon: 'fa-solid fa-folder-open',
-                iconBg: 'bg-amber-500',
-                width: 700,
-                height: 470,
-                contentHtml: `
-                    <div dir="ltr" class="h-full flex flex-col bg-slate-50">
-                        <div class="p-3 bg-white border-b border-slate-200 flex items-center justify-between gap-2 text-xs">
-                            <div class="font-bold text-slate-600 flex items-center gap-2"><i class="fa-solid fa-folder text-amber-500"></i><span>${folder.name}</span></div>
-                            <div class="flex items-center gap-1.5">
-                                <button onclick="createNewItemPrompt('folder', '${folderId}')" class="bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-200 px-2.5 py-1.5 rounded-xl font-bold">Folder</button>
-                                <button onclick="createNewItemPrompt('code', '${folderId}')" class="bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 px-2.5 py-1.5 rounded-xl font-bold">Code</button>
-                                <button onclick="createNewItemPrompt('html', '${folderId}')" class="bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 px-2.5 py-1.5 rounded-xl font-bold">.html</button>
-                            </div>
-                        </div>
-                        <div id="folder-grid-${folderId}" class="flex-1 p-4 grid grid-cols-3 sm:grid-cols-5 gap-3 content-start overflow-y-auto"></div>
-                    </div>
-                `
-            });
-            renderFolderContents(folderId);
-        }
-
-        function renderFolderContents(folderId) {
-            const grid = document.getElementById('folder-grid-' + folderId);
-            if (!grid) return;
-            const children = userData.fsItems.filter(i => i.parentId === folderId);
-            if (!children.length) {
-                grid.innerHTML = `<div class="col-span-full text-center py-14 text-slate-400 text-xs">This folder is empty.</div>`;
-                return;
-            }
-            grid.innerHTML = '';
-            children.forEach(item => {
-                const card = document.createElement('div');
-                card.className = 'flex flex-col items-center p-2.5 rounded-xl hover:bg-white border border-transparent hover:border-slate-200 transition text-center';
-                const isHtml = item.type === 'html' || isHtmlExtension(item.name);
-                const iconClass = item.type === 'folder' ? 'fa-solid fa-folder bg-amber-400'
-                    : isHtml ? 'fa-brands fa-html5 bg-orange-600'
-                    : 'fa-solid fa-code bg-sky-500';
-                const parts = iconClass.split(' ');
-                card.innerHTML = `<div class="w-12 h-12 ${parts[2]} text-white rounded-xl flex items-center justify-center text-xl mb-1.5 shadow"><i class="${parts[0]} ${parts[1]}"></i></div><span class="text-[11px] font-bold text-slate-700 line-clamp-2">${item.name}</span>`;
-                card.onclick = () => openFSItem(item.id);
-                card.oncontextmenu = (e) => { e.preventDefault(); e.stopPropagation(); showContextMenu(e.clientX, e.clientY, 'fs', item); };
-                grid.appendChild(card);
-            });
-        }
-
-        function createNewItemPrompt(type, parentId = 'desktop') {
-            const presets = {
-                folder: { title: 'New Folder', def: 'New Folder' },
-                code: { title: 'New Code File (Doors Code)', def: 'script.js' },
-                html: { title: 'New HTML File (Opens in Google Chrome)', def: 'index.html' },
-                exe: { title: 'New Executable Script', def: 'run.bat' }
-            };
-            const cfg = presets[type] || presets.code;
-            openDialog(cfg.title, `
-                <div class="space-y-4">
-                    <div>
-                        <label class="block font-bold text-slate-700 mb-1.5">File or Folder Name</label>
-                        <input type="text" id="prompt-item-name" value="${cfg.def}" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 focus:outline-none focus:border-orange-500">
-                    </div>
-                    <div class="flex justify-end gap-2">
-                        <button onclick="closeDialog()" class="px-4 py-2 rounded-xl bg-slate-100 text-slate-600 font-bold">Cancel</button>
-                        <button onclick="confirmCreateItem('${type}', '${parentId}')" class="px-5 py-2 rounded-xl bg-orange-600 text-white font-bold">Create</button>
-                    </div>
-                </div>
-            `);
-        }
-
-        function confirmCreateItem(type, parentId) {
-            const name = document.getElementById('prompt-item-name').value.trim();
-            if (!name) return;
-            const defaultContent = (type === 'html' || isHtmlExtension(name))
-                ? `<!DOCTYPE html>\n<html lang="en">\n<head><meta charset="UTF-8"><title>${name}</title></head>\n<body style="font-family:sans-serif;padding:24px;">\n  <h1>${name}</h1>\n  <p>Running in Google Chrome inside Doors OS.</p>\n</body>\n</html>`
-                : type === 'folder' ? '' : `// ${name} - Doors Code\n`;
-
-            const newItem = {
-                id: type + '_' + Date.now(),
-                parentId,
-                type,
-                name,
-                content: defaultContent,
-                createdAt: new Date().toISOString(),
-                updatedAt: new Date().toISOString()
-            };
-            userData.fsItems.push(newItem);
-            saveUserData();
-            closeDialog();
-            if (parentId === 'desktop') renderDesktop();
-            else renderFolderContents(parentId);
-            if (type === 'code') openDoorsCodeEditor(newItem.id);
-        }
-
-        function openCreateShortcutDialog() {
-            openDialog('Add App Shortcut', `
-                <div class="space-y-3">
-                    <div>
-                        <label class="block font-bold text-slate-700 mb-1">App Name</label>
-                        <input type="text" id="sc-name" placeholder="e.g. My App" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2">
-                    </div>
-                    <div>
-                        <label class="block font-bold text-slate-700 mb-1">URL</label>
-                        <input type="url" id="sc-url" placeholder="https://..." class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2">
-                    </div>
-                    <div class="flex justify-end gap-2 pt-2">
-                        <button onclick="closeDialog()" class="px-4 py-2 rounded-xl bg-slate-100 text-slate-600 font-bold">Cancel</button>
-                        <button onclick="confirmCreateShortcut()" class="px-5 py-2 rounded-xl bg-orange-600 text-white font-bold">Add</button>
-                    </div>
-                </div>
-            `);
-        }
-
-        function confirmCreateShortcut() {
-            const title = document.getElementById('sc-name').value.trim();
-            let url = document.getElementById('sc-url').value.trim();
-            if (!title || !url) return;
-            if (!/^https?:\/\//i.test(url)) url = 'https://' + url;
-            userData.customApps.push({
-                id: 'sc_' + Date.now(),
-                title,
-                type: 'url',
-                url,
-                company: 'Custom Shortcut',
-                desc: 'User-added application shortcut',
-                icon: 'fa-solid fa-globe',
-                bg: 'bg-teal-600',
-                isDefault: false
-            });
-            saveUserData();
-            closeDialog();
-            renderDesktop();
-            renderStartApps();
-        }
-
-        function renameFSItemPrompt(itemId) {
-            const item = userData.fsItems.find(i => i.id === itemId);
-            if (!item) return;
-            openDialog('Rename', `
-                <div class="space-y-4">
-                    <input type="text" id="rename-input" value="${item.name}" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5">
-                    <div class="flex justify-end gap-2">
-                        <button onclick="closeDialog()" class="px-4 py-2 rounded-xl bg-slate-100 text-slate-600 font-bold">Cancel</button>
-                        <button onclick="confirmRenameFS('${itemId}')" class="px-5 py-2 rounded-xl bg-orange-600 text-white font-bold">Save</button>
-                    </div>
-                </div>
-            `);
-        }
-
-        function confirmRenameFS(itemId) {
-            const item = userData.fsItems.find(i => i.id === itemId);
-            const val = document.getElementById('rename-input').value.trim();
-            if (!item || !val) return;
-            item.name = val;
-            if (isHtmlExtension(val)) item.type = 'html';
-            else if (isExecutableExtension(val)) item.type = 'exe';
-            saveUserData();
-            closeDialog();
-            renderDesktop();
-            if (item.parentId !== 'desktop') renderFolderContents(item.parentId);
-        }
-
-        function deleteFSItem(itemId) {
-            const item = userData.fsItems.find(i => i.id === itemId);
-            if (!item) return;
-            const toDelete = new Set([itemId]);
-            let expanded = true;
-            while (expanded) {
-                expanded = false;
-                userData.fsItems.forEach(i => {
-                    if (toDelete.has(i.parentId) && !toDelete.has(i.id)) {
-                        toDelete.add(i.id);
-                        expanded = true;
-                    }
+            if (item.type === 'shortcut') return launchApp(item.id);
+            if (item.type === 'image') {
+                return createOSWindow({
+                    id: 'fs_view_' + item.id, title: item.name, icon: 'fa-solid fa-image', iconBg: 'bg-emerald-600', width: 640, height: 460,
+                    contentHtml: `<div class="h-full bg-slate-900 flex items-center justify-center p-4"><img src="${item.content}" alt="${escapeHtml(item.name)}" class="max-h-full max-w-full rounded-xl object-contain"></div>`
                 });
             }
-            userData.fsItems = userData.fsItems.filter(i => !toDelete.has(i.id));
-            delete userData.positions[itemId];
-            saveUserData();
-            closeWindow('folder_' + itemId);
-            renderDesktop();
-            if (item.parentId !== 'desktop') renderFolderContents(item.parentId);
-        }
-
-        function deleteCustomApp(appId) {
-            const app = getAllApps().find(a => a.id === appId);
-            if (!app) return;
-            if (app.isDefault) {
-                showInfoDialog('Protected Default App', `"${app.title}" is a protected default app in Doors OS and cannot be deleted.`);
-                return;
+            if (item.type === 'folder') {
+                const kids = (userData.fsItems || []).filter(f => f.parentId === item.id);
+                return createOSWindow({
+                    id: 'fs_view_' + item.id, title: item.name, icon: 'fa-solid fa-folder', iconBg: 'bg-amber-500', width: 580, height: 380,
+                    contentHtml: `<div class="h-full bg-white p-4 text-xs"><div class="font-bold text-sm mb-3">Folder: ${escapeHtml(item.name)}</div>${kids.length ? kids.map(c => `<div class="p-2.5 mb-2 rounded-xl bg-slate-50 border font-bold">${escapeHtml(c.name)}</div>`).join('') : '<div class="text-slate-400 py-8 text-center">Empty folder</div>'}</div>`
+                });
             }
-            userData.customApps = userData.customApps.filter(a => a.id !== appId);
-            delete userData.positions['app_' + appId];
-            saveUserData();
-            renderDesktop();
-            renderStartApps();
+            openDoorsCodeEditor(item.id);
         }
 
-        function showPropertiesDialog(kind, data) {
-            if (kind === 'app') {
-                openDialog(`Properties: ${data.title}`, `
-                    <div class="space-y-2 text-xs">
-                        <div class="font-bold text-sm">${data.title}</div>
-                        <div class="text-slate-500">${data.company || 'Doors OS'}</div>
-                        <div class="flex justify-between pt-2"><span class="text-slate-500">Protection:</span><span class="font-bold">${data.isDefault ? 'Default App (Protected)' : 'Installed / Custom'}</span></div>
-                        ${data.url ? `<div class="flex justify-between gap-3"><span class="text-slate-500">URL:</span><span class="font-mono text-[11px] truncate text-indigo-600">${data.url}</span></div>` : ''}
-                        <div class="bg-slate-50 p-3 rounded-xl text-slate-600 mt-2">${data.desc || ''}</div>
-                    </div>
-                `);
-            } else {
-                openDialog(`Properties: ${data.name}`, `
-                    <div class="space-y-2 text-xs">
-                        <div class="font-bold text-sm">${data.name}</div>
-                        <div class="flex justify-between"><span class="text-slate-500">Type:</span><span class="font-bold">${data.type}</span></div>
-                        <div class="flex justify-between"><span class="text-slate-500">Created:</span><span class="font-bold">${new Date(data.createdAt).toLocaleString()}</span></div>
-                    </div>
-                `);
-            }
-        }
+        function hideContextMenu() { contextMenuEl.classList.remove('active'); contextMenuEl.innerHTML = ''; }
 
-        // =========================================================================
-        // Iframe Windows: Settings (with 50 Profiles, Language, Country) & Store
-        // =========================================================================
-        function openIframeWindow(type) {
-            const isSettings = type === 'settings';
-            const winId = isSettings ? 'app_settings_iframe' : 'app_store_iframe';
-            if (openWindows[winId]) { focusWindow(winId); return; }
-
-            const win = createOSWindow({
-                id: winId,
-                title: isSettings ? 'Doors Settings' : 'Zozen Store',
-                icon: isSettings ? 'fa-solid fa-gear' : 'fa-solid fa-store',
-                iconBg: isSettings ? 'bg-slate-700' : 'bg-indigo-600',
-                width: isSettings ? 860 : 920,
-                height: isSettings ? 580 : 600,
-                contentHtml: `<iframe id="iframe-${type}" class="w-full h-full border-0"></iframe>`
+        function showContextMenuAt(x, y, items) {
+            contextMenuEl.innerHTML = '';
+            items.forEach(it => {
+                if (it.divider) { const d = document.createElement('div'); d.className = 'my-1 border-t border-slate-100'; contextMenuEl.appendChild(d); return; }
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = `w-full px-3 py-2 rounded-xl text-xs font-bold flex items-center justify-between gap-2 text-left transition ${it.locked ? 'text-slate-400 cursor-not-allowed bg-slate-50/70' : it.danger ? 'text-rose-600 hover:bg-rose-50' : 'text-slate-700 hover:bg-orange-50 hover:text-orange-700'}`;
+                btn.innerHTML = `<span class="flex items-center gap-2"><i class="${it.icon} w-4 text-center"></i><span>${escapeHtml(it.label)}</span></span>${it.badge ? `<span class="text-[10px] px-1.5 py-0.5 rounded bg-slate-200 text-slate-600">${escapeHtml(it.badge)}</span>` : ''}`;
+                btn.onclick = () => { hideContextMenu(); it.onClick && it.onClick(); };
+                contextMenuEl.appendChild(btn);
             });
-            const frame = win.querySelector('#iframe-' + type);
-            frame.srcdoc = isSettings ? buildSettingsIframeHTML() : buildStoreIframeHTML();
-            frame.addEventListener('mouseenter', () => { document.getElementById('doors-cursor').style.opacity = '0'; });
+            contextMenuEl.style.left = Math.min(Math.max(8, window.innerWidth - 225), x) + 'px';
+            contextMenuEl.style.top = Math.min(Math.max(8, window.innerHeight - 280), y) + 'px';
+            contextMenuEl.classList.add('active');
         }
 
-        function getIframeCustomCursorCode() {
-            if (userData?.settings?.customCursor === false) return '';
-            return `
-                <style>*,*::before,*::after{cursor:none!important}#inner-cursor{position:fixed;top:0;left:0;pointer-events:none;z-index:999999;transform:translate(-3px,-3px);opacity:0;transition:opacity .12s}</style>
-                <div id="inner-cursor"><svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M4 3L19.5 11.2L12.5 13.3L9.8 20.5L4 3Z" fill="#0f172a" stroke="#ea580c" stroke-width="1.8" stroke-linejoin="round"/><circle cx="9.2" cy="9.2" r="1.5" fill="#fb923c"/></svg></div>
-                <script>const ic=document.getElementById('inner-cursor');document.addEventListener('mousemove',e=>{ic.style.opacity='1';ic.style.left=e.clientX+'px';ic.style.top=e.clientY+'px';});document.addEventListener('mouseleave',()=>ic.style.opacity='0');<\/script>
-            `;
+        function createDesktopItem(type, x = 40, y = 40) {
+            if (!userData) return;
+            const id = type + '_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5);
+            const map = { folder: ['New Folder', ''], text: ['note.txt', 'New text file'], code: ['script.js', '// New script\n'] };
+            const [name, content] = map[type] || ['file.txt', ''];
+            userData.fsItems.push({ id, parentId: 'desktop', type, name, content });
+            userData.positions[id] = { x: Math.round(x), y: Math.round(y) };
+            saveUserData(); renderDesktop();
         }
 
-        function buildSettingsIframeHTML() {
-            const activeProfId = Number(currentUser.profileId) || 1;
-            const profilesHtml = CUSTOM_PROFILES.map(p => `
-                <button type="button" onclick="sendMsg('setProfile',{profileId:${p.id}})" title="${p.name}" class="h-9 rounded-xl ${p.bg} text-white text-xs flex items-center justify-center transition ${p.id === activeProfId ? 'ring-2 ring-orange-600 ring-offset-2 scale-105' : 'opacity-80 hover:opacity-100'}">
-                    <i class="fa-solid ${p.icon}"></i>
-                </button>
-            `).join('');
-
-            const langOptions = LANGUAGES.map(l => `<option value="${l}" ${(currentUser.language || 'English') === l ? 'selected' : ''}>${l}</option>`).join('');
-            const countryOptions = COUNTRIES.map(c => `<option value="${c}" ${(currentUser.country || 'Iraq') === c ? 'selected' : ''}>${c}</option>`).join('');
-
-            const wpCards = Object.entries(WALLPAPERS).map(([k, wp]) => `
-                <button onclick="sendMsg('setWallpaper',{wallpaper:'${k}',customUrl:''})" class="text-left border-2 ${userData.settings.wallpaper === k && !userData.settings.customWallpaperUrl ? 'border-orange-600' : 'border-slate-200'} rounded-2xl p-2 hover:border-orange-400 transition">
-                    <div class="h-14 rounded-xl mb-1.5" style="background:${wp.css}"></div>
-                    <div class="text-xs font-bold text-slate-700">${wp.name}</div>
-                </button>
-            `).join('');
-
-            return `<!DOCTYPE html><html lang="en" dir="ltr"><head><meta charset="UTF-8"><script src="https://cdn.tailwindcss.com"><\/script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"><style>body{font-family:'Inter',sans-serif;margin:0;background:#f8fafc;}</style></head>
-            <body class="h-screen flex overflow-hidden">
-                <aside class="w-52 bg-white border-r border-slate-200 p-4 flex flex-col justify-between text-xs font-bold">
-                    <div class="space-y-1">
-                        <div class="font-extrabold text-sm text-orange-600 pb-3 mb-3 border-b border-slate-100">Doors Settings</div>
-                        <button onclick="showSec('profile')" class="w-full text-left px-3 py-2 rounded-xl hover:bg-orange-50 hover:text-orange-600">Profile & Region</button>
-                        <button onclick="showSec('appearance')" class="w-full text-left px-3 py-2 rounded-xl hover:bg-orange-50 hover:text-orange-600">Appearance & Cursor</button>
-                    </div>
-                    <button onclick="sendMsg('logout')" class="w-full py-2 rounded-xl bg-red-50 text-red-600 hover:bg-red-600 hover:text-white transition">Sign Out</button>
-                </aside>
-                <main class="flex-1 p-6 overflow-y-auto space-y-5 text-xs">
-                    <section id="sec-profile" class="space-y-4">
-                        <div class="bg-white border border-slate-200 rounded-2xl p-5 space-y-3">
-                            <h3 class="font-extrabold text-sm">Account & Display Name</h3>
-                            <div class="flex gap-2">
-                                <input id="fn" type="text" value="${currentUser.fullname}" class="flex-1 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2">
-                                <button onclick="sendMsg('updateName',{fullname:document.getElementById('fn').value.trim()})" class="bg-orange-600 text-white px-4 py-2 rounded-xl font-bold">Save</button>
-                            </div>
-                        </div>
-
-                        <div class="bg-white border border-slate-200 rounded-2xl p-5 grid grid-cols-1 sm:grid-cols-2 gap-3">
-                            <div>
-                                <label class="block font-bold text-slate-700 mb-1">Language</label>
-                                <select onchange="sendMsg('setLocale',{language:this.value,country:document.getElementById('st-country').value})" id="st-lang" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2">${langOptions}</select>
-                            </div>
-                            <div>
-                                <label class="block font-bold text-slate-700 mb-1">Country of Residence</label>
-                                <select onchange="sendMsg('setLocale',{language:document.getElementById('st-lang').value,country:this.value})" id="st-country" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2">${countryOptions}</select>
-                            </div>
-                        </div>
-
-                        <div class="bg-white border border-slate-200 rounded-2xl p-5">
-                            <h3 class="font-extrabold text-sm mb-3">Custom Profiles (50 Available — Active: Profile #${String(activeProfId).padStart(2, '0')})</h3>
-                            <div class="grid grid-cols-10 gap-2 max-h-40 overflow-y-auto p-1">${profilesHtml}</div>
-                        </div>
-                    </section>
-
-                    <section id="sec-appearance" class="bg-white border border-slate-200 rounded-2xl p-5 space-y-4 hidden">
-                        <h3 class="font-extrabold text-sm">Wallpapers</h3>
-                        <div class="grid grid-cols-3 gap-3">${wpCards}</div>
-                        <div class="flex items-center justify-between pt-3 border-t border-slate-100">
-                            <span class="font-bold">Custom Doors Cursor</span>
-                            <input type="checkbox" ${userData.settings.customCursor !== false ? 'checked' : ''} onchange="sendMsg('toggleCursor',{enabled:this.checked})" class="w-4 h-4 accent-orange-600">
-                        </div>
-                    </section>
-                </main>
-                <script>
-                    function sendMsg(action,payload={}){window.parent.postMessage({source:'doors_settings',action,payload},'*');}
-                    function showSec(id){['profile','appearance'].forEach(s=>document.getElementById('sec-'+s).classList.toggle('hidden',s!==id));}
-                <\/script>
-                ${getIframeCustomCursorCode()}
-            </body></html>`;
-        }
-
-        function buildStoreIframeHTML() {
-            return `<!DOCTYPE html><html lang="en" dir="ltr"><head><meta charset="UTF-8"><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"><\/script><script src="https://cdn.tailwindcss.com"><\/script><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"><style>body{font-family:'Inter',sans-serif;margin:0;background:#f8fafc;}</style></head>
-            <body class="p-6 overflow-y-auto">
-                <div class="max-w-4xl mx-auto space-y-6">
-                    <div class="bg-indigo-600 text-white rounded-2xl p-5 flex items-center justify-between">
-                        <div><h1 class="font-extrabold text-base">Zozen Store</h1><p class="text-xs text-indigo-100">Connected to Supabase</p></div>
-                        <button onclick="loadCloud()" class="bg-white/15 px-3 py-1.5 rounded-xl text-xs font-bold">Refresh</button>
-                    </div>
-                    <div id="cloud-grid" class="grid grid-cols-1 md:grid-cols-2 gap-3.5 text-xs">Loading cloud apps...</div>
-                    <div class="bg-white border border-slate-200 rounded-2xl p-5 space-y-3 text-xs">
-                        <h3 class="font-extrabold text-orange-600 text-sm">Developer Portal (Publish to Supabase)</h3>
-                        <input id="n" type="text" placeholder="App Name *" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2">
-                        <input id="u" type="url" placeholder="App URL (https://...) *" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2">
-                        <input id="d" type="text" placeholder="Description" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2">
-                        <button onclick="pub()" class="w-full bg-orange-600 text-white font-bold py-2.5 rounded-xl">Publish App</button>
-                    </div>
+        function openCreateShortcutDialog(x = 60, y = 60) {
+            if (!userData) return;
+            openDialog('Create Shortcut', `<form id="shortcut-form" class="space-y-3">
+                <div><label class="block font-bold mb-1">Shortcut Name</label><input id="sc-name" type="text" required placeholder="e.g. Zozen Shortcut" class="w-full bg-slate-50 border rounded-xl px-3 py-2 text-xs"></div>
+                <div><label class="block font-bold mb-1">Select App or Enter Website URL</label>
+                    <select id="sc-app" class="w-full bg-slate-50 border rounded-xl px-3 py-2 text-xs mb-2"><option value="">— Custom Website URL —</option>${getAllApps().map(a => `<option value="${escapeHtml(a.id)}">${escapeHtml(a.title)}</option>`).join('')}</select>
+                    <input id="sc-url" type="text" placeholder="https://zozen.vercel.app" class="w-full bg-slate-50 border rounded-xl px-3 py-2 text-xs">
                 </div>
-                <script>
-                    const sb = supabase.createClient("${SUPABASE_URL}","${SUPABASE_ANON_KEY}");
-                    let cloudList = [];
-                    async function loadCloud(){
-                        const g = document.getElementById('cloud-grid');
-                        try{
-                            const {data,error} = await sb.from('apps').select('*').order('id',{ascending:false});
-                            if(error) throw error;
-                            cloudList = data || [];
-                            g.innerHTML = cloudList.length ? '' : '<p class="text-slate-400">No cloud apps available.</p>';
-                            cloudList.forEach((a,i)=>{
-                                g.innerHTML += '<div class="bg-white border border-slate-200 p-4 rounded-2xl flex items-center justify-between"><div><div class="font-bold text-sm">'+(a.name||'Cloud App')+'</div><div class="text-slate-500">'+(a.description||'')+'</div></div><button onclick="installApp('+i+')" class="bg-emerald-600 text-white px-3 py-1.5 rounded-xl font-bold">Install</button></div>';
-                            });
-                        }catch(e){g.innerHTML='<p class="text-red-500">Connection error: '+e.message+'</p>';}
-                    }
-                    function installApp(i){
-                        const a = cloudList[i];
-                        window.parent.postMessage({source:'doors_store',action:'installApp',payload:{name:a.name||'Cloud App',url:a.exe_url||a.file_url||'#',developer:a.developer||'Developer',desc:a.description||''}},'*');
-                    }
-                    async function pub(){
-                        const name=document.getElementById('n').value.trim(), url=document.getElementById('u').value.trim(), desc=document.getElementById('d').value.trim();
-                        if(!name||!url) return alert('Enter name and URL');
-                        const {error}=await sb.from('apps').insert([{name,developer:'Zozen Dev',description:desc||'v1.0',exe_url:url}]);
-                        if(error) return alert(error.message);
-                        alert('Published!'); loadCloud();
-                    }
-                    loadCloud();
-                <\/script>
-                ${getIframeCustomCursorCode()}
-            </body></html>`;
+                <div class="flex justify-end gap-2 pt-2">
+                    <button type="button" onclick="closeDialog()" class="px-3.5 py-2 rounded-xl bg-slate-100 font-bold">Cancel</button>
+                    <button type="submit" class="px-4 py-2 rounded-xl bg-orange-600 text-white font-bold">Create</button>
+                </div>
+            </form>`);
+            $('shortcut-form').onsubmit = e => {
+                e.preventDefault();
+                const name = $('sc-name').value.trim() || 'Shortcut', targetAppId = $('sc-app').value;
+                const targetUrl = targetAppId ? '' : (normalizeRequiredAppUrl($('sc-url').value) || 'https://zozen.vercel.app');
+                const id = 'shortcut_' + Date.now();
+                userData.fsItems.push({ id, parentId: 'desktop', type: 'shortcut', name, targetAppId: targetAppId || null, targetUrl: targetUrl || null });
+                userData.positions[id] = { x: Math.round(x), y: Math.round(y) };
+                saveUserData(); closeDialog(); renderDesktop();
+            };
         }
 
-        window.addEventListener('message', (e) => {
-            const msg = e.data;
-            if (!msg || !msg.source) return;
-            if (msg.source === 'doors_settings') {
-                const db = getAccountsDB();
-                if (msg.action === 'updateName' && msg.payload.fullname) {
-                    currentUser.fullname = msg.payload.fullname;
-                    db[currentUser.username] = currentUser;
-                    saveAccountsDB(db);
-                    updateAccountUI();
-                } else if (msg.action === 'setProfile') {
-                    currentUser.profileId = msg.payload.profileId;
-                    db[currentUser.username] = currentUser;
-                    saveAccountsDB(db);
-                    updateAccountUI();
-                    const f = document.getElementById('iframe-settings');
-                    if (f) f.srcdoc = buildSettingsIframeHTML();
-                } else if (msg.action === 'setLocale') {
-                    currentUser.language = msg.payload.language;
-                    currentUser.country = msg.payload.country;
-                    db[currentUser.username] = currentUser;
-                    saveAccountsDB(db);
-                    updateAccountUI();
-                } else if (msg.action === 'setWallpaper') {
-                    userData.settings.wallpaper = msg.payload.wallpaper;
-                    userData.settings.customWallpaperUrl = msg.payload.customUrl || '';
-                    saveUserData();
-                    applySystemSettings();
-                } else if (msg.action === 'toggleCursor') {
-                    userData.settings.customCursor = msg.payload.enabled;
-                    saveUserData();
-                    applySystemSettings();
-                    const f = document.getElementById('iframe-settings');
-                    if (f) f.srcdoc = buildSettingsIframeHTML();
-                } else if (msg.action === 'logout') {
-                    logoutSession();
-                }
-            }
-            if (msg.source === 'doors_store' && msg.action === 'installApp') {
-                const { name, url, developer, desc } = msg.payload;
-                if (!userData.customApps.some(a => a.url === url)) {
-                    userData.customApps.push({ id: 'cloud_' + Date.now(), title: name, type: 'url', url, company: developer, desc, icon: 'fa-solid fa-cloud', bg: 'bg-emerald-600', isDefault: false });
-                    saveUserData();
-                    renderDesktop();
-                    renderStartApps();
-                    showInfoDialog('Installed', `"${name}" has been installed to your desktop.`);
-                }
-            }
-        });
-
-        // =========================================================================
-        // Context Menu ("Open With" -> Google Chrome, Doors Code, etc.)
-        // =========================================================================
-        function showContextMenu(x, y, targetType, data = null) {
-            const menu = document.getElementById('context-menu');
-            let html = '';
-
-            if (targetType === 'desktop') {
-                html = `
-                    <div class="px-3 py-1.5 text-[10px] font-bold text-slate-400">Doors Desktop</div>
-                    <button onclick="hideContextMenu(); createNewItemPrompt('folder', 'desktop')" class="w-full px-3.5 py-2 hover:bg-orange-50 hover:text-orange-600 flex items-center gap-2.5 font-semibold"><i class="fa-solid fa-folder-plus text-amber-500 w-4"></i> New Folder</button>
-                    <button onclick="hideContextMenu(); createNewItemPrompt('code', 'desktop')" class="w-full px-3.5 py-2 hover:bg-orange-50 hover:text-orange-600 flex items-center gap-2.5 font-semibold"><i class="fa-solid fa-code text-sky-600 w-4"></i> New Code File (Doors Code)</button>
-                    <button onclick="hideContextMenu(); createNewItemPrompt('html', 'desktop')" class="w-full px-3.5 py-2 hover:bg-orange-50 hover:text-orange-600 flex items-center gap-2.5 font-semibold"><i class="fa-brands fa-html5 text-orange-600 w-4"></i> New .html File</button>
-                    <button onclick="hideContextMenu(); openCreateShortcutDialog()" class="w-full px-3.5 py-2 hover:bg-orange-50 hover:text-orange-600 flex items-center gap-2.5 font-semibold"><i class="fa-solid fa-link text-teal-600 w-4"></i> Add Shortcut</button>
-                    <div class="my-1.5 border-t border-slate-100"></div>
-                    <button onclick="hideContextMenu(); userData.positions={}; saveUserData(); renderDesktop();" class="w-full px-3.5 py-2 hover:bg-slate-100 flex items-center gap-2.5 font-semibold"><i class="fa-solid fa-table-cells text-slate-500 w-4"></i> Arrange Icons</button>
-                    <button onclick="hideContextMenu(); openIframeWindow('settings');" class="w-full px-3.5 py-2 hover:bg-slate-100 flex items-center gap-2.5 font-semibold"><i class="fa-solid fa-gear text-slate-700 w-4"></i> Settings</button>
-                `;
-            } else if (targetType === 'app') {
-                const delBtn = data.isDefault
-                    ? `<div class="w-full px-3.5 py-2 text-slate-400 flex items-center justify-between bg-slate-50/70 cursor-not-allowed"><span class="flex items-center gap-2.5"><i class="fa-solid fa-lock w-4"></i> Delete</span><span class="text-[9px] bg-slate-200 px-1.5 py-0.5 rounded font-bold">Default</span></div>`
-                    : `<button onclick="hideContextMenu(); deleteCustomApp('${data.id}')" class="w-full px-3.5 py-2 hover:bg-red-50 text-red-600 flex items-center gap-2.5 font-bold"><i class="fa-solid fa-trash w-4"></i> Delete</button>`;
-
-                html = `
-                    <div class="px-3 py-1.5 text-[10px] font-bold text-slate-400 truncate">${data.title}</div>
-                    <button onclick="hideContextMenu(); launchApp('${data.id}')" class="w-full px-3.5 py-2 hover:bg-orange-50 hover:text-orange-600 flex items-center gap-2.5 font-bold"><i class="fa-solid fa-play text-orange-600 w-4"></i> Open</button>
-                    ${data.type === 'url' ? `
-                    <div class="relative submenu-trigger">
-                        <div class="w-full px-3.5 py-2 hover:bg-slate-100 flex items-center justify-between font-semibold">
-                            <span class="flex items-center gap-2.5"><i class="fa-solid fa-arrow-up-right-from-square text-indigo-500 w-4"></i> Open With...</span>
-                            <i class="fa-solid fa-chevron-right text-[10px] text-slate-400"></i>
-                        </div>
-                        <div class="submenu-panel hidden absolute top-0 left-full ml-1 w-52 bg-white/95 border border-slate-200 rounded-xl shadow-xl py-1.5">
-                            <button onclick="hideContextMenu(); launchApp('${data.id}', 'default')" class="w-full px-3 py-2 hover:bg-orange-50 flex items-center gap-2 font-semibold text-left"><i class="fa-solid fa-window-restore text-orange-500 w-4"></i> Standalone Window</button>
-                            <button onclick="hideContextMenu(); launchApp('${data.id}', 'chrome_internal')" class="w-full px-3 py-2 hover:bg-amber-50 flex items-center gap-2 font-semibold text-left"><i class="fa-brands fa-chrome text-orange-600 w-4"></i> Google Chrome</button>
-                            <button onclick="hideContextMenu(); launchApp('${data.id}', 'newtab')" class="w-full px-3 py-2 hover:bg-slate-100 flex items-center gap-2 font-semibold text-left"><i class="fa-solid fa-up-right-from-square text-blue-500 w-4"></i> Browser Tab</button>
-                        </div>
-                    </div>` : ''}
-                    <button onclick="hideContextMenu(); showPropertiesDialog('app', getAllApps().find(a=>a.id==='${data.id}'))" class="w-full px-3.5 py-2 hover:bg-slate-100 flex items-center gap-2.5 font-semibold"><i class="fa-solid fa-circle-info text-slate-500 w-4"></i> Properties</button>
-                    <div class="my-1.5 border-t border-slate-100"></div>
-                    ${delBtn}
-                `;
-            } else if (targetType === 'fs') {
-                html = `
-                    <div class="px-3 py-1.5 text-[10px] font-bold text-slate-400 truncate">${data.name}</div>
-                    <button onclick="hideContextMenu(); openFSItem('${data.id}')" class="w-full px-3.5 py-2 hover:bg-orange-50 hover:text-orange-600 flex items-center gap-2.5 font-bold"><i class="fa-solid fa-folder-open text-orange-600 w-4"></i> Open</button>
-                    ${data.type !== 'folder' ? `
-                    <div class="relative submenu-trigger">
-                        <div class="w-full px-3.5 py-2 hover:bg-slate-100 flex items-center justify-between font-semibold">
-                            <span class="flex items-center gap-2.5"><i class="fa-solid fa-sliders text-sky-500 w-4"></i> Open With...</span>
-                            <i class="fa-solid fa-chevron-right text-[10px] text-slate-400"></i>
-                        </div>
-                        <div class="submenu-panel hidden absolute top-0 left-full ml-1 w-52 bg-white/95 border border-slate-200 rounded-xl shadow-xl py-1.5">
-                            <button onclick="hideContextMenu(); openInternalChromeWindow('doors://open/${data.name}','${data.name} - Google Chrome',userData.fsItems.find(x=>x.id==='${data.id}').content)" class="w-full px-3 py-2 hover:bg-amber-50 flex items-center gap-2 font-semibold text-left"><i class="fa-brands fa-chrome text-orange-600 w-4"></i> Google Chrome</button>
-                            <button onclick="hideContextMenu(); openDoorsCodeEditor('${data.id}')" class="w-full px-3 py-2 hover:bg-sky-50 flex items-center gap-2 font-semibold text-left"><i class="fa-solid fa-code text-sky-600 w-4"></i> Doors Code</button>
-                        </div>
-                    </div>` : ''}
-                    <button onclick="hideContextMenu(); renameFSItemPrompt('${data.id}')" class="w-full px-3.5 py-2 hover:bg-slate-100 flex items-center gap-2.5 font-semibold"><i class="fa-solid fa-i-cursor text-slate-500 w-4"></i> Rename</button>
-                    <button onclick="hideContextMenu(); showPropertiesDialog('fs', userData.fsItems.find(i=>i.id==='${data.id}'))" class="w-full px-3.5 py-2 hover:bg-slate-100 flex items-center gap-2.5 font-semibold"><i class="fa-solid fa-circle-info text-slate-500 w-4"></i> Properties</button>
-                    <div class="my-1.5 border-t border-slate-100"></div>
-                    <button onclick="hideContextMenu(); deleteFSItem('${data.id}')" class="w-full px-3.5 py-2 hover:bg-red-50 text-red-600 flex items-center gap-2.5 font-bold"><i class="fa-solid fa-trash w-4"></i> Delete</button>
-                `;
-            }
-
-            menu.innerHTML = html;
-            menu.classList.remove('hidden');
-            const mw = menu.offsetWidth || 245;
-            const mh = menu.offsetHeight || 260;
-            menu.style.left = (x + mw > window.innerWidth ? Math.max(8, x - mw) : x) + 'px';
-            menu.style.top = (y + mh > window.innerHeight - 64 ? Math.max(8, y - mh) : y) + 'px';
+        function openWithSelector(type, id) {
+            openDialog('Open With', `<div class="space-y-2">
+                <button type="button" id="ow-chrome" class="w-full p-3 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-900 font-bold flex items-center gap-2"><i class="fa-brands fa-chrome text-amber-600"></i> Google Chrome (Standalone Window)</button>
+                <button type="button" id="ow-code" class="w-full p-3 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-900 font-bold flex items-center gap-2"><i class="fa-solid fa-code text-sky-600"></i> Doors Code Editor</button>
+                <button type="button" id="ow-studio" class="w-full p-3 rounded-xl bg-violet-50 hover:bg-violet-100 text-violet-900 font-bold flex items-center gap-2"><i class="fa-solid fa-microchip text-violet-600"></i> Zeno Studio</button>
+            </div>`);
+            $('ow-chrome').onclick = () => {
+                closeDialog();
+                const pkg = (userData?.storeCatalog || []).find(p => p.id === id), def = DEFAULT_APPS.find(a => a.id === id);
+                openStandaloneChromePopup(type === 'app' ? (pkg?.appUrl || def?.appUrl || 'https://zozen.vercel.app') : 'https://www.google.com', 'win_' + id);
+            };
+            $('ow-code').onclick = () => { closeDialog(); openDoorsCodeEditor(type === 'fs' ? id : null); };
+            $('ow-studio').onclick = () => { closeDialog(); launchApp('zeno_studio'); };
         }
 
-        function hideContextMenu() { document.getElementById('context-menu').classList.add('hidden'); }
+        function handleAppDeleteRequest(app) {
+            if (app.locked || app.isDefault) {
+                return openDialog('Locked Default App', `<div class="space-y-3"><div class="p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 font-bold"><i class="fa-solid fa-lock mr-1"></i> Default app "${escapeHtml(app.title)}" is locked and cannot be deleted.</div><div class="flex justify-end"><button type="button" onclick="closeDialog()" class="px-4 py-2 rounded-xl bg-slate-900 text-white font-bold">OK</button></div></div>`);
+            }
+            if (!confirm(`Are you sure you want to delete "${app.title}"?`)) return;
+            userData.installedPackages = (userData.installedPackages || []).filter(id => id !== app.id);
+            delete userData.positions['app_' + app.id];
+            saveUserData(); renderDesktop(); renderStartApps();
+            if (openWindows['zozen_native_store']) renderStoreCatalogView(openWindows['zozen_native_store'].el);
+        }
 
-        document.getElementById('desktop-area').addEventListener('contextmenu', (e) => {
-            if (e.target.closest('.desktop-item')) return;
-            e.preventDefault();
-            selectedItemId = null;
-            highlightSelectedDesktopIcon();
-            showContextMenu(e.clientX, e.clientY, 'desktop');
+        function handleFSDeleteRequest(item) {
+            if (!confirm(`Are you sure you want to delete "${item.name}"?`)) return;
+            userData.fsItems = (userData.fsItems || []).filter(f => f.id !== item.id);
+            delete userData.positions[item.id];
+            closeWindow('fs_view_' + item.id);
+            saveUserData(); renderDesktop();
+        }
+
+        function attachSmoothIconDrag(el, key, desk) {
+            let drag = false, moved = false, sx = 0, sy = 0, ox = 0, oy = 0;
+            el.addEventListener('pointerdown', e => { if (e.button === 0) { drag = true; moved = false; sx = e.clientX; sy = e.clientY; ox = el.offsetLeft; oy = el.offsetTop; } });
+            el.addEventListener('pointermove', e => {
+                if (!drag) return;
+                if (Math.abs(e.clientX - sx) > 4 || Math.abs(e.clientY - sy) > 4) moved = true;
+                const nx = Math.max(8, Math.min(Math.max(8, desk.clientWidth - el.offsetWidth - 8), ox + e.clientX - sx));
+                const ny = Math.max(8, Math.min(Math.max(8, desk.clientHeight - el.offsetHeight - 8), oy + e.clientY - sy));
+                el.style.left = nx + 'px'; el.style.top = ny + 'px';
+                userData.positions[key] = { x: Math.round(nx), y: Math.round(ny) };
+            });
+            const end = () => { if (drag) { drag = false; if (moved) saveUserData(); } };
+            el.addEventListener('pointerup', end); el.addEventListener('pointercancel', end);
+        }
+
+        function renderDesktop() {
+            const desk = $('desktop-area');
+            if (!desk || !userData) return;
+            desk.innerHTML = '';
+            const entries = [
+                ...getAllApps().map(a => ({
+                    key: 'app_' + a.id, label: a.title, icon: a.icon, bg: a.bg, onOpen: () => launchApp(a.id),
+                    onContext: e => {
+                        e.preventDefault(); e.stopPropagation();
+                        showContextMenuAt(e.clientX, e.clientY, [
+                            { label: 'Open', icon: 'fa-solid fa-play', onClick: () => launchApp(a.id) },
+                            { label: 'Open With', icon: 'fa-solid fa-window-restore', onClick: () => openWithSelector('app', a.id) },
+                            { divider: true },
+                            a.locked || a.isDefault
+                                ? { label: 'Delete (Locked)', icon: 'fa-solid fa-lock', badge: 'Default', locked: true, onClick: () => handleAppDeleteRequest(a) }
+                                : { label: 'Delete', icon: 'fa-solid fa-trash', danger: true, onClick: () => handleAppDeleteRequest(a) }
+                        ]);
+                    }
+                })),
+                ...(userData.fsItems || []).filter(i => i.parentId === 'desktop').map(f => ({
+                    key: f.id, label: f.name,
+                    icon: f.type === 'folder' ? 'fa-solid fa-folder' : f.type === 'shortcut' ? 'fa-solid fa-up-right-from-square' : (isImageExtension(f.name) ? 'fa-solid fa-image' : 'fa-solid fa-file-lines'),
+                    bg: f.type === 'folder' ? 'bg-amber-500' : f.type === 'shortcut' ? 'bg-orange-600' : 'bg-sky-600',
+                    onOpen: () => openFSItem(f.id),
+                    onContext: e => {
+                        e.preventDefault(); e.stopPropagation();
+                        showContextMenuAt(e.clientX, e.clientY, [
+                            { label: 'Open', icon: 'fa-solid fa-folder-open', onClick: () => openFSItem(f.id) },
+                            { label: 'Open With', icon: 'fa-solid fa-window-restore', onClick: () => openWithSelector('fs', f.id) },
+                            { divider: true },
+                            { label: 'Delete', icon: 'fa-solid fa-trash', danger: true, onClick: () => handleFSDeleteRequest(f) }
+                        ]);
+                    }
+                }))
+            ];
+
+            entries.forEach((en, idx) => {
+                const pos = userData.positions[en.key] || { x: 20 + (idx % 2) * 108, y: 20 + Math.floor(idx / 2) * 108 };
+                const el = document.createElement('div');
+                el.className = 'desktop-item flex flex-col items-center text-center cursor-pointer';
+                el.style.left = pos.x + 'px'; el.style.top = pos.y + 'px';
+                el.innerHTML = `<div class="w-12 h-12 ${en.bg} text-white rounded-2xl flex items-center justify-center text-xl shadow-md mb-1.5"><i class="${en.icon}"></i></div><span class="text-[11px] font-bold text-slate-800 line-clamp-2 drop-shadow-sm">${escapeHtml(en.label)}</span>`;
+                el.ondblclick = en.onOpen;
+                el.oncontextmenu = en.onContext;
+                el.onclick = e => { e.stopPropagation(); document.querySelectorAll('.desktop-item').forEach(d => d.classList.remove('selected')); el.classList.add('selected'); };
+                attachSmoothIconDrag(el, en.key, desk);
+                desk.appendChild(el);
+            });
+
+            desk.oncontextmenu = e => {
+                if (e.target.closest('.desktop-item')) return;
+                e.preventDefault();
+                showContextMenuAt(e.clientX, e.clientY, [
+                    { label: 'New Folder', icon: 'fa-solid fa-folder-plus', onClick: () => createDesktopItem('folder', e.clientX, e.clientY) },
+                    { label: 'New Text File', icon: 'fa-solid fa-file-lines', onClick: () => createDesktopItem('text', e.clientX, e.clientY) },
+                    { label: 'New JS File (.js)', icon: 'fa-solid fa-file-code', onClick: () => createDesktopItem('code', e.clientX, e.clientY) },
+                    { label: 'New Shortcut', icon: 'fa-solid fa-up-right-from-square', onClick: () => openCreateShortcutDialog(e.clientX, e.clientY) },
+                    { divider: true },
+                    { label: 'Open Zozen Store', icon: 'fa-solid fa-store', onClick: openNativeStoreWindow },
+                    { label: 'Open Doors Code', icon: 'fa-solid fa-code', onClick: () => openDoorsCodeEditor() },
+                    { label: 'Settings', icon: 'fa-solid fa-gear', onClick: openSettingsWindow },
+                    { label: 'Arrange Icons', icon: 'fa-solid fa-grip', onClick: () => { userData.positions = {}; saveUserData(); renderDesktop(); } }
+                ]);
+            };
+        }
+
+        document.addEventListener('click', e => {
+            if (!e.target.closest('#doors-context-menu')) hideContextMenu();
+            if (!e.target.closest('.desktop-item')) document.querySelectorAll('.desktop-item').forEach(d => d.classList.remove('selected'));
         });
 
-        document.addEventListener('click', (e) => {
-            if (!e.target.closest('#context-menu')) hideContextMenu();
-            if (!e.target.closest('#doors-start-menu') && !e.target.closest('#doors-start-btn')) toggleStartMenu(false);
-        });
-
-        function createOSWindow({ id, title, icon, iconBg, width = 820, height = 560, contentHtml }) {
-            if (openWindows[id]) { focusWindow(id); openWindows[id].el.classList.remove('hidden'); return openWindows[id].el; }
+        function createOSWindow({ id, title, icon, iconBg, width = 800, height = 520, contentHtml }) {
+            if (openWindows[id]) { focusWindow(id); return openWindows[id].el; }
             const win = document.createElement('div');
             win.id = 'win_' + id;
-            win.className = 'os-window pointer-events-auto bg-white/95 backdrop-blur-2xl border border-slate-200/90';
-            const w = Math.min(width, window.innerWidth - 40);
-            const h = Math.min(height, window.innerHeight - 100);
-            const offset = (Object.keys(openWindows).length % 5) * 26;
-            win.style.width = w + 'px';
-            win.style.height = h + 'px';
-            win.style.left = Math.max(20, (window.innerWidth - w) / 2 + offset) + 'px';
-            win.style.top = Math.max(16, (window.innerHeight - h - 70) / 2 + offset) + 'px';
-            win.style.zIndex = ++topZIndex;
-            win.innerHTML = `
-                <div class="win-header h-11 bg-slate-100/95 border-b border-slate-200 px-3.5 flex items-center justify-between shrink-0 select-none" dir="ltr">
-                    <div class="flex items-center gap-2.5">
-                        <div class="w-6 h-6 ${iconBg || 'bg-orange-600'} text-white rounded-lg flex items-center justify-center text-xs"><i class="${icon}"></i></div>
-                        <span class="font-bold text-xs text-slate-800 win-title-text">${title}</span>
-                    </div>
-                    <div class="flex items-center gap-1.5">
-                        <button onclick="minimizeWindow('${id}')" class="w-7 h-7 rounded-lg hover:bg-slate-200 text-slate-600 flex items-center justify-center text-xs"><i class="fa-solid fa-minus"></i></button>
-                        <button onclick="toggleMaximizeWindow('${id}')" class="w-7 h-7 rounded-lg hover:bg-slate-200 text-slate-600 flex items-center justify-center text-xs"><i class="fa-regular fa-square"></i></button>
-                        <button onclick="closeWindow('${id}')" class="w-7 h-7 rounded-lg bg-red-50 hover:bg-red-600 text-red-600 hover:text-white flex items-center justify-center text-xs"><i class="fa-solid fa-xmark"></i></button>
-                    </div>
+            win.className = 'os-window bg-white border border-slate-200 pointer-events-auto';
+            win.style.width = width + 'px'; win.style.height = height + 'px';
+            win.style.left = Math.max(20, Math.round((window.innerWidth - width) / 2)) + 'px';
+            win.style.top = Math.max(16, Math.round((window.innerHeight - height - 70) / 2)) + 'px';
+            win.innerHTML = `<div class="win-header h-11 bg-slate-900 text-white px-3.5 flex items-center justify-between cursor-move shrink-0">
+                <div class="flex items-center gap-2 min-w-0"><span class="w-6 h-6 rounded-lg ${iconBg || 'bg-orange-600'} text-white flex items-center justify-center text-xs shrink-0"><i class="${icon}"></i></span><span class="text-xs font-bold truncate">${escapeHtml(title)}</span></div>
+                <div class="flex items-center gap-1">
+                    <button type="button" class="win-max-btn w-7 h-7 rounded-lg hover:bg-white/15 flex items-center justify-center text-xs"><i class="fa-regular fa-square"></i></button>
+                    <button type="button" class="win-close-btn w-7 h-7 rounded-lg hover:bg-rose-600 flex items-center justify-center text-xs"><i class="fa-solid fa-xmark"></i></button>
                 </div>
-                <div class="win-body flex-1 w-full h-full overflow-hidden relative bg-white">${contentHtml}</div>
-            `;
+            </div><div class="win-body flex-1 overflow-hidden">${contentHtml}</div>`;
+
             win.addEventListener('mousedown', () => focusWindow(id));
+            win.querySelector('.win-max-btn').onclick = () => win.classList.toggle('maximized');
+            win.querySelector('.win-close-btn').onclick = () => closeWindow(id);
+
             const header = win.querySelector('.win-header');
-            header.addEventListener('mousedown', (e) => {
-                if (e.target.closest('button') || win.classList.contains('maximized')) return;
-                focusWindow(id);
-                document.body.classList.add('dragging-window');
-                const sx = e.clientX, sy = e.clientY, ol = win.offsetLeft, ot = win.offsetTop;
-                function onMove(ev) {
-                    win.style.left = Math.max(-win.offsetWidth + 120, ol + ev.clientX - sx) + 'px';
-                    win.style.top = Math.max(0, Math.min(window.innerHeight - 105, ot + ev.clientY - sy)) + 'px';
-                }
-                function onUp() {
-                    document.body.classList.remove('dragging-window');
-                    document.removeEventListener('mousemove', onMove);
-                    document.removeEventListener('mouseup', onUp);
-                }
-                document.addEventListener('mousemove', onMove);
-                document.addEventListener('mouseup', onUp);
-            });
-            document.getElementById('windows-layer').appendChild(win);
-            openWindows[id] = { el: win, title, icon, iconBg };
-            renderTaskbarWindows();
+            let mv = false, sx = 0, sy = 0, il = 0, it = 0;
+            header.onpointerdown = e => { if (!e.target.closest('button') && !win.classList.contains('maximized')) { mv = true; sx = e.clientX; sy = e.clientY; il = win.offsetLeft; it = win.offsetTop; header.setPointerCapture(e.pointerId); } };
+            header.onpointermove = e => { if (mv) { win.style.left = Math.max(0, il + e.clientX - sx) + 'px'; win.style.top = Math.max(0, it + e.clientY - sy) + 'px'; } };
+            header.onpointerup = e => { if (mv) { mv = false; header.releasePointerCapture(e.pointerId); } };
+
+            $('windows-layer').appendChild(win);
+            openWindows[id] = { id, title, icon, el: win };
+            focusWindow(id); renderTaskbarWindows();
             return win;
         }
 
-        function focusWindow(id) { if (!openWindows[id]) return; openWindows[id].el.style.zIndex = ++topZIndex; openWindows[id].el.classList.remove('hidden'); renderTaskbarWindows(); }
-        function minimizeWindow(id) { if (!openWindows[id]) return; openWindows[id].el.classList.add('hidden'); renderTaskbarWindows(); }
-        function toggleMaximizeWindow(id) { if (!openWindows[id]) return; openWindows[id].el.classList.toggle('maximized'); }
-        function closeWindow(id) { if (!openWindows[id]) return; openWindows[id].el.remove(); delete openWindows[id]; renderTaskbarWindows(); }
+        function focusWindow(id) { if (openWindows[id]) { topZIndex += 1; openWindows[id].el.style.zIndex = topZIndex; } }
+        function closeWindow(id) { if (openWindows[id]) { openWindows[id].el.remove(); delete openWindows[id]; renderTaskbarWindows(); } }
 
         function renderTaskbarWindows() {
-            const c = document.getElementById('taskbar-windows');
-            c.innerHTML = '';
-            Object.entries(openWindows).forEach(([id, info]) => {
-                const hidden = info.el.classList.contains('hidden');
-                const b = document.createElement('button');
-                b.className = `h-9 px-3 rounded-xl border text-xs font-bold flex items-center gap-2 transition shrink-0 ${hidden ? 'bg-slate-100 border-slate-200 text-slate-600' : 'bg-orange-50 border-orange-300 text-orange-700'}`;
-                b.innerHTML = `<i class="${info.icon}"></i><span class="max-w-[110px] truncate">${info.title}</span>`;
-                b.onclick = () => hidden ? focusWindow(id) : minimizeWindow(id);
-                c.appendChild(b);
+            const bar = $('taskbar-windows');
+            bar.innerHTML = '';
+            Object.values(openWindows).forEach(w => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'h-9 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-200 text-xs font-bold text-slate-700 flex items-center gap-1.5 max-w-[160px] truncate';
+                btn.innerHTML = `<i class="${w.icon} text-orange-600"></i><span class="truncate">${escapeHtml(w.title)}</span>`;
+                btn.onclick = () => focusWindow(w.id);
+                bar.appendChild(btn);
             });
         }
 
-        function toggleStartMenu(forceState) {
-            const m = document.getElementById('doors-start-menu');
-            const open = forceState !== undefined ? forceState : m.classList.contains('hidden');
-            m.classList.toggle('hidden', !open);
-            m.classList.toggle('flex', open);
-            if (open) { document.getElementById('start-search-input').value = ''; renderStartApps(); }
+        function openNativeStoreWindow() {
+            if (!userData) return;
+            ensurePreinstalledApps(userData);
+            const winId = 'zozen_native_store';
+            if (openWindows[winId]) { focusWindow(winId); return renderStoreCatalogView(openWindows[winId].el); }
+
+            const win = createOSWindow({
+                id: winId, title: 'Zozen Store', icon: 'fa-solid fa-store', iconBg: 'bg-indigo-600', width: 900, height: 580,
+                contentHtml: `<div class="h-full flex flex-col bg-slate-50 text-slate-800">
+                    <div class="px-5 py-3.5 bg-white border-b border-slate-200 flex items-center justify-between gap-3">
+                        <div class="flex items-center gap-2.5"><div class="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center shadow"><i class="fa-solid fa-store"></i></div>
+                        <div><div class="font-extrabold text-sm text-slate-900">Zozen Store</div><div class="text-[11px] text-slate-500">Add apps by URL, name & developer/company</div></div></div>
+                        <div class="flex items-center gap-2">
+                            <button id="store-tab-browse" type="button" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-indigo-600 text-white">Store Apps</button>
+                            <button id="store-tab-publish" type="button" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-orange-600 hover:bg-orange-500 text-white"><i class="fa-solid fa-plus mr-1"></i> Add App</button>
+                        </div>
+                    </div>
+                    <div id="store-view-browse" class="flex-1 p-5 overflow-y-auto"><div id="store-apps-list" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div></div>
+                    <div id="store-view-publish" class="flex-1 p-5 overflow-y-auto hidden">
+                        <form id="store-add-app-form" class="max-w-xl mx-auto bg-white border border-slate-200 rounded-2xl p-6 shadow-sm space-y-4">
+                            <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                                <div><h3 class="font-extrabold text-base text-slate-900">Add App to Zozen Store</h3><p class="text-xs text-slate-500 mt-0.5">Enter the website URL, app name, and developer/company name.</p></div>
+                                <button id="store-back-to-browse" type="button" class="text-xs font-bold text-slate-500 hover:text-slate-800 px-3 py-1.5 rounded-lg bg-slate-100">Back</button>
+                            </div>
+                            <div><label class="block text-xs font-bold text-slate-700 mb-1">Website URL *</label><input id="pkg-app-url" type="text" required placeholder="https://zozen.vercel.app" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs focus:outline-none focus:border-indigo-500"></div>
+                            <div><label class="block text-xs font-bold text-slate-700 mb-1">App Name *</label><input id="pkg-app-name" type="text" required placeholder="e.g. Zozen" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs focus:outline-none focus:border-indigo-500"></div>
+                            <div><label class="block text-xs font-bold text-slate-700 mb-1">Developer / Company Name *</label><input id="pkg-org-name" type="text" required placeholder="e.g. Zozen Ecosystem" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs focus:outline-none focus:border-indigo-500"></div>
+                            <p id="pkg-url-error" class="text-[11px] text-red-600 font-bold hidden">Please enter a valid website URL (e.g. https://zozen.vercel.app).</p>
+                            <div class="pt-2 flex justify-end"><button type="submit" class="w-full sm:w-auto px-6 py-3 rounded-xl font-bold text-xs text-white bg-indigo-600 hover:bg-indigo-500 shadow-lg flex items-center justify-center gap-2"><i class="fa-solid fa-check"></i> Add to Store</button></div>
+                        </form>
+                    </div>
+                </div>`
+            });
+
+            const toggleTab = pub => {
+                win.querySelector('#store-view-browse').classList.toggle('hidden', pub);
+                win.querySelector('#store-view-publish').classList.toggle('hidden', !pub);
+                if (!pub) renderStoreCatalogView(win);
+            };
+            win.querySelector('#store-tab-browse').onclick = () => toggleTab(false);
+            win.querySelector('#store-tab-publish').onclick = () => toggleTab(true);
+            win.querySelector('#store-back-to-browse').onclick = () => toggleTab(false);
+
+            win.querySelector('#store-add-app-form').onsubmit = e => {
+                e.preventDefault();
+                const url = normalizeRequiredAppUrl(win.querySelector('#pkg-app-url').value);
+                const title = win.querySelector('#pkg-app-name').value.trim();
+                const organization = win.querySelector('#pkg-org-name').value.trim();
+                const err = win.querySelector('#pkg-url-error');
+                if (!url) return err.classList.remove('hidden');
+                if (!title || !organization) return;
+                err.classList.add('hidden');
+                userData.storeCatalog.unshift({ id: 'store_app_' + Date.now(), title, organization, appUrl: url, icon: 'fa-solid fa-globe', bg: 'bg-indigo-600' });
+                saveUserData();
+                e.target.reset();
+                toggleTab(false);
+            };
+            renderStoreCatalogView(win);
+        }
+
+        function renderStoreCatalogView(winEl) {
+            const listEl = winEl.querySelector('#store-apps-list');
+            if (!listEl) return;
+            listEl.innerHTML = userData.storeCatalog.map(pkg => {
+                const inst = userData.installedPackages.includes(pkg.id);
+                return `<div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm flex flex-col justify-between gap-3">
+                    <div class="flex items-start gap-3">
+                        <div class="w-12 h-12 rounded-2xl ${pkg.bg} text-white flex items-center justify-center text-xl shrink-0 shadow"><i class="${pkg.icon}"></i></div>
+                        <div class="min-w-0 flex-1">
+                            <h4 class="font-extrabold text-sm text-slate-900 truncate">${escapeHtml(pkg.title)}</h4>
+                            <div class="text-[11px] font-semibold text-indigo-600 mt-0.5">${escapeHtml(pkg.organization)}</div>
+                            <div class="text-[10px] text-emerald-700 font-semibold truncate mt-0.5"><i class="fa-brands fa-chrome"></i> ${escapeHtml(pkg.appUrl || '')}</div>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-2 pt-2 border-t border-slate-100">
+                        ${inst
+                            ? `<button type="button" onclick="openStandaloneChromePopup('${escapeHtml(pkg.appUrl)}','win_${pkg.id}')" class="flex-1 bg-emerald-600 hover:bg-emerald-500 text-white py-2 rounded-xl text-xs font-bold">Open Window</button>
+                               <button type="button" onclick="uninstallInstalledStorePackage('${pkg.id}')" class="px-3 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-bold" title="Delete"><i class="fa-solid fa-trash"></i></button>`
+                            : `<button type="button" onclick="installPackageIntoDoors('${pkg.id}')" class="w-full bg-indigo-600 hover:bg-indigo-500 text-white py-2 rounded-xl text-xs font-bold"><i class="fa-solid fa-download mr-1"></i> Download</button>`}
+                    </div>
+                </div>`;
+            }).join('');
+        }
+
+        function installPackageIntoDoors(pkgId) {
+            const pkg = (userData?.storeCatalog || []).find(p => p.id === pkgId);
+            if (!pkg) return;
+            if (!userData.installedPackages.includes(pkgId)) { userData.installedPackages.push(pkgId); saveUserData(); }
+            triggerDeviceAppDownload(pkg);
+            renderDesktop(); renderStartApps();
+            if (openWindows['zozen_native_store']) renderStoreCatalogView(openWindows['zozen_native_store'].el);
+            openStandaloneChromePopup(pkg.appUrl, 'win_' + pkg.id);
+        }
+
+        function uninstallInstalledStorePackage(pkgId) {
+            const pkg = (userData?.storeCatalog || []).find(p => p.id === pkgId);
+            if (pkg && !confirm(`Are you sure you want to delete "${pkg.title}"?`)) return;
+            userData.installedPackages = userData.installedPackages.filter(id => id !== pkgId);
+            delete userData.positions['app_' + pkgId];
+            saveUserData(); renderDesktop(); renderStartApps();
+            if (openWindows['zozen_native_store']) renderStoreCatalogView(openWindows['zozen_native_store'].el);
+        }
+
+        window.addEventListener('dragenter', e => { if (currentUser && e.dataTransfer?.types?.includes('Files')) { e.preventDefault(); dragCounter++; dropOverlay.classList.add('active'); } }, true);
+        window.addEventListener('dragover', e => { if (currentUser && e.dataTransfer?.types?.includes('Files')) { e.preventDefault(); e.dataTransfer.dropEffect = 'copy'; } }, true);
+        window.addEventListener('dragleave', e => { if (currentUser && (!e.relatedTarget || !document.documentElement.contains(e.relatedTarget))) { dragCounter = 0; dropOverlay.classList.remove('active'); } }, true);
+        window.addEventListener('drop', async e => {
+            dragCounter = 0; dropOverlay.classList.remove('active');
+            if (!currentUser || !e.dataTransfer?.files?.length) return;
+            e.preventDefault(); e.stopPropagation();
+            const files = Array.from(e.dataTransfer.files);
+            for (let i = 0; i < files.length; i++) {
+                await new Promise(res => {
+                    const f = files[i], isImg = f.type.startsWith('image/') || isImageExtension(f.name);
+                    const id = (isImg ? 'image_' : 'code_') + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
+                    const r = new FileReader();
+                    r.onload = () => {
+                        userData.fsItems.push({ id, parentId: 'desktop', type: isImg ? 'image' : 'code', name: f.name || 'file', content: r.result || '' });
+                        userData.positions[id] = { x: Math.max(12, Math.min(window.innerWidth - 105, e.clientX + i * 24 - 45)), y: Math.max(12, Math.min(window.innerHeight - 170, e.clientY + i * 24 - 40)) };
+                        res();
+                    };
+                    isImg ? r.readAsDataURL(f) : r.readAsText(f);
+                });
+            }
+            saveUserData(); renderDesktop();
+        }, true);
+
+        function toggleStartMenu(force) {
+            const m = $('doors-start-menu'), open = force !== undefined ? force : m.classList.contains('hidden');
+            m.classList.toggle('hidden', !open); m.classList.toggle('flex', open);
+            if (open) { $('start-search-input').value = ''; renderStartApps(); }
         }
 
         function renderStartApps(filter = '') {
-            const g = document.getElementById('start-apps-grid');
+            const g = $('start-apps-grid'), q = filter.trim().toLowerCase();
             if (!g) return;
-            const q = filter.trim().toLowerCase();
             g.innerHTML = '';
-            getAllApps().filter(a => a.title.toLowerCase().includes(q) || (a.enTitle && a.enTitle.toLowerCase().includes(q))).forEach(app => {
+            getAllApps().filter(a => a.title.toLowerCase().includes(q)).forEach(app => {
                 const btn = document.createElement('button');
+                btn.type = 'button';
                 btn.className = 'flex flex-col items-center p-2.5 rounded-xl hover:bg-orange-50 transition';
-                btn.innerHTML = `<div class="w-10 h-10 ${app.bg} text-white rounded-xl flex items-center justify-center text-base shadow mb-1.5"><i class="${app.icon}"></i></div><span class="text-[11px] font-bold text-slate-700 truncate w-full text-center">${app.title}</span>`;
+                btn.innerHTML = `<div class="w-10 h-10 ${app.bg} text-white rounded-xl flex items-center justify-center text-base shadow mb-1.5"><i class="${app.icon}"></i></div><span class="text-[11px] font-bold text-slate-700 truncate w-full text-center">${escapeHtml(app.title)}</span>`;
                 btn.onclick = () => { toggleStartMenu(false); launchApp(app.id); };
                 g.appendChild(btn);
             });
         }
-
-        function filterStartApps() { renderStartApps(document.getElementById('start-search-input').value); }
+        const filterStartApps = () => renderStartApps($('start-search-input').value);
 
         function toggleZozenSearch() {
-            const m = document.getElementById('zozen-search-modal');
-            const open = m.classList.contains('hidden');
-            m.classList.toggle('hidden', !open);
-            m.classList.toggle('flex', open);
-            if (open) { const i = document.getElementById('zozen-search-input'); i.value = ''; i.focus(); executeZozenSearch(); }
+            const m = $('zozen-search-modal'), open = m.classList.contains('hidden');
+            m.classList.toggle('hidden', !open); m.classList.toggle('flex', open);
+            if (open) { $('zozen-search-input').value = ''; $('zozen-search-input').focus(); executeZozenSearch(); }
         }
 
         function executeZozenSearch() {
-            const q = document.getElementById('zozen-search-input').value.trim().toLowerCase();
-            const res = document.getElementById('zozen-search-results');
+            const q = $('zozen-search-input').value.trim().toLowerCase();
             let html = '';
-            getAllApps().filter(a => !q || a.title.toLowerCase().includes(q) || (a.enTitle && a.enTitle.toLowerCase().includes(q))).forEach(a => {
-                html += `<div onclick="toggleZozenSearch(); launchApp('${a.id}')" class="p-3 bg-slate-50 hover:bg-orange-50 border border-slate-200 rounded-xl flex items-center justify-between"><div class="flex items-center gap-2.5"><div class="w-8 h-8 ${a.bg} text-white rounded-lg flex items-center justify-center text-xs"><i class="${a.icon}"></i></div><span class="font-bold text-slate-800">${a.title}</span></div><span class="bg-orange-600 text-white px-3 py-1 rounded-lg text-[10px] font-bold">Open</span></div>`;
+            getAllApps().filter(a => !q || a.title.toLowerCase().includes(q)).forEach(a => {
+                html += `<div onclick="toggleZozenSearch();launchApp('${a.id}')" class="p-3 bg-slate-50 hover:bg-orange-50 border border-slate-200 rounded-xl flex items-center justify-between cursor-pointer"><div class="flex items-center gap-2.5"><div class="w-8 h-8 ${a.bg} text-white rounded-lg flex items-center justify-center text-xs"><i class="${a.icon}"></i></div><span class="font-bold">${escapeHtml(a.title)}</span></div><span class="bg-orange-600 text-white px-3 py-1 rounded-lg text-[10px] font-bold">Open</span></div>`;
             });
             (userData?.fsItems || []).filter(f => !q || f.name.toLowerCase().includes(q)).forEach(f => {
-                html += `<div onclick="toggleZozenSearch(); openFSItem('${f.id}')" class="p-3 bg-slate-50 hover:bg-amber-50 border border-slate-200 rounded-xl flex items-center justify-between"><div class="flex items-center gap-2.5"><div class="w-8 h-8 bg-amber-500 text-white rounded-lg flex items-center justify-center text-xs"><i class="fa-solid fa-file-code"></i></div><span class="font-bold text-slate-800">${f.name}</span></div><span class="bg-slate-800 text-white px-3 py-1 rounded-lg text-[10px] font-bold">Open</span></div>`;
+                html += `<div onclick="toggleZozenSearch();openFSItem('${f.id}')" class="p-3 bg-slate-50 hover:bg-amber-50 border border-slate-200 rounded-xl flex items-center justify-between cursor-pointer"><div class="flex items-center gap-2.5"><div class="w-8 h-8 bg-amber-500 text-white rounded-lg flex items-center justify-center text-xs"><i class="fa-solid fa-file"></i></div><span class="font-bold">${escapeHtml(f.name)}</span></div><span class="bg-slate-800 text-white px-3 py-1 rounded-lg text-[10px] font-bold">Open</span></div>`;
             });
-            res.innerHTML = html || '<div class="text-center py-6 text-slate-400">No matching results</div>';
+            $('zozen-search-results').innerHTML = html || '<div class="text-center py-6 text-slate-400">No matching results</div>';
         }
 
-        function openDialog(title, bodyHtml) {
-            document.getElementById('dialog-title').textContent = title;
-            document.getElementById('dialog-body').innerHTML = bodyHtml;
-            const d = document.getElementById('system-dialog');
-            d.classList.remove('hidden'); d.classList.add('flex');
-        }
-        function showInfoDialog(title, message) {
-            openDialog(title, `<p class="text-slate-600 leading-relaxed mb-4">${message}</p><div class="flex justify-end"><button onclick="closeDialog()" class="px-5 py-2 rounded-xl bg-orange-600 text-white font-bold">OK</button></div>`);
-        }
-        function closeDialog() {
-            const d = document.getElementById('system-dialog');
-            d.classList.add('hidden'); d.classList.remove('flex');
-        }
+        function openDialog(title, bodyHtml) { $('dialog-title').textContent = title; $('dialog-body').innerHTML = bodyHtml; $('system-dialog').classList.remove('hidden'); $('system-dialog').classList.add('flex'); }
+        function closeDialog() { $('system-dialog').classList.add('hidden'); $('system-dialog').classList.remove('flex'); }
 
-        const cursorEl = document.getElementById('doors-cursor');
-        document.addEventListener('mousemove', (e) => {
+        document.addEventListener('mousemove', e => {
             if (!document.body.classList.contains('custom-cursor-active')) return;
-            cursorEl.style.opacity = '1';
-            cursorEl.style.left = e.clientX + 'px';
-            cursorEl.style.top = e.clientY + 'px';
-            cursorEl.classList.toggle('hovering', Boolean(e.target.closest('button, a, input, textarea, select, .desktop-item, .submenu-trigger')));
+            cursorEl.style.opacity = '1'; cursorEl.style.left = e.clientX + 'px'; cursorEl.style.top = e.clientY + 'px';
+            cursorEl.classList.toggle('hovering', Boolean(e.target.closest('button,a,input,textarea,select,.desktop-item')));
         });
         document.addEventListener('mousedown', () => cursorEl.classList.add('clicking'));
         document.addEventListener('mouseup', () => cursorEl.classList.remove('clicking'));
@@ -1777,14 +847,11 @@
 
         function updateClock() {
             const now = new Date();
-            document.getElementById('clock-time').textContent = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-            document.getElementById('clock-date').textContent = now.toLocaleDateString('en-GB');
+            $('clock-time').textContent = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+            $('clock-date').textContent = now.toLocaleDateString('en-GB');
         }
-        setInterval(updateClock, 1000);
-        updateClock();
-
-        initAuthFormOptions();
-        checkSessionOnBoot();
+        setInterval(updateClock, 1000); updateClock();
+        initAuthFormOptions(); checkSessionOnBoot();
     </script>
 </body>
 </html>
