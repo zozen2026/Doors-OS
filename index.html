@@ -23,7 +23,7 @@
         .os-window.maximized { top: 8px !important; left: 8px !important; width: calc(100vw - 16px) !important; height: calc(100vh - 76px) !important; resize: none; }
         #external-drop-overlay { position: fixed; inset: 0; z-index: 99995; background: rgba(15,23,42,.55); backdrop-filter: blur(8px); display: none; align-items: center; justify-content: center; pointer-events: none; }
         #external-drop-overlay.active { display: flex; }
-        #doors-context-menu { position: fixed; z-index: 99990; min-width: 210px; background: rgba(255,255,255,.98); backdrop-filter: blur(16px); border: 1px solid #e2e8f0; border-radius: 16px; box-shadow: 0 20px 45px rgba(15,23,42,.22); padding: 6px; display: none; }
+        #doors-context-menu { position: fixed; z-index: 99990; min-width: 225px; background: rgba(255,255,255,.98); backdrop-filter: blur(16px); border: 1px solid #e2e8f0; border-radius: 16px; box-shadow: 0 20px 45px rgba(15,23,42,.22); padding: 6px; display: none; }
         #doors-context-menu.active { display: block; }
         ::-webkit-scrollbar { width: 6px; height: 6px; }
         ::-webkit-scrollbar-thumb { background: rgba(148,163,184,.65); border-radius: 10px; }
@@ -338,9 +338,6 @@
 
         const getAllApps = () => [...DEFAULT_APPS, ...getInstalledPackageApps()];
 
-        // =========================================================================
-        // Real Browser Standalone Popup Window (Inside Chrome When Chrome Is Used)
-        // =========================================================================
         function openStandaloneChromePopup(rawUrl, winName = 'zozen_standalone_app') {
             const url = normalizeRequiredAppUrl(rawUrl);
             if (!url) return;
@@ -455,13 +452,20 @@
                 if (it.divider) { const d = document.createElement('div'); d.className = 'my-1 border-t border-slate-100'; contextMenuEl.appendChild(d); return; }
                 const btn = document.createElement('button');
                 btn.type = 'button';
-                btn.className = `w-full px-3 py-2 rounded-xl text-xs font-bold flex items-center justify-between gap-2 text-left transition ${it.locked ? 'text-slate-400 cursor-not-allowed bg-slate-50/70' : it.danger ? 'text-rose-600 hover:bg-rose-50' : 'text-slate-700 hover:bg-orange-50 hover:text-orange-700'}`;
-                btn.innerHTML = `<span class="flex items-center gap-2"><i class="${it.icon} w-4 text-center"></i><span>${escapeHtml(it.label)}</span></span>${it.badge ? `<span class="text-[10px] px-1.5 py-0.5 rounded bg-slate-200 text-slate-600">${escapeHtml(it.badge)}</span>` : ''}`;
+                const rowStyle = it.locked
+                    ? 'text-slate-400 cursor-not-allowed bg-slate-50/90'
+                    : (it.rowClass || (it.danger ? 'text-rose-700 bg-rose-50/70 hover:bg-rose-100' : 'text-slate-800 bg-slate-50/70 hover:bg-slate-100'));
+                const iconStyle = it.locked
+                    ? 'bg-slate-200 text-slate-500'
+                    : (it.iconClass || (it.danger ? 'bg-rose-100 text-rose-600' : 'bg-orange-100 text-orange-600'));
+                const badgeStyle = it.badgeClass || 'bg-white/90 text-slate-600 border border-slate-200';
+                btn.className = `w-full px-2.5 py-1.5 my-0.5 rounded-xl text-xs font-bold flex items-center justify-between gap-2 text-left transition ${rowStyle}`;
+                btn.innerHTML = `<span class="flex items-center gap-2.5"><span class="w-6 h-6 rounded-lg ${iconStyle} flex items-center justify-center shrink-0 text-[11px]"><i class="${it.icon}"></i></span><span>${escapeHtml(it.label)}</span></span>${it.badge ? `<span class="text-[10px] px-1.5 py-0.5 rounded-md ${badgeStyle}">${escapeHtml(it.badge)}</span>` : ''}`;
                 btn.onclick = () => { hideContextMenu(); it.onClick && it.onClick(); };
                 contextMenuEl.appendChild(btn);
             });
-            contextMenuEl.style.left = Math.min(Math.max(8, window.innerWidth - 225), x) + 'px';
-            contextMenuEl.style.top = Math.min(Math.max(8, window.innerHeight - 280), y) + 'px';
+            contextMenuEl.style.left = Math.min(Math.max(8, window.innerWidth - 240), x) + 'px';
+            contextMenuEl.style.top = Math.min(Math.max(8, window.innerHeight - 330), y) + 'px';
             contextMenuEl.classList.add('active');
         }
 
@@ -558,12 +562,12 @@
                     onContext: e => {
                         e.preventDefault(); e.stopPropagation();
                         showContextMenuAt(e.clientX, e.clientY, [
-                            { label: 'Open', icon: 'fa-solid fa-play', onClick: () => launchApp(a.id) },
-                            { label: 'Open With', icon: 'fa-solid fa-window-restore', onClick: () => openWithSelector('app', a.id) },
+                            { label: 'Open', icon: 'fa-solid fa-play', rowClass: 'text-emerald-800 bg-emerald-50/80 hover:bg-emerald-100', iconClass: 'bg-emerald-500 text-white', onClick: () => launchApp(a.id) },
+                            { label: 'Open With', icon: 'fa-solid fa-window-restore', rowClass: 'text-amber-800 bg-amber-50/80 hover:bg-amber-100', iconClass: 'bg-amber-500 text-white', onClick: () => openWithSelector('app', a.id) },
                             { divider: true },
                             a.locked || a.isDefault
-                                ? { label: 'Delete (Locked)', icon: 'fa-solid fa-lock', badge: 'Default', locked: true, onClick: () => handleAppDeleteRequest(a) }
-                                : { label: 'Delete', icon: 'fa-solid fa-trash', danger: true, onClick: () => handleAppDeleteRequest(a) }
+                                ? { label: 'Delete (Locked)', icon: 'fa-solid fa-lock', badge: 'Default', badgeClass: 'bg-amber-100 text-amber-800 border border-amber-200', locked: true, onClick: () => handleAppDeleteRequest(a) }
+                                : { label: 'Delete', icon: 'fa-solid fa-trash', danger: true, rowClass: 'text-rose-800 bg-rose-50/85 hover:bg-rose-100', iconClass: 'bg-rose-600 text-white', onClick: () => handleAppDeleteRequest(a) }
                         ]);
                     }
                 })),
@@ -575,10 +579,10 @@
                     onContext: e => {
                         e.preventDefault(); e.stopPropagation();
                         showContextMenuAt(e.clientX, e.clientY, [
-                            { label: 'Open', icon: 'fa-solid fa-folder-open', onClick: () => openFSItem(f.id) },
-                            { label: 'Open With', icon: 'fa-solid fa-window-restore', onClick: () => openWithSelector('fs', f.id) },
+                            { label: 'Open', icon: 'fa-solid fa-folder-open', rowClass: 'text-emerald-800 bg-emerald-50/80 hover:bg-emerald-100', iconClass: 'bg-emerald-500 text-white', onClick: () => openFSItem(f.id) },
+                            { label: 'Open With', icon: 'fa-solid fa-window-restore', rowClass: 'text-amber-800 bg-amber-50/80 hover:bg-amber-100', iconClass: 'bg-amber-500 text-white', onClick: () => openWithSelector('fs', f.id) },
                             { divider: true },
-                            { label: 'Delete', icon: 'fa-solid fa-trash', danger: true, onClick: () => handleFSDeleteRequest(f) }
+                            { label: 'Delete', icon: 'fa-solid fa-trash', danger: true, rowClass: 'text-rose-800 bg-rose-50/85 hover:bg-rose-100', iconClass: 'bg-rose-600 text-white', onClick: () => handleFSDeleteRequest(f) }
                         ]);
                     }
                 }))
@@ -601,15 +605,15 @@
                 if (e.target.closest('.desktop-item')) return;
                 e.preventDefault();
                 showContextMenuAt(e.clientX, e.clientY, [
-                    { label: 'New Folder', icon: 'fa-solid fa-folder-plus', onClick: () => createDesktopItem('folder', e.clientX, e.clientY) },
-                    { label: 'New Text File', icon: 'fa-solid fa-file-lines', onClick: () => createDesktopItem('text', e.clientX, e.clientY) },
-                    { label: 'New JS File (.js)', icon: 'fa-solid fa-file-code', onClick: () => createDesktopItem('code', e.clientX, e.clientY) },
-                    { label: 'New Shortcut', icon: 'fa-solid fa-up-right-from-square', onClick: () => openCreateShortcutDialog(e.clientX, e.clientY) },
+                    { label: 'New Folder', icon: 'fa-solid fa-folder-plus', rowClass: 'text-amber-800 bg-amber-50/80 hover:bg-amber-100', iconClass: 'bg-amber-500 text-white', onClick: () => createDesktopItem('folder', e.clientX, e.clientY) },
+                    { label: 'New Text File', icon: 'fa-solid fa-file-lines', rowClass: 'text-sky-800 bg-sky-50/80 hover:bg-sky-100', iconClass: 'bg-sky-600 text-white', onClick: () => createDesktopItem('text', e.clientX, e.clientY) },
+                    { label: 'New JS File (.js)', icon: 'fa-solid fa-file-code', rowClass: 'text-violet-800 bg-violet-50/80 hover:bg-violet-100', iconClass: 'bg-violet-600 text-white', onClick: () => createDesktopItem('code', e.clientX, e.clientY) },
+                    { label: 'New Shortcut', icon: 'fa-solid fa-up-right-from-square', rowClass: 'text-orange-800 bg-orange-50/80 hover:bg-orange-100', iconClass: 'bg-orange-600 text-white', onClick: () => openCreateShortcutDialog(e.clientX, e.clientY) },
                     { divider: true },
-                    { label: 'Open Zozen Store', icon: 'fa-solid fa-store', onClick: openNativeStoreWindow },
-                    { label: 'Open Doors Code', icon: 'fa-solid fa-code', onClick: () => openDoorsCodeEditor() },
-                    { label: 'Settings', icon: 'fa-solid fa-gear', onClick: openSettingsWindow },
-                    { label: 'Arrange Icons', icon: 'fa-solid fa-grip', onClick: () => { userData.positions = {}; saveUserData(); renderDesktop(); } }
+                    { label: 'Open Zozen Store', icon: 'fa-solid fa-store', rowClass: 'text-indigo-800 bg-indigo-50/80 hover:bg-indigo-100', iconClass: 'bg-indigo-600 text-white', onClick: openNativeStoreWindow },
+                    { label: 'Open Doors Code', icon: 'fa-solid fa-code', rowClass: 'text-cyan-800 bg-cyan-50/80 hover:bg-cyan-100', iconClass: 'bg-cyan-600 text-white', onClick: () => openDoorsCodeEditor() },
+                    { label: 'Settings', icon: 'fa-solid fa-gear', rowClass: 'text-slate-800 bg-slate-100/80 hover:bg-slate-200', iconClass: 'bg-slate-700 text-white', onClick: openSettingsWindow },
+                    { label: 'Arrange Icons', icon: 'fa-solid fa-grip', rowClass: 'text-emerald-800 bg-emerald-50/80 hover:bg-emerald-100', iconClass: 'bg-emerald-600 text-white', onClick: () => { userData.positions = {}; saveUserData(); renderDesktop(); } }
                 ]);
             };
         }
