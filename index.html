@@ -121,6 +121,10 @@ body.custom-cursor-active,body.custom-cursor-active *{cursor:none!important}
 </div>
 
 <script>
+const SB_REST_URL = 'https://lzvtnfdgynwczrkwlwhf.supabase.co/rest/v1/';
+const SB_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imx6dnRuZmRneW53Y3pya3dsd2hmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODkxNDIxMTEsImV4cCI6MjEwNDcxODExMX0.w2hNlJ4SszyMBkUVjr1qiWNTTPxHMHkM9YOFtVP-pVI';
+const sbHeaders = { apikey: SB_ANON_KEY, Authorization: 'Bearer ' + SB_ANON_KEY, 'Content-Type': 'application/json', Prefer: 'return=representation' };
+
 const ICONS = ['fa-user-astronaut','fa-code','fa-bolt','fa-crown','fa-robot','fa-dragon','fa-rocket','fa-ghost','fa-meteor','fa-sparkles'];
 const COLORS = ['bg-orange-600','bg-indigo-600','bg-emerald-600','bg-rose-600','bg-violet-600','bg-sky-600','bg-amber-600','bg-teal-600','bg-fuchsia-600','bg-slate-800'];
 const PROFILES = Array.from({ length: 50 }, (_, i) => ({ id: i + 1, name: `Profile #${String(i + 1).padStart(2, '0')}`, icon: ICONS[i % 10], bg: COLORS[i % 10] }));
@@ -168,6 +172,53 @@ function renderAppBadge(app, boxClass = 'w-12 h-12 rounded-2xl text-xl', imgClas
     return `<div class="${boxClass} bg-white border border-slate-200/90 flex items-center justify-center shrink-0 shadow overflow-hidden"><img src="${esc(logo)}" alt="${esc(app.title)}" class="${imgClass} object-contain rounded" onerror="this.parentElement.className='${boxClass} ${esc(app.bg || 'bg-indigo-600')} text-white flex items-center justify-center shrink-0 shadow';this.parentElement.innerHTML='<i class=&quot;${esc(app.icon || 'fa-solid fa-globe')}&quot;></i>'"></div>`;
   }
   return `<div class="${boxClass} ${esc(app.bg || 'bg-indigo-600')} text-white flex items-center justify-center shrink-0 shadow"><i class="${esc(app.icon || 'fa-solid fa-globe')}"></i></div>`;
+}
+
+async function fetchAppsFromTable() {
+  try {
+    const res = await fetch(`${SB_REST_URL}apps?select=*`, { headers: sbHeaders });
+    if (!res.ok) return null;
+    const rows = await res.json();
+    if (!Array.isArray(rows)) return null;
+    return rows.map(r => ({
+      id: String(r.id),
+      title: r.title || 'App',
+      organization: r.organization || 'Zozen Store',
+      appUrl: r.app_url || r.appUrl || '',
+      logoUrl: r.logo_url || r.logoUrl || getSiteLogoUrl(r.app_url || r.appUrl || ''),
+      icon: r.icon || 'fa-solid fa-globe',
+      bg: r.bg || 'bg-indigo-600',
+      locked: isLockedApp({ id: r.id, locked: r.locked })
+    }));
+  } catch { return null; }
+}
+
+async function insertAppIntoTable(pkg) {
+  try {
+    const payload = { id: pkg.id, title: pkg.title, organization: pkg.organization, app_url: pkg.appUrl, logo_url: pkg.logoUrl, icon: pkg.icon, bg: pkg.bg, locked: Boolean(pkg.locked) };
+    const res = await fetch(`${SB_REST_URL}apps`, { method: 'POST', headers: sbHeaders, body: JSON.stringify(payload) });
+    return res.ok;
+  } catch { return false; }
+}
+
+async function deleteAppFromTable(appId) {
+  try { await fetch(`${SB_REST_URL}apps?id=eq.${encodeURIComponent(appId)}`, { method: 'DELETE', headers: sbHeaders }); } catch {}
+}
+
+async function syncAppsTableWithStore() {
+  if (!userData) return;
+  const cloudApps = await fetchAppsFromTable();
+  if (!cloudApps) return;
+  cloudApps.forEach(c => {
+    const idx = userData.storeCatalog.findIndex(p => String(p.id) === String(c.id));
+    if (idx === -1) userData.storeCatalog.unshift(c);
+    else userData.storeCatalog[idx] = { ...userData.storeCatalog[idx], ...c };
+    if (!userData.installedPackages.includes(c.id)) userData.installedPackages.push(c.id);
+  });
+  saveUserData();
+  renderDesktop();
+  renderStartApps();
+  if (openWindows['zozen_native_store']) renderStoreCatalogView(openWindows['zozen_native_store'].el);
 }
 
 function initAuthFormOptions() {
@@ -267,7 +318,7 @@ function startSession(acc) {
   if (!userData.settings.language && acc.language) userData.settings.language = acc.language;
   saveUserData(); localStorage.setItem('doors_active_session_v5', acc.username);
   $('auth-screen').classList.add('hidden'); $('auth-screen').classList.remove('flex');
-  applySystemSettings(); renderDesktop(); renderStartApps();
+  applySystemSettings(); renderDesktop(); renderStartApps(); syncAppsTableWithStore();
 }
 
 function logoutSession() {
@@ -334,7 +385,7 @@ function openSettingsWindow() {
         <div id="stab-system" class="s-pane space-y-3 hidden">
           <div class="font-extrabold text-sm text-slate-900">Language & Region</div>
           <select id="set-lang" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 font-bold">${LANGUAGES.map(l => `<option value="${l}" ${s.language === l ? 'selected' : ''}>${l}</option>`).join('')}</select>
-          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 text-slate-600">Locked Default Apps: <b>Zozen Store, Zozen, Google Chrome, Doors Code, Zeno Studio</b>. Removable: <b>YouTube & Store Apps</b>.</div>
+          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 text-slate-600">Supabase Table: <b>apps</b> • Locked: <b>Zozen Store, Zozen, Google Chrome, Doors Code, Zeno Studio</b> • Removable: <b>YouTube & Store Apps</b>.</div>
         </div>
         <div id="stab-account" class="s-pane space-y-2.5 hidden">
           <div class="p-3 rounded-xl bg-slate-50 border border-slate-200"><b>User:</b> ${esc(currentUser.fullName)} (@${esc(currentUser.username)})</div>
@@ -438,6 +489,10 @@ function handleAppDeleteRequest(app) {
   if (!confirm(`Are you sure you want to delete "${app.title}"?`)) return;
   userData.installedPackages = (userData.installedPackages || []).filter(id => id !== app.id);
   delete userData.positions['app_' + app.id];
+  if (String(app.id).startsWith('store_app_')) {
+    userData.storeCatalog = (userData.storeCatalog || []).filter(p => p.id !== app.id);
+    deleteAppFromTable(app.id);
+  }
   saveUserData(); renderDesktop(); renderStartApps();
   if (openWindows['zozen_native_store']) renderStoreCatalogView(openWindows['zozen_native_store'].el);
 }
@@ -564,25 +619,26 @@ function renderTaskbarWindows() {
 }
 
 function openNativeStoreWindow() {
-  if (!userData) return; ensurePreinstalled(userData);
+  if (!userData) return; ensurePreinstalled(userData); syncAppsTableWithStore();
   const winId = 'zozen_native_store';
   if (openWindows[winId]) { focusWindow(winId); return renderStoreCatalogView(openWindows[winId].el); }
   const win = createOSWindow({
     id: winId, title: 'Zozen Store', icon: 'fa-solid fa-store', iconBg: 'bg-indigo-600', width: 900, height: 580,
-    contentHtml: `<div class="h-full flex flex-col bg-slate-50 text-slate-800"><div class="px-5 py-3.5 bg-white border-b border-slate-200 flex items-center justify-between gap-3"><div class="flex items-center gap-2.5"><div class="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center shadow"><i class="fa-solid fa-store"></i></div><div><div class="font-extrabold text-sm text-slate-900">Zozen Store</div><div class="text-[11px] text-slate-500">Add apps by URL, name & developer/company</div></div></div><div class="flex items-center gap-2"><button id="store-tab-browse" type="button" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-indigo-600 text-white">Store Apps</button><button id="store-tab-publish" type="button" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-orange-600 hover:bg-orange-500 text-white"><i class="fa-solid fa-plus mr-1"></i> Add App</button></div></div><div id="store-view-browse" class="flex-1 p-5 overflow-y-auto"><div id="store-apps-list" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div></div><div id="store-view-publish" class="flex-1 p-5 overflow-y-auto hidden"><form id="store-add-app-form" class="max-w-xl mx-auto bg-white border border-slate-200 rounded-2xl p-6 shadow-sm space-y-4"><div class="flex items-center justify-between border-b border-slate-100 pb-3"><div><h3 class="font-extrabold text-base text-slate-900">Add App to Zozen Store</h3><p class="text-xs text-slate-500 mt-0.5">Site logo is fetched automatically from the website URL.</p></div><button id="store-back-to-browse" type="button" class="text-xs font-bold text-slate-500 hover:text-slate-800 px-3 py-1.5 rounded-lg bg-slate-100">Back</button></div><div><label class="block text-xs font-bold text-slate-700 mb-1">Website URL *</label><input id="pkg-app-url" type="text" required placeholder="https://zozen.vercel.app" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs focus:outline-none focus:border-indigo-500"></div><div><label class="block text-xs font-bold text-slate-700 mb-1">App Name *</label><input id="pkg-app-name" type="text" required placeholder="e.g. Zozen" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs focus:outline-none focus:border-indigo-500"></div><div><label class="block text-xs font-bold text-slate-700 mb-1">Developer / Company Name *</label><input id="pkg-org-name" type="text" required placeholder="e.g. Zozen Ecosystem" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs focus:outline-none focus:border-indigo-500"></div><p id="pkg-url-error" class="text-[11px] text-red-600 font-bold hidden">Please enter a valid website URL (e.g. https://zozen.vercel.app).</p><div class="pt-2 flex justify-end"><button type="submit" class="w-full sm:w-auto px-6 py-3 rounded-xl font-bold text-xs text-white bg-indigo-600 hover:bg-indigo-500 shadow-lg flex items-center justify-center gap-2"><i class="fa-solid fa-check"></i> Add to Store</button></div></form></div></div>`
+    contentHtml: `<div class="h-full flex flex-col bg-slate-50 text-slate-800"><div class="px-5 py-3.5 bg-white border-b border-slate-200 flex items-center justify-between gap-3"><div class="flex items-center gap-2.5"><div class="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center shadow"><i class="fa-solid fa-store"></i></div><div><div class="font-extrabold text-sm text-slate-900">Zozen Store</div><div class="text-[11px] text-slate-500">Syncs with Supabase table: apps • Auto site logo</div></div></div><div class="flex items-center gap-2"><button id="store-tab-browse" type="button" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-indigo-600 text-white">Store Apps</button><button id="store-tab-publish" type="button" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-orange-600 hover:bg-orange-500 text-white"><i class="fa-solid fa-plus mr-1"></i> Add App</button></div></div><div id="store-view-browse" class="flex-1 p-5 overflow-y-auto"><div id="store-apps-list" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div></div><div id="store-view-publish" class="flex-1 p-5 overflow-y-auto hidden"><form id="store-add-app-form" class="max-w-xl mx-auto bg-white border border-slate-200 rounded-2xl p-6 shadow-sm space-y-4"><div class="flex items-center justify-between border-b border-slate-100 pb-3"><div><h3 class="font-extrabold text-base text-slate-900">Add App to Zozen Store</h3><p class="text-xs text-slate-500 mt-0.5">Site logo is fetched automatically and saved to the apps table.</p></div><button id="store-back-to-browse" type="button" class="text-xs font-bold text-slate-500 hover:text-slate-800 px-3 py-1.5 rounded-lg bg-slate-100">Back</button></div><div><label class="block text-xs font-bold text-slate-700 mb-1">Website URL *</label><input id="pkg-app-url" type="text" required placeholder="https://zozen.vercel.app" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs focus:outline-none focus:border-indigo-500"></div><div><label class="block text-xs font-bold text-slate-700 mb-1">App Name *</label><input id="pkg-app-name" type="text" required placeholder="e.g. Zozen" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs focus:outline-none focus:border-indigo-500"></div><div><label class="block text-xs font-bold text-slate-700 mb-1">Developer / Company Name *</label><input id="pkg-org-name" type="text" required placeholder="e.g. Zozen Ecosystem" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs focus:outline-none focus:border-indigo-500"></div><p id="pkg-url-error" class="text-[11px] text-red-600 font-bold hidden">Please enter a valid website URL (e.g. https://zozen.vercel.app).</p><div class="pt-2 flex justify-end"><button type="submit" class="w-full sm:w-auto px-6 py-3 rounded-xl font-bold text-xs text-white bg-indigo-600 hover:bg-indigo-500 shadow-lg flex items-center justify-center gap-2"><i class="fa-solid fa-check"></i> Add to Store</button></div></form></div></div>`
   });
   const toggleTab = pub => { win.querySelector('#store-view-browse').classList.toggle('hidden', pub); win.querySelector('#store-view-publish').classList.toggle('hidden', !pub); if (!pub) renderStoreCatalogView(win); };
   win.querySelector('#store-tab-browse').onclick = () => toggleTab(false);
   win.querySelector('#store-tab-publish').onclick = () => toggleTab(true);
   win.querySelector('#store-back-to-browse').onclick = () => toggleTab(false);
-  win.querySelector('#store-add-app-form').onsubmit = e => {
+  win.querySelector('#store-add-app-form').onsubmit = async e => {
     e.preventDefault();
     const url = normUrl(win.querySelector('#pkg-app-url').value), title = win.querySelector('#pkg-app-name').value.trim(), organization = win.querySelector('#pkg-org-name').value.trim(), err = win.querySelector('#pkg-url-error');
     if (!url) return err.classList.remove('hidden'); if (!title || !organization) return; err.classList.add('hidden');
-    const id = 'store_app_' + Date.now();
-    userData.storeCatalog.unshift({ id, title, organization, appUrl: url, logoUrl: getSiteLogoUrl(url), icon: 'fa-solid fa-globe', bg: 'bg-indigo-600', locked: false });
-    if (!userData.installedPackages.includes(id)) userData.installedPackages.push(id);
+    const pkg = { id: 'store_app_' + Date.now(), title, organization, appUrl: url, logoUrl: getSiteLogoUrl(url), icon: 'fa-solid fa-globe', bg: 'bg-indigo-600', locked: false };
+    userData.storeCatalog.unshift(pkg);
+    if (!userData.installedPackages.includes(pkg.id)) userData.installedPackages.push(pkg.id);
     saveUserData(); renderDesktop(); renderStartApps(); e.target.reset(); toggleTab(false);
+    await insertAppIntoTable(pkg);
   };
   renderStoreCatalogView(win);
 }
@@ -608,7 +664,12 @@ function uninstallInstalledStorePackage(pkgId) {
   if (isLockedApp(pkg)) return handleAppDeleteRequest(pkg);
   if (!confirm(`Are you sure you want to delete "${pkg.title}"?`)) return;
   userData.installedPackages = userData.installedPackages.filter(id => id !== pkgId);
-  delete userData.positions['app_' + pkgId]; saveUserData(); renderDesktop(); renderStartApps();
+  delete userData.positions['app_' + pkgId];
+  if (String(pkgId).startsWith('store_app_')) {
+    userData.storeCatalog = (userData.storeCatalog || []).filter(p => p.id !== pkgId);
+    deleteAppFromTable(pkgId);
+  }
+  saveUserData(); renderDesktop(); renderStartApps();
   if (openWindows['zozen_native_store']) renderStoreCatalogView(openWindows['zozen_native_store'].el);
 }
 
