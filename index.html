@@ -174,6 +174,17 @@ function renderAppBadge(app, boxClass = 'w-12 h-12 rounded-2xl text-xl', imgClas
   return `<div class="${boxClass} ${esc(app.bg || 'bg-indigo-600')} text-white flex items-center justify-center shrink-0 shadow"><i class="${esc(app.icon || 'fa-solid fa-globe')}"></i></div>`;
 }
 
+function getStarterContent(name = '') {
+  const ext = (name.split('.').pop() || '').toLowerCase();
+  if (ext === 'html' || ext === 'htm') return '<!DOCTYPE html>\n<html>\n<head><meta charset="UTF-8"><title>Page</title></head>\n<body>\n  <h1>Hello Doors OS</h1>\n</body>\n</html>';
+  if (ext === 'css') return '/* Stylesheet */\nbody {\n  font-family: sans-serif;\n}\n';
+  if (ext === 'js' || ext === 'mjs') return '// JavaScript File\nconsole.log("Hello from Doors Code");\n';
+  if (ext === 'py') return '# Python Script\nprint("Hello from Doors OS")\n';
+  if (ext === 'json') return '{\n  "name": "doors-file",\n  "version": "1.0.0"\n}\n';
+  if (ext === 'md') return '# Title\n\nWrite your notes here.\n';
+  return '';
+}
+
 async function fetchAppsFromTable() {
   try {
     const res = await fetch(`${SB_REST_URL}apps?select=*`, { headers: sbHeaders });
@@ -215,9 +226,7 @@ async function syncAppsTableWithStore() {
     else userData.storeCatalog[idx] = { ...userData.storeCatalog[idx], ...c };
     if (!userData.installedPackages.includes(c.id)) userData.installedPackages.push(c.id);
   });
-  saveUserData();
-  renderDesktop();
-  renderStartApps();
+  saveUserData(); renderDesktop(); renderStartApps();
   if (openWindows['zozen_native_store']) renderStoreCatalogView(openWindows['zozen_native_store'].el);
 }
 
@@ -425,13 +434,70 @@ function openDoorsCodeEditor(targetId = null) {
   win.querySelector('#save-code-btn').onclick = () => { const it = (userData.fsItems || []).find(f => f.id === file.id); if (it) { it.content = win.querySelector('#doors-code-area').value; saveUserData(); } };
 }
 
+function openCreateInFolderDialog(parentId, mode = 'file') {
+  if (!userData) return;
+  const isFolder = mode === 'folder';
+  openDialog(isFolder ? 'New Subfolder' : 'New File', `<form id="folder-create-form" class="space-y-3">
+    <div><label class="block font-bold mb-1">${isFolder ? 'Folder Name' : 'File Name with Extension (e.g. index.html, style.css, script.js, note.txt)'}</label>
+    <input id="fc-name" type="text" required placeholder="${isFolder ? 'e.g. src' : 'e.g. index.html'}" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs focus:outline-none focus:border-orange-500"></div>
+    <div class="flex justify-end gap-2 pt-2"><button type="button" onclick="closeDialog()" class="px-3.5 py-2 rounded-xl bg-slate-100 font-bold">Cancel</button><button type="submit" class="px-4 py-2 rounded-xl bg-orange-600 hover:bg-orange-500 text-white font-bold">Create</button></div>
+  </form>`);
+  const inp = $('fc-name'); inp.focus();
+  $('folder-create-form').onsubmit = e => {
+    e.preventDefault();
+    const name = inp.value.trim(); if (!name) return;
+    const id = (isFolder ? 'folder_' : 'file_') + Date.now() + '_' + Math.random().toString(36).slice(2, 5);
+    userData.fsItems.push({ id, parentId, type: isFolder ? 'folder' : 'code', name, content: isFolder ? '' : getStarterContent(name) });
+    saveUserData(); closeDialog();
+    const w = openWindows['fs_view_' + parentId];
+    if (w) renderFolderBody(w.el, parentId);
+  };
+}
+
+function renderFolderBody(winEl, folderId) {
+  const folder = (userData?.fsItems || []).find(f => f.id === folderId); if (!folder) return;
+  const kids = (userData.fsItems || []).filter(f => f.parentId === folderId);
+  const body = winEl.querySelector('.folder-canvas'); if (!body) return;
+  body.innerHTML = `<div class="flex items-center justify-between mb-3 pb-2 border-b border-slate-100">
+    <div><div class="font-bold text-sm text-slate-900">Folder: ${esc(folder.name)}</div><div class="text-[10px] text-slate-400">Right-click inside folder to create any file (e.g. index.html, .js, .css, .txt)</div></div>
+    <button type="button" class="add-folder-file-btn px-3 py-1.5 rounded-xl bg-orange-600 hover:bg-orange-500 text-white font-bold text-[11px]"><i class="fa-solid fa-plus mr-1"></i>New File</button>
+  </div>
+  ${kids.length ? `<div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">${kids.map(c => `<div data-cid="${esc(c.id)}" class="folder-entry p-3 rounded-xl bg-slate-50 hover:bg-orange-50 border border-slate-200 flex items-center gap-2.5 cursor-pointer"><span class="w-8 h-8 rounded-lg ${c.type === 'folder' ? 'bg-amber-500' : 'bg-sky-600'} text-white flex items-center justify-center text-xs shrink-0"><i class="${c.type === 'folder' ? 'fa-solid fa-folder' : 'fa-solid fa-file-code'}"></i></span><span class="font-bold truncate text-slate-800">${esc(c.name)}</span></div>`).join('')}</div>` : '<div class="text-slate-400 py-10 text-center">Empty folder — right-click anywhere inside to create a file</div>'}`;
+  body.querySelector('.add-folder-file-btn').onclick = e => { e.stopPropagation(); openCreateInFolderDialog(folderId, 'file'); };
+  body.querySelectorAll('.folder-entry').forEach(el => {
+    const cid = el.dataset.cid;
+    el.ondblclick = e => { e.stopPropagation(); openFSItem(cid); };
+    el.oncontextmenu = e => {
+      e.preventDefault(); e.stopPropagation();
+      const target = (userData.fsItems || []).find(x => x.id === cid); if (!target) return;
+      showContextMenuAt(e.clientX, e.clientY, [
+        { label: 'Open', icon: 'fa-solid fa-folder-open', rowClass: 'text-emerald-800 bg-emerald-50/80 hover:bg-emerald-100', iconClass: 'bg-emerald-500 text-white', onClick: () => openFSItem(cid) },
+        { divider: true },
+        { label: 'Delete', icon: 'fa-solid fa-trash', danger: true, rowClass: 'text-rose-800 bg-rose-50/85 hover:bg-rose-100', iconClass: 'bg-rose-600 text-white', onClick: () => {
+          userData.fsItems = userData.fsItems.filter(x => x.id !== cid);
+          saveUserData(); renderFolderBody(winEl, folderId);
+        }}
+      ]);
+    };
+  });
+  body.oncontextmenu = e => {
+    if (e.target.closest('.folder-entry')) return;
+    e.preventDefault(); e.stopPropagation();
+    showContextMenuAt(e.clientX, e.clientY, [
+      { label: 'New File (index.html, .js, .txt...)', icon: 'fa-solid fa-file-circle-plus', rowClass: 'text-orange-800 bg-orange-50/80 hover:bg-orange-100', iconClass: 'bg-orange-600 text-white', onClick: () => openCreateInFolderDialog(folderId, 'file') },
+      { label: 'New Subfolder', icon: 'fa-solid fa-folder-plus', rowClass: 'text-amber-800 bg-amber-50/80 hover:bg-amber-100', iconClass: 'bg-amber-500 text-white', onClick: () => openCreateInFolderDialog(folderId, 'folder') }
+    ]);
+  };
+}
+
 function openFSItem(id) {
   const item = (userData?.fsItems || []).find(f => f.id === id); if (!item) return;
   if (item.type === 'shortcut') return launchApp(item.id);
   if (item.type === 'image') return createOSWindow({ id: 'fs_view_' + item.id, title: item.name, icon: 'fa-solid fa-image', iconBg: 'bg-emerald-600', width: 640, height: 460, contentHtml: `<div class="h-full bg-slate-900 flex items-center justify-center p-4"><img src="${item.content}" alt="${esc(item.name)}" class="max-h-full max-w-full rounded-xl object-contain"></div>` });
   if (item.type === 'folder') {
-    const kids = (userData.fsItems || []).filter(f => f.parentId === item.id);
-    return createOSWindow({ id: 'fs_view_' + item.id, title: item.name, icon: 'fa-solid fa-folder', iconBg: 'bg-amber-500', width: 580, height: 380, contentHtml: `<div class="h-full bg-white p-4 text-xs"><div class="font-bold text-sm mb-3">Folder: ${esc(item.name)}</div>${kids.length ? kids.map(c => `<div class="p-2.5 mb-2 rounded-xl bg-slate-50 border font-bold">${esc(c.name)}</div>`).join('') : '<div class="text-slate-400 py-8 text-center">Empty folder</div>'}</div>` });
+    const win = createOSWindow({ id: 'fs_view_' + item.id, title: item.name, icon: 'fa-solid fa-folder', iconBg: 'bg-amber-500', width: 580, height: 380, contentHtml: `<div class="folder-canvas h-full bg-white p-4 text-xs overflow-y-auto"></div>` });
+    renderFolderBody(win, item.id);
+    return win;
   }
   openDoorsCodeEditor(item.id);
 }
