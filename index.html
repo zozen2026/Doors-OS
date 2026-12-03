@@ -18,6 +18,7 @@ body.custom-cursor-active,body.custom-cursor-active *{cursor:none!important}
 .desktop-item{position:absolute;padding:8px 4px;border-radius:14px;transition:background .15s ease,box-shadow .15s ease;touch-action:none}
 .desktop-item:hover{background:rgba(255,255,255,.35);backdrop-filter:blur(6px)}
 .desktop-item.selected{background:rgba(234,88,12,.2);box-shadow:inset 0 0 0 1.5px rgba(234,88,12,.75)}
+.drop-target-active{outline:2px dashed #ea580c;background:rgba(234,88,12,.12)!important}
 .os-window{position:absolute;border-radius:18px;overflow:hidden;box-shadow:0 25px 60px -15px rgba(15,23,42,.38);display:flex;flex-direction:column;min-width:440px;min-height:300px;resize:both}
 .os-window.maximized{top:8px!important;left:8px!important;width:calc(100vw - 16px)!important;height:calc(100vh - 76px)!important;resize:none}
 #external-drop-overlay{position:fixed;inset:0;z-index:99995;background:rgba(15,23,42,.55);backdrop-filter:blur(8px);display:none;align-items:center;justify-content:center;pointer-events:none}
@@ -30,7 +31,7 @@ body.custom-cursor-active,body.custom-cursor-active *{cursor:none!important}
 </head>
 <body class="custom-cursor-active relative text-slate-800" style="background:radial-gradient(circle at top left,#fff7ed 0%,#f1f5f9 55%,#e2e8f0 100%)">
 
-<div id="external-drop-overlay"><div class="bg-white/95 border-2 border-dashed border-orange-600 rounded-3xl px-10 py-8 text-center shadow-2xl max-w-md"><div class="w-16 h-16 mx-auto mb-3 rounded-2xl bg-orange-100 text-orange-600 flex items-center justify-center text-3xl"><i class="fa-solid fa-cloud-arrow-down"></i></div><div class="text-lg font-extrabold text-slate-900">Drop Files or Images Here</div><p class="text-xs text-slate-500 mt-1">Files and images will be added directly to your Doors desktop.</p></div></div>
+<div id="external-drop-overlay"><div class="bg-white/95 border-2 border-dashed border-orange-600 rounded-3xl px-10 py-8 text-center shadow-2xl max-w-md"><div class="w-16 h-16 mx-auto mb-3 rounded-2xl bg-orange-100 text-orange-600 flex items-center justify-center text-3xl"><i class="fa-solid fa-cloud-arrow-down"></i></div><div class="text-lg font-extrabold text-slate-900">Drop Files or Images Here</div><p class="text-xs text-slate-500 mt-1">Files and images will be added to your folder or desktop.</p></div></div>
 <div id="doors-context-menu"></div>
 <div id="doors-cursor" style="opacity:0"><div class="cursor-ring"></div><svg width="24" height="24" viewBox="0 0 24 24" fill="none" style="filter:drop-shadow(0 2px 4px rgba(0,0,0,.28));transition:transform .1s ease"><path d="M4 3L19.5 11.2L12.5 13.3L9.8 20.5L4 3Z" fill="#0f172a" stroke="#ea580c" stroke-width="1.8" stroke-linejoin="round"/><circle cx="9.2" cy="9.2" r="1.5" fill="#fb923c"/></svg></div>
 
@@ -147,7 +148,7 @@ const DEFAULT_APPS = [
   { id: 'store', title: 'Zozen Store', icon: 'fa-solid fa-store', bg: 'bg-indigo-600', isDefault: true, locked: true }
 ];
 
-let currentUser = null, userData = null, topZIndex = 100, openWindows = {}, dragCounter = 0;
+let currentUser = null, userData = null, topZIndex = 100, openWindows = {}, dragCounter = 0, draggedFsId = null;
 const $ = id => document.getElementById(id);
 const dropOverlay = $('external-drop-overlay'), cursorEl = $('doors-cursor'), contextMenuEl = $('doors-context-menu');
 const isImgExt = (n = '') => /\.(png|jpe?g|gif|webp|svg|bmp)$/i.test(n);
@@ -183,6 +184,33 @@ function getStarterContent(name = '') {
   if (ext === 'json') return '{\n  "name": "doors-file",\n  "version": "1.0.0"\n}\n';
   if (ext === 'md') return '# Title\n\nWrite your notes here.\n';
   return '';
+}
+
+function refreshAllOpenFolders() {
+  Object.keys(openWindows).forEach(winId => {
+    if (winId.startsWith('fs_view_')) renderFolderBody(openWindows[winId].el, winId.replace('fs_view_', ''));
+  });
+}
+
+function moveFsItemToParent(itemId, targetParentId, dropPos = null) {
+  if (!userData || !itemId || itemId === targetParentId) return;
+  const item = (userData.fsItems || []).find(f => f.id === itemId); if (!item) return;
+  if (targetParentId !== 'desktop') {
+    const targetFolder = (userData.fsItems || []).find(f => f.id === targetParentId && f.type === 'folder');
+    if (!targetFolder) return;
+  }
+  const prevParent = item.parentId;
+  item.parentId = targetParentId;
+  if (targetParentId === 'desktop') {
+    userData.positions[item.id] = dropPos || userData.positions[item.id] || { x: 40, y: 40 };
+  } else {
+    delete userData.positions[item.id];
+  }
+  saveUserData();
+  renderDesktop();
+  if (prevParent && prevParent !== 'desktop' && openWindows['fs_view_' + prevParent]) renderFolderBody(openWindows['fs_view_' + prevParent].el, prevParent);
+  if (targetParentId !== 'desktop' && openWindows['fs_view_' + targetParentId]) renderFolderBody(openWindows['fs_view_' + targetParentId].el, targetParentId);
+  refreshAllOpenFolders();
 }
 
 async function fetchAppsFromTable() {
@@ -459,17 +487,31 @@ function renderFolderBody(winEl, folderId) {
   const kids = (userData.fsItems || []).filter(f => f.parentId === folderId);
   const body = winEl.querySelector('.folder-canvas'); if (!body) return;
   body.innerHTML = `<div class="flex items-center justify-between mb-3 pb-2 border-b border-slate-100">
-    <div><div class="font-bold text-sm text-slate-900">Folder: ${esc(folder.name)}</div><div class="text-[10px] text-slate-400">Right-click inside folder to create any file (e.g. index.html, .js, .css, .txt)</div></div>
+    <div><div class="font-bold text-sm text-slate-900">Folder: ${esc(folder.name)}</div><div class="text-[10px] text-slate-400">Right-click to create files • Drag files/folders in, out, or from your computer</div></div>
     <button type="button" class="add-folder-file-btn px-3 py-1.5 rounded-xl bg-orange-600 hover:bg-orange-500 text-white font-bold text-[11px]"><i class="fa-solid fa-plus mr-1"></i>New File</button>
   </div>
-  ${kids.length ? `<div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">${kids.map(c => `<div data-cid="${esc(c.id)}" class="folder-entry p-3 rounded-xl bg-slate-50 hover:bg-orange-50 border border-slate-200 flex items-center gap-2.5 cursor-pointer"><span class="w-8 h-8 rounded-lg ${c.type === 'folder' ? 'bg-amber-500' : 'bg-sky-600'} text-white flex items-center justify-center text-xs shrink-0"><i class="${c.type === 'folder' ? 'fa-solid fa-folder' : 'fa-solid fa-file-code'}"></i></span><span class="font-bold truncate text-slate-800">${esc(c.name)}</span></div>`).join('')}</div>` : '<div class="text-slate-400 py-10 text-center">Empty folder — right-click anywhere inside to create a file</div>'}`;
+  ${kids.length ? `<div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">${kids.map(c => `<div data-cid="${esc(c.id)}" data-ctype="${esc(c.type)}" draggable="true" class="folder-entry p-3 rounded-xl bg-slate-50 hover:bg-orange-50 border border-slate-200 flex items-center gap-2.5 cursor-pointer"><span class="w-8 h-8 rounded-lg ${c.type === 'folder' ? 'bg-amber-500' : 'bg-sky-600'} text-white flex items-center justify-center text-xs shrink-0"><i class="${c.type === 'folder' ? 'fa-solid fa-folder' : 'fa-solid fa-file-code'}"></i></span><span class="font-bold truncate text-slate-800">${esc(c.name)}</span></div>`).join('')}</div>` : '<div class="text-slate-400 py-10 text-center">Empty folder — right-click or drag & drop files here</div>'}`;
   body.querySelector('.add-folder-file-btn').onclick = e => { e.stopPropagation(); openCreateInFolderDialog(folderId, 'file'); };
   body.querySelectorAll('.folder-entry').forEach(el => {
-    const cid = el.dataset.cid;
+    const cid = el.dataset.cid, ctype = el.dataset.ctype;
     el.ondblclick = e => { e.stopPropagation(); openFSItem(cid); };
+    el.addEventListener('dragstart', e => {
+      draggedFsId = cid;
+      if (e.dataTransfer) { e.dataTransfer.setData('text/plain', cid); e.dataTransfer.effectAllowed = 'move'; }
+    });
+    el.addEventListener('dragend', () => { draggedFsId = null; el.classList.remove('drop-target-active'); });
+    if (ctype === 'folder') {
+      el.addEventListener('dragover', e => { e.preventDefault(); e.stopPropagation(); el.classList.add('drop-target-active'); });
+      el.addEventListener('dragleave', () => el.classList.remove('drop-target-active'));
+      el.addEventListener('drop', e => {
+        e.preventDefault(); e.stopPropagation(); el.classList.remove('drop-target-active');
+        const srcId = draggedFsId || e.dataTransfer?.getData('text/plain');
+        draggedFsId = null;
+        if (srcId) moveFsItemToParent(srcId, cid);
+      });
+    }
     el.oncontextmenu = e => {
       e.preventDefault(); e.stopPropagation();
-      const target = (userData.fsItems || []).find(x => x.id === cid); if (!target) return;
       showContextMenuAt(e.clientX, e.clientY, [
         { label: 'Open', icon: 'fa-solid fa-folder-open', rowClass: 'text-emerald-800 bg-emerald-50/80 hover:bg-emerald-100', iconClass: 'bg-emerald-500 text-white', onClick: () => openFSItem(cid) },
         { divider: true },
@@ -479,6 +521,19 @@ function renderFolderBody(winEl, folderId) {
         }}
       ]);
     };
+  });
+  body.addEventListener('dragover', e => { e.preventDefault(); body.classList.add('drop-target-active'); });
+  body.addEventListener('dragleave', e => { if (!body.contains(e.relatedTarget)) body.classList.remove('drop-target-active'); });
+  body.addEventListener('drop', async e => {
+    e.preventDefault(); e.stopPropagation(); body.classList.remove('drop-target-active');
+    dragCounter = 0; dropOverlay.classList.remove('active');
+    if (e.dataTransfer?.files?.length) {
+      await ingestDroppedFiles(Array.from(e.dataTransfer.files), folderId);
+      return;
+    }
+    const srcId = draggedFsId || e.dataTransfer?.getData('text/plain');
+    draggedFsId = null;
+    if (srcId) moveFsItemToParent(srcId, folderId);
   });
   body.oncontextmenu = e => {
     if (e.target.closest('.folder-entry')) return;
@@ -570,17 +625,39 @@ function handleFSDeleteRequest(item) {
   closeWindow('fs_view_' + item.id); saveUserData(); renderDesktop();
 }
 
-function attachSmoothIconDrag(el, key, desk) {
-  let drag = false, moved = false, sx = 0, sy = 0, ox = 0, oy = 0;
+function attachSmoothIconDrag(el, key, desk, fsItem = null) {
+  let drag = false, moved = false, sx = 0, sy = 0, ox = 0, oy = 0, targetFolderEl = null;
+  const clearTarget = () => { if (targetFolderEl) { targetFolderEl.classList.remove('drop-target-active'); targetFolderEl = null; } };
   el.addEventListener('pointerdown', e => { if (e.button === 0) { drag = true; moved = false; sx = e.clientX; sy = e.clientY; ox = el.offsetLeft; oy = el.offsetTop; } });
   el.addEventListener('pointermove', e => {
     if (!drag) return;
     if (Math.abs(e.clientX - sx) > 4 || Math.abs(e.clientY - sy) > 4) moved = true;
     const nx = Math.max(8, Math.min(Math.max(8, desk.clientWidth - el.offsetWidth - 8), ox + e.clientX - sx));
     const ny = Math.max(8, Math.min(Math.max(8, desk.clientHeight - el.offsetHeight - 8), oy + e.clientY - sy));
-    el.style.left = nx + 'px'; el.style.top = ny + 'px'; userData.positions[key] = { x: Math.round(nx), y: Math.round(ny) };
+    el.style.left = nx + 'px'; el.style.top = ny + 'px';
+    if (key.startsWith('app_')) userData.positions[key] = { x: Math.round(nx), y: Math.round(ny) };
+    clearTarget();
+    if (fsItem) {
+      const under = document.elementsFromPoint(e.clientX, e.clientY).find(n => (n.matches('.desktop-item[data-fs-folder="1"]') && n !== el) || n.matches('.folder-canvas'));
+      if (under) { under.classList.add('drop-target-active'); targetFolderEl = under; }
+    }
   });
-  const end = () => { if (drag) { drag = false; if (moved) saveUserData(); } };
+  const end = e => {
+    if (!drag) return; drag = false;
+    const hit = targetFolderEl; clearTarget();
+    if (fsItem && moved && e && e.clientX !== undefined) {
+      const folderIcon = hit?.matches('.desktop-item[data-fs-folder="1"]') ? hit.dataset.fsId : null;
+      const folderWin = hit?.matches('.folder-canvas') ? hit.closest('[id^="win_fs_view_"]')?.id.replace('win_fs_view_', '') : null;
+      const destFolderId = folderIcon || folderWin;
+      if (destFolderId && destFolderId !== fsItem.id) {
+        draggedFsId = fsItem.id;
+        moveFsItemToParent(fsItem.id, destFolderId);
+        return;
+      }
+    }
+    if (!key.startsWith('app_')) userData.positions[key] = { x: Math.round(el.offsetLeft), y: Math.round(el.offsetTop) };
+    if (moved) saveUserData();
+  };
   el.addEventListener('pointerup', end); el.addEventListener('pointercancel', end);
 }
 
@@ -609,7 +686,7 @@ function renderDesktop() {
       const icon = f.type === 'folder' ? 'fa-solid fa-folder' : f.type === 'shortcut' ? 'fa-solid fa-up-right-from-square' : (isImgExt(f.name) ? 'fa-solid fa-image' : 'fa-solid fa-file-lines');
       const bg = f.type === 'folder' ? 'bg-amber-500' : f.type === 'shortcut' ? 'bg-orange-600' : 'bg-sky-600';
       return {
-        key: f.id, label: f.name,
+        key: f.id, label: f.name, fsItem: f,
         badgeHtml: `<div class="${boxCls} ${bg} text-white flex items-center justify-center shadow-md"><i class="${icon}"></i></div>`,
         onOpen: () => openFSItem(f.id),
         onContext: e => {
@@ -629,11 +706,25 @@ function renderDesktop() {
     const pos = userData.positions[en.key] || { x: 20 + (idx % 2) * 108, y: 20 + Math.floor(idx / 2) * 108 };
     const el = document.createElement('div');
     el.className = `desktop-item flex flex-col items-center text-center cursor-pointer ${isLg ? 'w-28' : 'w-24'}`;
+    if (en.fsItem) { el.dataset.fsId = en.fsItem.id; if (en.fsItem.type === 'folder') el.dataset.fsFolder = '1'; }
     el.style.left = pos.x + 'px'; el.style.top = pos.y + 'px';
     el.innerHTML = `${en.badgeHtml}<span class="text-[11px] font-bold ${dark ? 'text-slate-100' : 'text-slate-800'} line-clamp-2 drop-shadow-sm">${esc(en.label)}</span>`;
     el.ondblclick = en.onOpen; el.oncontextmenu = en.onContext;
     el.onclick = e => { e.stopPropagation(); document.querySelectorAll('.desktop-item').forEach(d => d.classList.remove('selected')); el.classList.add('selected'); };
-    attachSmoothIconDrag(el, en.key, desk); desk.appendChild(el);
+    attachSmoothIconDrag(el, en.key, desk, en.fsItem || null); desk.appendChild(el);
+  });
+  desk.addEventListener('dragover', e => e.preventDefault());
+  desk.addEventListener('drop', e => {
+    if (e.dataTransfer?.files?.length) return;
+    const srcId = draggedFsId || e.dataTransfer?.getData('text/plain');
+    draggedFsId = null;
+    if (!srcId) return;
+    const item = (userData.fsItems || []).find(f => f.id === srcId);
+    if (!item) return;
+    const rect = desk.getBoundingClientRect();
+    const pos = { x: Math.max(8, Math.min(desk.clientWidth - 96, Math.round(e.clientX - rect.left - 40))), y: Math.max(8, Math.min(desk.clientHeight - 104, Math.round(e.clientY - rect.top - 40))) };
+    if (item.parentId !== 'desktop') moveFsItemToParent(srcId, 'desktop', pos);
+    else { userData.positions[srcId] = pos; saveUserData(); renderDesktop(); }
   });
   desk.oncontextmenu = e => {
     if (e.target.closest('.desktop-item')) return; e.preventDefault();
@@ -739,21 +830,32 @@ function uninstallInstalledStorePackage(pkgId) {
   if (openWindows['zozen_native_store']) renderStoreCatalogView(openWindows['zozen_native_store'].el);
 }
 
+async function ingestDroppedFiles(files, parentId = 'desktop', dropX = 60, dropY = 60) {
+  for (let i = 0; i < files.length; i++) {
+    await new Promise(res => {
+      const f = files[i], isImg = f.type.startsWith('image/') || isImgExt(f.name), id = (isImg ? 'image_' : 'code_') + Date.now() + '_' + Math.random().toString(36).slice(2, 6), r = new FileReader();
+      r.onload = () => {
+        userData.fsItems.push({ id, parentId, type: isImg ? 'image' : 'code', name: f.name || 'file', content: r.result || '' });
+        if (parentId === 'desktop') userData.positions[id] = { x: Math.max(12, Math.min(window.innerWidth - 105, dropX + i * 24 - 45)), y: Math.max(12, Math.min(window.innerHeight - 170, dropY + i * 24 - 40)) };
+        res();
+      };
+      isImg ? r.readAsDataURL(f) : r.readAsText(f);
+    });
+  }
+  saveUserData();
+  if (parentId === 'desktop') renderDesktop();
+  else if (openWindows['fs_view_' + parentId]) renderFolderBody(openWindows['fs_view_' + parentId].el, parentId);
+}
+
 window.addEventListener('dragenter', e => { if (currentUser && e.dataTransfer?.types?.includes('Files')) { e.preventDefault(); dragCounter++; dropOverlay.classList.add('active'); } }, true);
 window.addEventListener('dragover', e => { if (currentUser && e.dataTransfer?.types?.includes('Files')) { e.preventDefault(); e.dataTransfer.dropEffect = 'copy'; } }, true);
 window.addEventListener('dragleave', e => { if (currentUser && (!e.relatedTarget || !document.documentElement.contains(e.relatedTarget))) { dragCounter = 0; dropOverlay.classList.remove('active'); } }, true);
 window.addEventListener('drop', async e => {
   dragCounter = 0; dropOverlay.classList.remove('active');
   if (!currentUser || !e.dataTransfer?.files?.length) return; e.preventDefault(); e.stopPropagation();
-  const files = Array.from(e.dataTransfer.files);
-  for (let i = 0; i < files.length; i++) {
-    await new Promise(res => {
-      const f = files[i], isImg = f.type.startsWith('image/') || isImgExt(f.name), id = (isImg ? 'image_' : 'code_') + Date.now() + '_' + Math.random().toString(36).slice(2, 6), r = new FileReader();
-      r.onload = () => { userData.fsItems.push({ id, parentId: 'desktop', type: isImg ? 'image' : 'code', name: f.name || 'file', content: r.result || '' }); userData.positions[id] = { x: Math.max(12, Math.min(window.innerWidth - 105, e.clientX + i * 24 - 45)), y: Math.max(12, Math.min(window.innerHeight - 170, e.clientY + i * 24 - 40)) }; res(); };
-      isImg ? r.readAsDataURL(f) : r.readAsText(f);
-    });
-  }
-  saveUserData(); renderDesktop();
+  const folderWin = e.target.closest('[id^="win_fs_view_"]');
+  const targetParent = folderWin ? folderWin.id.replace('win_fs_view_', '') : 'desktop';
+  await ingestDroppedFiles(Array.from(e.dataTransfer.files), targetParent, e.clientX, e.clientY);
 }, true);
 
 function toggleStartMenu(force) {
