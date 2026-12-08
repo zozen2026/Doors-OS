@@ -754,6 +754,10 @@
 
       const proxiedUrl = `${PROXY_BASE}${encodeURIComponent(url)}`;
       content.innerHTML = `
+        <div style="display:flex;gap:8px;align-items:center;justify-content:space-between;background:#f8fafc;border:1px solid var(--border);padding:6px 10px;border-radius:10px;font-size:12px">
+          <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;direction:ltr">${escapeHtml(url)}</span>
+          <a class="btn secondary" href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer" style="text-decoration:none;white-space:nowrap">فتح في تبويب جديد ↗</a>
+        </div>
         <iframe
           class="app-frame"
           src="${escapeHtml(proxiedUrl)}"
