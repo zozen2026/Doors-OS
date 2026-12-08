@@ -2,7 +2,7 @@ const http = require("http");
 const https = require("https");
 const { URL } = require("url");
 
-const PORT = process.env.PORT || 3099;
+const PORT = Number(process.env.PORT) || 3099;
 const HOST = "0.0.0.0";
 
 function setCorsHeaders(res) {
