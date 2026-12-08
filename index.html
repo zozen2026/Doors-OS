@@ -15,6 +15,8 @@
       --door-hover: #c2410c;
       --store-bg: linear-gradient(135deg, #0284c7 0%, #2563eb 55%, #1d4ed8 100%);
       --cursor-orange: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E%3Cpath d='M4 2L20 11L12.5 13.5L10 21L4 2Z' fill='%23ea580c' stroke='%23ffffff' stroke-width='1.6' stroke-linejoin='round'/%3E%3C/svg%3E") 4 2, auto;
+      --win-scale: 1;
+      --frame-height: 440px;
     }
     * {
       box-sizing: border-box;
@@ -122,18 +124,48 @@
       flex-direction: column;
       z-index: 40;
       overflow: hidden;
+      transform: scale(var(--win-scale));
+      transform-origin: center center;
+      transition: transform 0.14s ease, inset 0.16s ease, border-radius 0.16s ease;
     }
     .window-modal.open { display: flex; }
+    .window-modal.maximized {
+      inset: 28px 0 46px 0;
+      border-radius: 0;
+      --win-scale: 1;
+    }
     .win-header {
-      height: 44px;
-      padding: 0 16px;
+      min-height: 44px;
+      padding: 6px 14px;
       background: #f8fafc;
       border-bottom: 1px solid var(--border);
       display: flex;
       align-items: center;
       justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
       font-weight: 700;
       font-size: 13px;
+    }
+    .win-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .size-slider {
+      width: 92px;
+      accent-color: var(--door);
+      padding: 0;
+      border: none;
+      background: transparent;
+    }
+    .size-badge {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--muted);
+      min-width: 38px;
+      text-align: center;
     }
     .win-content {
       flex: 1;
@@ -158,12 +190,17 @@
     }
     iframe.app-frame {
       width: 100%;
-      height: 100%;
-      flex: 1;
-      min-height: 420px;
+      height: var(--frame-height);
+      min-height: 180px;
+      resize: both;
+      overflow: auto;
       border: 1px solid var(--border);
       border-radius: 12px;
       background: #ffffff;
+    }
+    .window-modal.maximized iframe.app-frame {
+      flex: 1;
+      height: 100%;
     }
 
     .door-menu {
@@ -313,7 +350,7 @@
       color: var(--text);
     }
     .btn {
-      padding: 8px 13px;
+      padding: 6px 11px;
       border-radius: 9px;
       border: none;
       background: var(--door);
@@ -358,9 +395,14 @@
   <section class="window-modal" id="windowModal">
     <div class="win-header">
       <span id="winTitle"></span>
-      <div style="display:flex;gap:6px">
-        <button class="btn secondary" onclick="openApp('settings')">⚙</button>
-        <button class="btn danger" onclick="closeWindow()">✕</button>
+      <div class="win-controls">
+        <button class="btn secondary" onclick="stepWindowSize(-0.1)" title="تصغير النافذة">-</button>
+        <button class="btn secondary" onclick="stepWindowSize(0.1)" title="تكبير النافذة">+</button>
+        <input type="range" class="size-slider" id="winSizeSlider" min="50" max="100" step="5" value="100" oninput="setWindowScalePercent(this.value)" title="تغيير مساحة العرض" />
+        <span class="size-badge" id="winSizeLabel">100%</span>
+        <button class="btn secondary" onclick="toggleMaximizeWindow()" title="توسيع أو تصغير">⛶</button>
+        <button class="btn secondary" onclick="openApp('settings')" title="الإعدادات">⚙</button>
+        <button class="btn danger" onclick="closeWindow()" title="إغلاق">✕</button>
       </div>
     </div>
     <div class="win-content" id="winContent"></div>
@@ -407,7 +449,6 @@
 
   <script>
     const ZOZEN_URL = "https://zozen.vercel.app";
-    // استبدل الرابط أدناه برابط خدمتك الفعلي في Render بعد أن تتحول الحالة إلى Live
     const PROXY_BASE = "https://doors-os-2.onrender.com/?url=";
 
     const BOLT_SVG = `
@@ -476,6 +517,39 @@
     };
 
     let state = loadState();
+    let currentWinScale = 1;
+
+    function setWindowScalePercent(pct) {
+      const clamped = Math.max(50, Math.min(100, Number(pct) || 100));
+      currentWinScale = clamped / 100;
+      const modal = document.getElementById("windowModal");
+      if (modal) modal.classList.remove("maximized");
+      document.documentElement.style.setProperty("--win-scale", String(currentWinScale));
+      const framePx = Math.round(220 + ((clamped - 50) / 50) * 340);
+      document.documentElement.style.setProperty("--frame-height", `${framePx}px`);
+      const slider = document.getElementById("winSizeSlider");
+      const label = document.getElementById("winSizeLabel");
+      if (slider) slider.value = String(clamped);
+      if (label) label.textContent = `${clamped}%`;
+    }
+
+    function stepWindowSize(delta) {
+      const nextPct = Math.round((currentWinScale + delta) * 100);
+      setWindowScalePercent(nextPct);
+    }
+
+    function toggleMaximizeWindow() {
+      const modal = document.getElementById("windowModal");
+      if (!modal) return;
+      modal.classList.toggle("maximized");
+      if (!modal.classList.contains("maximized")) {
+        setWindowScalePercent(Math.round(currentWinScale * 100));
+      } else {
+        document.documentElement.style.setProperty("--win-scale", "1");
+        const label = document.getElementById("winSizeLabel");
+        if (label) label.textContent = "MAX";
+      }
+    }
 
     function loadState() {
       try {
@@ -648,8 +722,10 @@
 
     function closeWindow() {
       const content = document.getElementById("winContent");
+      const modal = document.getElementById("windowModal");
       content.classList.remove("store-bg");
-      document.getElementById("windowModal").classList.remove("open");
+      modal.classList.remove("maximized");
+      modal.classList.remove("open");
     }
 
     function handleSiteLaunch(item) {
@@ -659,11 +735,11 @@
       openSiteInIframe(item.url, item.title);
     }
 
-    function openStoreItemByEncoded(encodedItem) {
-      try {
-        const item = JSON.parse(decodeURIComponent(encodedItem));
+    function openStoreItemById(linkId) {
+      const item = state.store.links.find(l => l.id === linkId);
+      if (item) {
         handleSiteLaunch(item);
-      } catch {}
+      }
     }
 
     function openSiteInIframe(rawUrl, title = "App") {
@@ -835,10 +911,9 @@
           ? `<span style="width:32px;height:32px;border-radius:8px;background:linear-gradient(135deg,#ea580c,#fb923c);display:grid;place-items:center">${BOLT_SVG}</span>`
           : `<img src="${getSiteFaviconUrl(item.url)}" alt="" style="width:32px;height:32px;object-fit:contain;border-radius:6px" />`;
 
-        const encodedItem = encodeURIComponent(JSON.stringify(item));
         const btnHtml = item.isPaid
-          ? `<button class="btn blue" onclick="openCheckoutFlow('${item.id}')">شراء ($${item.price})</button>`
-          : `<button class="btn ok" onclick="openStoreItemByEncoded('${encodedItem}')">فتح</button>`;
+          ? `<button class="btn blue" onclick="openCheckoutFlow('${escapeHtml(item.id)}')">شراء ($${Number(item.price) || 0})</button>`
+          : `<button class="btn ok" onclick="openStoreItemById('${escapeHtml(item.id)}')">فتح</button>`;
 
         return `
           <div class="card" style="flex-direction:row;align-items:center;justify-content:space-between">
@@ -953,7 +1028,7 @@
           <div id="confirmBox" style="display:none;padding:12px;border-radius:10px;background:#fff7ed;border:1px solid #fdba74;flex-direction:column;gap:8px">
             <div>تأكيد خصم <strong>$${item.price}</strong> وتحويله إلى <strong>${escapeHtml(item.ownerCard)}</strong></div>
             <div style="display:flex;gap:8px">
-              <button class="btn ok" onclick="finalizePurchase('${item.id}')">تأكيد الخصم</button>
+              <button class="btn ok" onclick="finalizePurchase('${escapeHtml(item.id)}')">تأكيد الخصم</button>
               <button class="btn secondary" onclick="renderStoreApp()">إلغاء</button>
             </div>
           </div>
