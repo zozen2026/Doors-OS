@@ -1,5 +1,6 @@
 const http = require("http");
 const https = require("https");
+const zlib = require("zlib");
 const { URL } = require("url");
 
 const PORT = Number(process.env.PORT) || 3099;
@@ -12,7 +13,7 @@ function setCorsHeaders(res) {
   res.setHeader("Access-Control-Allow-Headers", "*");
 }
 
-function sanitizeResponseHeaders(headers) {
+function sanitizeResponseHeaders(headers, stripEncoding = false) {
   const blockedHeaders = new Set([
     "x-frame-options",
     "content-security-policy",
@@ -29,6 +30,10 @@ function sanitizeResponseHeaders(headers) {
     "connection",
     "location"
   ]);
+
+  if (stripEncoding) {
+    blockedHeaders.add("content-encoding");
+  }
 
   const cleanHeaders = {};
   for (const [key, value] of Object.entries(headers || {})) {
@@ -87,6 +92,21 @@ function rewriteHtmlLinks(html, baseUrl, selfOrigin) {
   return rewritten;
 }
 
+function decompressBuffer(buffer, encoding, callback) {
+  const enc = String(encoding || "").toLowerCase().trim();
+  if (!enc || enc === "identity") return callback(null, buffer);
+  if (enc.includes("br") && typeof zlib.brotliDecompress === "function") {
+    return zlib.brotliDecompress(buffer, callback);
+  }
+  if (enc.includes("gzip")) {
+    return zlib.gunzip(buffer, callback);
+  }
+  if (enc.includes("deflate")) {
+    return zlib.inflate(buffer, callback);
+  }
+  callback(null, buffer);
+}
+
 function forwardRequest(targetUrlString, req, res) {
   let targetUrl;
   try {
@@ -123,27 +143,40 @@ function forwardRequest(targetUrlString, req, res) {
 
   const proxyReq = client.request(options, (proxyRes) => {
     const statusCode = proxyRes.statusCode || 200;
-    const cleanHeaders = sanitizeResponseHeaders(proxyRes.headers);
     setCorsHeaders(res);
 
+    const contentType = String(proxyRes.headers["content-type"] || "").toLowerCase();
+    const encoding = proxyRes.headers["content-encoding"];
+
+    if (contentType.includes("text/html")) {
+      const cleanHeaders = sanitizeResponseHeaders(proxyRes.headers, true);
+      if (REDIRECT_CODES.has(statusCode) && proxyRes.headers.location) {
+        try {
+          const resolvedLocation = new URL(proxyRes.headers.location, targetUrl).toString();
+          cleanHeaders["Location"] = `${selfOrigin}/?url=${encodeURIComponent(resolvedLocation)}`;
+        } catch {}
+      }
+
+      const chunks = [];
+      proxyRes.on("data", (chunk) => chunks.push(chunk));
+      proxyRes.on("end", () => {
+        const rawBuf = Buffer.concat(chunks);
+        decompressBuffer(rawBuf, encoding, (err, decodedBuf) => {
+          const htmlText = (err ? rawBuf : decodedBuf).toString("utf8");
+          const modifiedHtml = rewriteHtmlLinks(htmlText, targetUrl.toString(), selfOrigin);
+          res.writeHead(statusCode, cleanHeaders);
+          res.end(modifiedHtml);
+        });
+      });
+      return;
+    }
+
+    const cleanHeaders = sanitizeResponseHeaders(proxyRes.headers, false);
     if (REDIRECT_CODES.has(statusCode) && proxyRes.headers.location) {
       try {
         const resolvedLocation = new URL(proxyRes.headers.location, targetUrl).toString();
         cleanHeaders["Location"] = `${selfOrigin}/?url=${encodeURIComponent(resolvedLocation)}`;
       } catch {}
-    }
-
-    const contentType = String(proxyRes.headers["content-type"] || "").toLowerCase();
-    if (contentType.includes("text/html")) {
-      const chunks = [];
-      proxyRes.on("data", (chunk) => chunks.push(chunk));
-      proxyRes.on("end", () => {
-        const rawHtml = Buffer.concat(chunks).toString("utf8");
-        const modifiedHtml = rewriteHtmlLinks(rawHtml, targetUrl.toString(), selfOrigin);
-        res.writeHead(statusCode, cleanHeaders);
-        res.end(modifiedHtml);
-      });
-      return;
     }
 
     res.writeHead(statusCode, cleanHeaders);
