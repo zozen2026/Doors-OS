@@ -17,6 +17,9 @@ function sanitizeResponseHeaders(headers) {
     "x-frame-options",
     "content-security-policy",
     "content-security-policy-report-only",
+    "cross-origin-opener-policy",
+    "cross-origin-embedder-policy",
+    "cross-origin-resource-policy",
     "frame-options",
     "access-control-allow-origin",
     "access-control-allow-methods",
@@ -43,6 +46,47 @@ function getProxySelfOrigin(req) {
   return `${proto}://${host}`;
 }
 
+function toProxiedUrl(rawLink, baseUrl, selfOrigin) {
+  if (!rawLink) return rawLink;
+  const trimmed = rawLink.trim();
+  if (
+    !trimmed ||
+    trimmed.startsWith("#") ||
+    trimmed.startsWith("javascript:") ||
+    trimmed.startsWith("data:") ||
+    trimmed.startsWith("mailto:") ||
+    trimmed.startsWith("blob:")
+  ) {
+    return rawLink;
+  }
+  try {
+    const resolved = new URL(trimmed, baseUrl).toString();
+    if (!/^https?:\/\//i.test(resolved)) return rawLink;
+    return `${selfOrigin}/?url=${encodeURIComponent(resolved)}`;
+  } catch {
+    return rawLink;
+  }
+}
+
+function rewriteHtmlLinks(html, baseUrl, selfOrigin) {
+  const attrRe = /(\b(?:href|src|action)\s*=\s*)(["'])(.*?)\2/gi;
+  let rewritten = html.replace(attrRe, (match, prefix, quote, linkVal) => {
+    const proxied = toProxiedUrl(linkVal, baseUrl, selfOrigin);
+    return `${prefix}${quote}${proxied}${quote}`;
+  });
+
+  if (!/<base\b/i.test(rewritten)) {
+    const baseTag = `<base href="${baseUrl.replace(/"/g, "&quot;")}">`;
+    if (/<head\b[^>]*>/i.test(rewritten)) {
+      rewritten = rewritten.replace(/<head\b[^>]*>/i, (m) => `${m}\n${baseTag}`);
+    } else {
+      rewritten = `${baseTag}\n${rewritten}`;
+    }
+  }
+
+  return rewritten;
+}
+
 function forwardRequest(targetUrlString, req, res) {
   let targetUrl;
   try {
@@ -60,9 +104,12 @@ function forwardRequest(targetUrlString, req, res) {
   }
 
   const client = targetUrl.protocol === "https:" ? https : http;
+  const selfOrigin = getProxySelfOrigin(req);
 
   const forwardHeaders = { ...req.headers };
   forwardHeaders.host = targetUrl.host;
+  forwardHeaders.referer = targetUrl.origin + "/";
+  delete forwardHeaders.origin;
   delete forwardHeaders["content-length"];
 
   const options = {
@@ -82,9 +129,21 @@ function forwardRequest(targetUrlString, req, res) {
     if (REDIRECT_CODES.has(statusCode) && proxyRes.headers.location) {
       try {
         const resolvedLocation = new URL(proxyRes.headers.location, targetUrl).toString();
-        const selfOrigin = getProxySelfOrigin(req);
         cleanHeaders["Location"] = `${selfOrigin}/?url=${encodeURIComponent(resolvedLocation)}`;
       } catch {}
+    }
+
+    const contentType = String(proxyRes.headers["content-type"] || "").toLowerCase();
+    if (contentType.includes("text/html")) {
+      const chunks = [];
+      proxyRes.on("data", (chunk) => chunks.push(chunk));
+      proxyRes.on("end", () => {
+        const rawHtml = Buffer.concat(chunks).toString("utf8");
+        const modifiedHtml = rewriteHtmlLinks(rawHtml, targetUrl.toString(), selfOrigin);
+        res.writeHead(statusCode, cleanHeaders);
+        res.end(modifiedHtml);
+      });
+      return;
     }
 
     res.writeHead(statusCode, cleanHeaders);
