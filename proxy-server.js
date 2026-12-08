@@ -4,6 +4,7 @@ const { URL } = require("url");
 
 const PORT = Number(process.env.PORT) || 3099;
 const HOST = "0.0.0.0";
+const REDIRECT_CODES = new Set([301, 302, 303, 307, 308]);
 
 function setCorsHeaders(res) {
   res.setHeader("Access-Control-Allow-Origin", "*");
@@ -22,7 +23,8 @@ function sanitizeResponseHeaders(headers) {
     "access-control-allow-headers",
     "content-length",
     "transfer-encoding",
-    "connection"
+    "connection",
+    "location"
   ]);
 
   const cleanHeaders = {};
@@ -33,6 +35,12 @@ function sanitizeResponseHeaders(headers) {
     }
   }
   return cleanHeaders;
+}
+
+function getProxySelfOrigin(req) {
+  const proto = req.headers["x-forwarded-proto"] || "https";
+  const host = req.headers["x-forwarded-host"] || req.headers.host || `${HOST}:${PORT}`;
+  return `${proto}://${host}`;
 }
 
 function forwardRequest(targetUrlString, req, res) {
@@ -67,9 +75,19 @@ function forwardRequest(targetUrlString, req, res) {
   };
 
   const proxyReq = client.request(options, (proxyRes) => {
+    const statusCode = proxyRes.statusCode || 200;
     const cleanHeaders = sanitizeResponseHeaders(proxyRes.headers);
     setCorsHeaders(res);
-    res.writeHead(proxyRes.statusCode || 200, cleanHeaders);
+
+    if (REDIRECT_CODES.has(statusCode) && proxyRes.headers.location) {
+      try {
+        const resolvedLocation = new URL(proxyRes.headers.location, targetUrl).toString();
+        const selfOrigin = getProxySelfOrigin(req);
+        cleanHeaders["Location"] = `${selfOrigin}/?url=${encodeURIComponent(resolvedLocation)}`;
+      } catch {}
+    }
+
+    res.writeHead(statusCode, cleanHeaders);
     proxyRes.pipe(res);
   });
 
