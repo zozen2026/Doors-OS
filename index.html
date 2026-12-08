@@ -1,775 +1,1073 @@
 <!DOCTYPE html>
-<html lang="en" dir="ltr">
+<html lang="ar" dir="rtl">
 <head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
-<title>Doors OS v5.0 - Zozen App Launcher</title>
-<script src="https://cdn.tailwindcss.com"></script>
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-<style>
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap');
-*{box-sizing:border-box}
-body{font-family:'Inter',sans-serif;user-select:none;overflow:hidden;margin:0;width:100vw;height:100vh}
-.code-font{font-family:'JetBrains Mono',monospace}
-body.custom-cursor-active,body.custom-cursor-active *{cursor:none!important}
-#doors-cursor{position:fixed;top:0;left:0;pointer-events:none;z-index:999999;transform:translate(-3px,-3px)}
-#doors-cursor .cursor-ring{position:absolute;top:-8px;left:-8px;width:22px;height:22px;border:1.5px solid rgba(234,88,12,.5);border-radius:50%;transition:transform .14s ease,border-color .14s ease,background .14s ease}
-#doors-cursor.hovering .cursor-ring{transform:scale(1.42);border-color:rgba(234,88,12,.95);background:rgba(234,88,12,.14)}
-#doors-cursor.clicking svg{transform:scale(.86)}
-.desktop-item{position:absolute;padding:8px 4px;border-radius:14px;transition:background .15s ease,box-shadow .15s ease;touch-action:none}
-.desktop-item:hover{background:rgba(255,255,255,.35);backdrop-filter:blur(6px)}
-.desktop-item.selected{background:rgba(234,88,12,.2);box-shadow:inset 0 0 0 1.5px rgba(234,88,12,.75)}
-.drop-target-active{outline:2px dashed #ea580c;background:rgba(234,88,12,.12)!important}
-.os-window{position:absolute;border-radius:18px;overflow:hidden;box-shadow:0 25px 60px -15px rgba(15,23,42,.38);display:flex;flex-direction:column;min-width:440px;min-height:300px;resize:both}
-.os-window.maximized{top:8px!important;left:8px!important;width:calc(100vw - 16px)!important;height:calc(100vh - 76px)!important;resize:none}
-#external-drop-overlay{position:fixed;inset:0;z-index:99995;background:rgba(15,23,42,.55);backdrop-filter:blur(8px);display:none;align-items:center;justify-content:center;pointer-events:none}
-#external-drop-overlay.active{display:flex}
-#doors-context-menu{position:fixed;z-index:99990;min-width:225px;background:rgba(255,255,255,.98);backdrop-filter:blur(16px);border:1px solid #e2e8f0;border-radius:16px;box-shadow:0 20px 45px rgba(15,23,42,.22);padding:6px;display:none}
-#doors-context-menu.active{display:block}
-::-webkit-scrollbar{width:6px;height:6px}
-::-webkit-scrollbar-thumb{background:rgba(148,163,184,.65);border-radius:10px}
-</style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Doors OS — Zozen App Launcher</title>
+  <style>
+    :root {
+      --bg: linear-gradient(145deg, #e0f2fe 0%, #f8fafc 52%, #eff6ff 100%);
+      --taskbar-bg: rgba(255, 255, 255, 0.88);
+      --border: rgba(148, 163, 184, 0.32);
+      --text: #0f172a;
+      --muted: #475569;
+      --door: #ea580c;
+      --door-hover: #c2410c;
+      --store-bg: linear-gradient(135deg, #0284c7 0%, #2563eb 55%, #1d4ed8 100%);
+      --cursor-orange: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E%3Cpath d='M4 2L20 11L12.5 13.5L10 21L4 2Z' fill='%23ea580c' stroke='%23ffffff' stroke-width='1.6' stroke-linejoin='round'/%3E%3C/svg%3E") 4 2, auto;
+    }
+    * {
+      box-sizing: border-box;
+      cursor: var(--cursor-orange);
+    }
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      user-select: none;
+    }
+
+    .top-bar {
+      height: 28px;
+      padding: 0 14px;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 10px;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--muted);
+      background: rgba(255, 255, 255, 0.65);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .desktop {
+      flex: 1;
+      padding: 16px 20px;
+      overflow: auto;
+      display: grid;
+      grid-template-columns: repeat(3, 90px);
+      grid-auto-rows: 94px;
+      gap: 10px 16px;
+      align-content: start;
+      justify-content: start;
+    }
+    .desk-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 6px 4px;
+      border-radius: 12px;
+      background: transparent;
+      border: 1px solid transparent;
+      transition: background 0.18s ease, border-color 0.18s ease, transform 0.15s ease;
+    }
+    .desk-item:hover {
+      background: rgba(255, 255, 255, 0.82);
+      border-color: rgba(148, 163, 184, 0.45);
+      transform: translateY(-2px);
+    }
+    .desk-icon-box {
+      width: 46px;
+      height: 46px;
+      border-radius: 13px;
+      background: #ffffff;
+      border: 1px solid rgba(226, 232, 240, 0.9);
+      box-shadow: 0 6px 16px rgba(15, 23, 42, 0.07);
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+    }
+    .desk-icon-box img {
+      width: 28px;
+      height: 28px;
+      object-fit: contain;
+      pointer-events: none;
+    }
+    .zozen-bolt-box {
+      background: linear-gradient(135deg, #ea580c 0%, #fb923c 100%) !important;
+      border-color: rgba(234, 88, 12, 0.4) !important;
+      box-shadow: 0 8px 18px rgba(234, 88, 12, 0.25) !important;
+    }
+    .desk-label {
+      font-size: 11px;
+      font-weight: 600;
+      color: #1e293b;
+      text-align: center;
+      line-height: 1.25;
+      max-width: 86px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+    }
+
+    .window-modal {
+      position: fixed;
+      inset: 36px 26px 56px 26px;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      box-shadow: 0 24px 60px rgba(15, 23, 42, 0.18);
+      display: none;
+      flex-direction: column;
+      z-index: 40;
+      overflow: hidden;
+    }
+    .window-modal.open { display: flex; }
+    .win-header {
+      height: 44px;
+      padding: 0 16px;
+      background: #f8fafc;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-weight: 700;
+      font-size: 13px;
+    }
+    .win-content {
+      flex: 1;
+      padding: 12px;
+      overflow: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      background: #ffffff;
+      position: relative;
+    }
+    .win-content.store-bg {
+      background: var(--store-bg);
+    }
+    .store-hero-mark {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 8px 0;
+      color: #ffffff;
+      filter: drop-shadow(0 6px 18px rgba(15, 23, 42, 0.25));
+    }
+    iframe.app-frame {
+      width: 100%;
+      height: 100%;
+      flex: 1;
+      min-height: 420px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: #ffffff;
+    }
+
+    .door-menu {
+      position: fixed;
+      bottom: 54px;
+      left: 12px;
+      width: 235px;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 8px;
+      box-shadow: 0 18px 40px rgba(15, 23, 42, 0.16);
+      display: none;
+      flex-direction: column;
+      gap: 4px;
+      z-index: 60;
+    }
+    .door-menu.open { display: flex; }
+    .door-menu-btn {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 9px 11px;
+      border-radius: 10px;
+      border: none;
+      background: transparent;
+      color: var(--text);
+      font-size: 12.5px;
+      font-weight: 600;
+      text-align: right;
+      transition: background 0.14s ease, color 0.14s ease;
+    }
+    .door-menu-btn:hover { background: #fff7ed; color: var(--door); }
+
+    .taskbar {
+      height: 46px;
+      background: var(--taskbar-bg);
+      backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border);
+      padding: 0 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      z-index: 50;
+    }
+    .taskbar-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex: 1;
+      overflow-x: auto;
+    }
+    .door-btn {
+      width: 35px;
+      height: 33px;
+      border-radius: 10px;
+      border: none;
+      background: linear-gradient(135deg, #ea580c, #f97316);
+      color: #ffffff;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      box-shadow: 0 4px 12px rgba(234, 88, 12, 0.32);
+      transition: transform 0.14s ease, box-shadow 0.14s ease;
+    }
+    .door-btn:hover {
+      background: linear-gradient(135deg, #c2410c, #ea580c);
+      transform: translateY(-1px);
+      box-shadow: 0 6px 14px rgba(234, 88, 12, 0.38);
+    }
+    .door-btn:active { transform: scale(0.96); }
+
+    .dock-chip {
+      height: 30px;
+      padding: 0 12px;
+      border-radius: 9px;
+      border: 1px solid rgba(203, 213, 225, 0.8);
+      background: #ffffff;
+      color: #1e293b;
+      font-size: 11.5px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+      transition: transform 0.12s ease, border-color 0.12s ease;
+    }
+    .dock-chip:hover { border-color: #94a3b8; transform: translateY(-1px); }
+    .dock-chip.active-store {
+      background: linear-gradient(135deg, #0284c7, #2563eb);
+      border-color: #0284c7;
+      color: #ffffff;
+      box-shadow: 0 3px 10px rgba(37, 99, 235, 0.28);
+    }
+
+    .taskbar-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-shrink: 0;
+      font-size: 11px;
+    }
+    .user-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-weight: 700;
+      color: #0f172a;
+      padding: 4px 8px;
+      border-radius: 8px;
+      transition: background 0.14s ease;
+    }
+    .user-pill:hover { background: rgba(241, 245, 249, 0.9); }
+    .clock-box {
+      text-align: left;
+      line-height: 1.2;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 12px; }
+    .card {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.03);
+    }
+    .win-content.store-bg .card {
+      background: rgba(255, 255, 255, 0.94);
+      border-color: rgba(255, 255, 255, 0.75);
+    }
+    label { font-size: 12px; color: var(--muted); display: flex; flex-direction: column; gap: 5px; }
+    input, select {
+      padding: 8px 11px;
+      border-radius: 9px;
+      border: 1px solid #cbd5e1;
+      font-family: inherit;
+      font-size: 12.5px;
+      background: #ffffff;
+      color: var(--text);
+    }
+    .btn {
+      padding: 8px 13px;
+      border-radius: 9px;
+      border: none;
+      background: var(--door);
+      color: #ffffff;
+      font-weight: 700;
+      font-size: 12.5px;
+      transition: opacity 0.14s ease, transform 0.12s ease;
+    }
+    .btn:hover { opacity: 0.93; transform: translateY(-1px); }
+    .btn.secondary { background: #e2e8f0; color: #0f172a; }
+    .btn.blue { background: #0284c7; color: #ffffff; }
+    .btn.ok { background: #16a34a; color: #ffffff; }
+    .btn.danger { background: #dc2626; color: #ffffff; }
+
+    .toast {
+      position: fixed;
+      top: 36px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #0f172a;
+      color: #ffffff;
+      padding: 8px 16px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 700;
+      z-index: 90;
+      display: none;
+      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.25);
+    }
+    .toast.show { display: block; }
+  </style>
 </head>
-<body class="custom-cursor-active relative text-slate-800" style="background:radial-gradient(circle at top left,#fff7ed 0%,#f1f5f9 55%,#e2e8f0 100%)">
+<body>
+  <div class="toast" id="toast"></div>
 
-<div id="external-drop-overlay"><div class="bg-white/95 border-2 border-dashed border-orange-600 rounded-3xl px-10 py-8 text-center shadow-2xl max-w-md"><div class="w-16 h-16 mx-auto mb-3 rounded-2xl bg-orange-100 text-orange-600 flex items-center justify-center text-3xl"><i class="fa-solid fa-cloud-arrow-down"></i></div><div class="text-lg font-extrabold text-slate-900">Drop Files or Images Here</div><p class="text-xs text-slate-500 mt-1">Files and images will be added to your folder or desktop.</p></div></div>
-<div id="doors-context-menu"></div>
-<div id="doors-cursor" style="opacity:0"><div class="cursor-ring"></div><svg width="24" height="24" viewBox="0 0 24 24" fill="none" style="filter:drop-shadow(0 2px 4px rgba(0,0,0,.28));transition:transform .1s ease"><path d="M4 3L19.5 11.2L12.5 13.3L9.8 20.5L4 3Z" fill="#0f172a" stroke="#ea580c" stroke-width="1.8" stroke-linejoin="round"/><circle cx="9.2" cy="9.2" r="1.5" fill="#fb923c"/></svg></div>
+  <div class="top-bar">
+    <span>Doors OS v5.0 — Zozen App Launcher</span>
+  </div>
 
-<div id="auth-screen" class="fixed inset-0 z-[90000] hidden items-center justify-center p-4" style="background:radial-gradient(circle at top left,#fff7ed 0%,#f1f5f9 45%,#e2e8f0 100%)">
-  <div class="w-full max-w-xl bg-white/95 backdrop-blur-2xl border border-slate-200 rounded-3xl shadow-2xl p-7 max-h-[94vh] overflow-y-auto">
-    <div class="flex flex-col items-center text-center mb-5"><div class="w-16 h-16 bg-orange-600 text-white rounded-2xl flex items-center justify-center text-3xl shadow-xl shadow-orange-600/30 mb-3"><i class="fa-solid fa-door-open"></i></div><h1 class="text-2xl font-extrabold text-slate-900">Doors OS v5.0</h1><p class="text-xs text-slate-500 mt-1">Zozen Apps • Zozen Store • Doors Code</p></div>
-    <div class="grid grid-cols-2 gap-2 bg-slate-100 p-1 rounded-xl mb-5 text-xs font-bold">
-      <button id="tab-login" type="button" onclick="switchAuthTab('login')" class="py-2 rounded-lg bg-white text-orange-600 shadow-sm">Sign In</button>
-      <button id="tab-register" type="button" onclick="switchAuthTab('register')" class="py-2 rounded-lg text-slate-500 hover:text-slate-800">Create Account</button>
+  <main class="desktop" id="desktop"></main>
+
+  <section class="window-modal" id="windowModal">
+    <div class="win-header">
+      <span id="winTitle"></span>
+      <div style="display:flex;gap:6px">
+        <button class="btn secondary" onclick="openApp('settings')">⚙</button>
+        <button class="btn danger" onclick="closeWindow()">✕</button>
+      </div>
     </div>
-    <form id="login-form" onsubmit="handleLogin(event)" class="space-y-3.5 text-xs">
-      <div><label class="block font-bold text-slate-700 mb-1">Username</label><input type="text" id="login-username" required placeholder="e.g. mustafa" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 focus:outline-none focus:border-orange-500"></div>
-      <div><label class="block font-bold text-slate-700 mb-1">Password</label><input type="password" id="login-password" required placeholder="••••••••" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 focus:outline-none focus:border-orange-500"></div>
-      <p id="login-error" class="text-red-600 font-semibold hidden"></p>
-      <button type="submit" class="w-full bg-orange-600 hover:bg-orange-500 text-white font-bold py-3 rounded-xl shadow-lg text-sm">Enter Doors OS <i class="fa-solid fa-arrow-right ml-1"></i></button>
-    </form>
-    <form id="register-form" onsubmit="handleRegister(event)" class="space-y-3.5 text-xs hidden">
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-        <div><label class="block font-bold text-slate-700 mb-1">Display Name</label><input type="text" id="reg-fullname" required placeholder="e.g. Mustafa" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 focus:outline-none focus:border-orange-500"></div>
-        <div><label class="block font-bold text-slate-700 mb-1">Username</label><input type="text" id="reg-username" required placeholder="e.g. mustafa2026" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 focus:outline-none focus:border-orange-500"></div>
-      </div>
-      <div><label class="block font-bold text-slate-700 mb-1">Password</label><input type="password" id="reg-password" required minlength="4" placeholder="At least 4 characters" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 focus:outline-none focus:border-orange-500"></div>
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-        <div><label class="block font-bold text-slate-700 mb-1">Preferred Language</label><select id="reg-language" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 focus:outline-none focus:border-orange-500"></select></div>
-        <div><label class="block font-bold text-slate-700 mb-1">Country of Residence</label><select id="reg-country" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 focus:outline-none focus:border-orange-500"></select></div>
-      </div>
-      <div>
-        <div class="flex items-center justify-between mb-1.5"><label class="font-bold text-slate-700">Choose Your Doors Profile (50 Custom Profiles)</label><span id="reg-selected-profile-label" class="text-[11px] font-bold text-orange-600">Profile #01</span></div>
-        <input type="hidden" id="reg-profile-id" value="1">
-        <div id="reg-profiles-grid" class="grid grid-cols-10 gap-1.5 max-h-36 overflow-y-auto p-2 bg-slate-50 border border-slate-200 rounded-2xl"></div>
-      </div>
-      <p id="reg-error" class="text-red-600 font-semibold hidden"></p>
-      <button type="submit" class="w-full bg-slate-900 hover:bg-orange-600 text-white font-bold py-3 rounded-xl shadow-lg text-sm">Create Account & Launch Doors <i class="fa-solid fa-user-plus ml-1"></i></button>
-    </form>
-  </div>
-</div>
+    <div class="win-content" id="winContent"></div>
+  </section>
 
-<div id="desktop-area" class="absolute inset-0 bottom-16 z-0 overflow-hidden"></div>
-<div id="windows-layer" class="absolute inset-0 bottom-16 pointer-events-none z-20"></div>
-
-<div id="doors-start-menu" class="fixed bottom-20 left-3 w-[380px] max-w-[94vw] bg-white/95 backdrop-blur-2xl border border-slate-200/90 rounded-2xl shadow-2xl hidden flex-col z-[80000] overflow-hidden">
-  <div class="p-4 bg-gradient-to-r from-orange-600 to-amber-500 text-white flex items-center gap-3">
-    <div id="start-user-avatar" class="w-11 h-11 rounded-xl bg-white/20 flex items-center justify-center text-xl border border-white/30"><i class="fa-solid fa-user-astronaut"></i></div>
-    <div><div id="start-user-name" class="font-bold text-sm">User</div><div id="start-user-meta" class="text-[10px] text-orange-100">Profile #01 • English • Iraq</div></div>
+  <div class="door-menu" id="doorMenu">
+    <button class="door-menu-btn" onclick="openZozenIframe();toggleDoorMenu()">
+      <span style="width:18px;height:18px;border-radius:6px;background:linear-gradient(135deg,#ea580c,#fb923c);color:#fff;display:grid;place-items:center;font-size:11px">⚡</span>
+      <span>Zozen</span>
+    </button>
+    <button class="door-menu-btn" onclick="openApp('store');toggleDoorMenu()">
+      <span>🏪</span>
+      <span>Zozen Store</span>
+    </button>
+    <button class="door-menu-btn" onclick="openApp('phone');toggleDoorMenu()">
+      <span>📞</span>
+      <span>Phone</span>
+    </button>
+    <button class="door-menu-btn" onclick="openApp('settings');toggleDoorMenu()">
+      <span>⚙</span>
+      <span>Settings</span>
+    </button>
   </div>
-  <div class="p-3 border-b border-slate-100 relative"><i class="fa-solid fa-magnifying-glass left-6 top-6 absolute text-slate-400 text-xs"></i><input type="text" id="start-search-input" oninput="filterStartApps()" placeholder="Search apps, files..." class="w-full bg-slate-100 border border-slate-200 rounded-xl pl-9 pr-3 py-2 text-xs focus:outline-none focus:border-orange-500"></div>
-  <div class="p-3 max-h-60 overflow-y-auto"><div class="text-[11px] font-bold text-slate-400 mb-2 px-1">Installed & Default Apps</div><div id="start-apps-grid" class="grid grid-cols-3 gap-2"></div></div>
-  <div class="px-4 py-2.5 bg-slate-50 border-t border-slate-200 flex items-center justify-between text-xs">
-    <div class="flex items-center gap-3">
-      <button type="button" onclick="openNativeStoreWindow();toggleStartMenu(false)" class="text-indigo-600 hover:text-indigo-800 font-bold flex items-center gap-1.5"><i class="fa-solid fa-store"></i> Zozen Store</button>
-      <button type="button" onclick="openSettingsWindow();toggleStartMenu(false)" class="text-slate-600 hover:text-slate-900 font-bold flex items-center gap-1.5"><i class="fa-solid fa-gear"></i> Settings</button>
+
+  <footer class="taskbar">
+    <div class="taskbar-left">
+      <button class="door-btn" id="doorBtn" onclick="toggleDoorMenu()" aria-label="الباب البرتقالي">
+        <svg width="18" height="20" viewBox="0 0 24 26" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect x="4" y="2" width="16" height="22" rx="3" stroke="#ffffff" stroke-width="2.2"/>
+          <path d="M9.5 13H11.5" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round"/>
+        </svg>
+      </button>
+      <div id="dockChips" style="display:flex;align-items:center;gap:6px"></div>
     </div>
-    <button type="button" onclick="logoutSession()" class="text-red-600 hover:bg-red-50 px-3 py-1.5 rounded-lg font-bold flex items-center gap-1.5"><i class="fa-solid fa-right-from-bracket"></i> Sign Out</button>
-  </div>
-</div>
 
-<div id="zozen-search-modal" class="fixed inset-0 bg-slate-900/40 backdrop-blur-sm hidden items-start justify-center pt-20 z-[85000]">
-  <div class="bg-white border border-slate-200 w-[600px] max-w-[94vw] rounded-2xl p-5 shadow-2xl">
-    <div class="flex items-center justify-between mb-3 pb-2 border-b border-slate-100"><div class="flex items-center gap-2 font-bold text-sm text-orange-600"><i class="fa-solid fa-bolt"></i> Zozen Search Hub</div><button type="button" onclick="toggleZozenSearch()" class="text-slate-400 hover:text-slate-700"><i class="fa-solid fa-xmark"></i></button></div>
-    <input type="text" id="zozen-search-input" oninput="executeZozenSearch()" placeholder="Search apps, files..." class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-orange-500 mb-4">
-    <div id="zozen-search-results" class="max-h-72 overflow-y-auto space-y-2 text-xs"></div>
-  </div>
-</div>
+    <div class="taskbar-right">
+      <div class="user-pill" onclick="openApp('settings')" id="userPill">
+        <span id="userDisplayName">Mustafa</span>
+        <span>👑</span>
+      </div>
+      <div class="clock-box" id="clockBox"></div>
+    </div>
+  </footer>
 
-<div id="system-dialog" class="fixed inset-0 bg-slate-900/40 backdrop-blur-sm hidden items-center justify-center z-[95000] p-4">
-  <div class="bg-white border border-slate-200 rounded-2xl shadow-2xl w-full max-w-md overflow-hidden">
-    <div class="px-5 py-3.5 bg-slate-50 border-b border-slate-200 flex items-center justify-between"><h3 id="dialog-title" class="font-bold text-sm text-slate-800">System Dialog</h3><button type="button" onclick="closeDialog()" class="w-7 h-7 rounded-lg hover:bg-slate-200 text-slate-500 flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button></div>
-    <div id="dialog-body" class="p-5 text-xs"></div>
-  </div>
-</div>
+  <script>
+    const ZOZEN_URL = "https://zozen.vercel.app";
+    const PROXY_BASE = "http://127.0.0.1:3099/?url=";
 
-<div id="taskbar" class="h-16 bg-white/85 backdrop-blur-xl border-t border-slate-200/80 px-3 flex items-center justify-between z-[70000] fixed bottom-0 left-0 right-0 shadow-[0_-4px_25px_rgba(0,0,0,.06)]">
-  <div class="flex items-center gap-2 overflow-x-auto">
-    <button id="doors-start-btn" type="button" onclick="toggleStartMenu()" title="Doors Menu" class="w-11 h-11 shrink-0 bg-orange-600 hover:bg-orange-500 text-white rounded-xl flex items-center justify-center text-xl shadow-lg shadow-orange-600/35"><i class="fa-solid fa-door-open"></i></button>
-    <div class="h-7 w-[1px] bg-slate-200 mx-0.5 shrink-0"></div>
-    <button type="button" onclick="openDoorsCodeEditor()" class="h-10 px-3 shrink-0 bg-sky-50 hover:bg-sky-100 border border-sky-200 rounded-xl font-bold flex items-center gap-2 text-xs text-sky-900"><i class="fa-solid fa-code text-sky-600"></i><span class="hidden sm:inline">Doors Code</span></button>
-    <button type="button" onclick="launchApp('zeno_studio')" class="h-10 px-3 shrink-0 bg-violet-50 hover:bg-violet-100 border border-violet-200 rounded-xl font-bold flex items-center gap-2 text-xs text-violet-900"><i class="fa-solid fa-microchip text-violet-600"></i><span class="hidden lg:inline">Zeno Studio</span></button>
-    <button type="button" onclick="launchApp('google_chrome')" class="h-10 px-3 shrink-0 bg-amber-50 hover:bg-amber-100 border border-amber-200 rounded-xl font-bold flex items-center gap-2 text-xs text-amber-900"><i class="fa-brands fa-chrome text-amber-600"></i><span class="hidden lg:inline">Google Chrome</span></button>
-    <button type="button" onclick="toggleZozenSearch()" class="h-10 px-3 shrink-0 bg-slate-100 hover:bg-orange-50 hover:text-orange-600 border border-slate-200 rounded-xl font-bold flex items-center gap-2 text-xs"><i class="fa-solid fa-magnifying-glass text-orange-600"></i><span class="hidden xl:inline">Search</span></button>
-    <button type="button" onclick="openNativeStoreWindow()" class="h-10 px-3 shrink-0 bg-indigo-600 hover:bg-indigo-500 rounded-xl font-bold flex items-center gap-2 shadow-md text-white text-xs"><i class="fa-solid fa-store"></i><span>Zozen Store</span></button>
-    <button type="button" onclick="openSettingsWindow()" class="h-10 px-3 shrink-0 bg-slate-100 hover:bg-slate-200 border border-slate-200 rounded-xl font-bold flex items-center gap-2 text-xs"><i class="fa-solid fa-gear text-slate-600"></i><span class="hidden xl:inline">Settings</span></button>
-    <div id="taskbar-windows" class="flex items-center gap-1.5 ml-2"></div>
-  </div>
-  <div class="flex items-center gap-2 shrink-0">
-    <div class="hidden md:flex items-center gap-2 bg-slate-100 border border-slate-200 px-3 py-1.5 rounded-xl"><span id="taskbar-user-name" class="text-xs font-bold text-slate-700">User</span><span id="taskbar-user-badge" class="w-6 h-6 rounded-lg bg-orange-600 text-white text-xs flex items-center justify-center"><i class="fa-solid fa-user-astronaut"></i></span></div>
-    <div class="bg-slate-100 px-3 py-1.5 rounded-xl border border-slate-200 text-center leading-tight"><div id="clock-time" class="text-xs font-bold">00:00</div><div id="clock-date" class="text-[9px] text-slate-500">03/12/2026</div></div>
-  </div>
-</div>
+    const BOLT_SVG = `
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M13 2L4 14H11L10 22L20 10H13L13 2Z" fill="#ffffff"/>
+      </svg>
+    `;
 
-<script>
-const SB_REST_URL = 'https://lzvtnfdgynwczrkwlwhf.supabase.co/rest/v1/';
-const SB_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imx6dnRuZmRneW53Y3pya3dsd2hmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODkxNDIxMTEsImV4cCI6MjEwNDcxODExMX0.w2hNlJ4SszyMBkUVjr1qiWNTTPxHMHkM9YOFtVP-pVI';
-const sbHeaders = { apikey: SB_ANON_KEY, Authorization: 'Bearer ' + SB_ANON_KEY, 'Content-Type': 'application/json', Prefer: 'return=representation' };
-const ZOZEN_URL = 'https://zozen.vercel.app';
-const ICONS = ['fa-user-astronaut','fa-code','fa-bolt','fa-crown','fa-robot','fa-dragon','fa-rocket','fa-ghost','fa-meteor','fa-sparkles'];
-const COLORS = ['bg-orange-600','bg-indigo-600','bg-emerald-600','bg-rose-600','bg-violet-600','bg-sky-600','bg-amber-600','bg-teal-600','bg-fuchsia-600','bg-slate-800'];
-const PROFILES = Array.from({ length: 50 }, (_, i) => ({ id: i + 1, name: `Profile #${String(i + 1).padStart(2, '0')}`, icon: ICONS[i % 10], bg: COLORS[i % 10] }));
-const LANGUAGES = ['English', 'Arabic', 'Spanish', 'French', 'German', 'Turkish'];
-const COUNTRIES = ['Iraq', 'United States', 'United Kingdom', 'Saudi Arabia', 'United Arab Emirates', 'Egypt'];
-const WALLPAPERS = {
-  orange: 'radial-gradient(circle at top left,#fff7ed 0%,#f1f5f9 55%,#e2e8f0 100%)',
-  ocean: 'linear-gradient(135deg,#e0f2fe 0%,#bae6fd 50%,#cbd5e1 100%)',
-  sunset: 'linear-gradient(135deg,#ffedd5 0%,#fde68a 55%,#f1f5f9 100%)',
-  slate: 'linear-gradient(135deg,#1e293b 0%,#334155 60%,#475569 100%)'
-};
-const PREINSTALLED = [
-  { id: 'pre_zozen_app', title: 'Zozen', organization: 'Zozen Ecosystem', appUrl: ZOZEN_URL, icon: 'fa-solid fa-bolt', bg: 'bg-orange-600', locked: true },
-  { id: 'pre_youtube_app', title: 'YouTube', organization: 'YouTube', appUrl: 'https://www.youtube.com', icon: 'fa-brands fa-youtube', bg: 'bg-rose-600', locked: false }
-];
-const DEFAULT_APPS = [
-  { id: 'doors_code', title: 'Doors Code', icon: 'fa-solid fa-code', bg: 'bg-sky-600', isDefault: true, locked: true },
-  { id: 'zeno_studio', title: 'Zeno Studio', icon: 'fa-solid fa-microchip', bg: 'bg-violet-600', isDefault: true, locked: true },
-  { id: 'google_chrome', title: 'Google Chrome', appUrl: 'https://www.google.com', icon: 'fa-brands fa-chrome', bg: 'bg-amber-600', isDefault: true, locked: true },
-  { id: 'store', title: 'Zozen Store', icon: 'fa-solid fa-store', bg: 'bg-indigo-600', isDefault: true, locked: true }
-];
-const STARTERS = {
-  html: '<!DOCTYPE html>\n<html>\n<head><meta charset="UTF-8"><title>Page</title></head>\n<body>\n  <h1>Hello Doors OS</h1>\n</body>\n</html>',
-  htm: '<!DOCTYPE html>\n<html>\n<head><meta charset="UTF-8"><title>Page</title></head>\n<body>\n  <h1>Hello Doors OS</h1>\n</body>\n</html>',
-  css: '/* Stylesheet */\nbody {\n  font-family: sans-serif;\n}\n',
-  js: '// JavaScript File\nconsole.log("Hello from Doors Code");\n',
-  mjs: '// JavaScript File\nconsole.log("Hello from Doors Code");\n',
-  py: '# Python Script\nprint("Hello from Doors OS")\n',
-  json: '{\n  "name": "doors-file",\n  "version": "1.0.0"\n}\n',
-  md: '# Title\n\nWrite your notes here.\n'
-};
+    const WHITE_MARKET_SVG = `
+      <svg width="56" height="56" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M3 9L5 4H19L21 9M3 9V20H21V9M3 9H21M9 20V14H15V20" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    `;
 
-let currentUser = null, userData = null, topZIndex = 100, openWindows = {}, dragCounter = 0, draggedFsId = null;
-const $ = id => document.getElementById(id);
-const dropOverlay = $('external-drop-overlay'), cursorEl = $('doors-cursor'), contextMenuEl = $('doors-context-menu');
-const isImgExt = (n = '') => /\.(png|jpe?g|gif|webp|svg|bmp)$/i.test(n);
-const esc = s => String(s).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
-const isZozenApp = app => app?.id === 'pre_zozen_app' || normUrl(app?.appUrl) === ZOZEN_URL;
-const isLockedApp = app => Boolean(app?.locked || app?.isDefault || app?.id === 'pre_zozen_app' || app?.id === 'store' || app?.id === 'google_chrome');
+    const DEFAULT_DESKTOP_ITEMS = [
+      { id: "d-1", title: "Doors Code", url: "https://code.visualstudio.com", iconType: "favicon", isPaid: false, price: 0, owner: "System", ownerCard: "4532 •••• •••• 1001" },
+      { id: "d-2", title: "GitHub", url: "https://github.com", iconType: "favicon", isPaid: false, price: 0, owner: "System", ownerCard: "4532 •••• •••• 1002" },
+      { id: "d-3", title: "app.js", url: "https://nodejs.org", iconType: "favicon", isPaid: false, price: 0, owner: "System", ownerCard: "4532 •••• •••• 1003" },
+      { id: "d-4", title: "Zeno Studio", url: "https://studio.firebase.google.com", iconType: "favicon", isPaid: false, price: 0, owner: "System", ownerCard: "4532 •••• •••• 1004" },
+      { id: "d-5", title: "Microsoft Bing Search", url: "https://www.bing.com", iconType: "favicon", isPaid: false, price: 0, owner: "System", ownerCard: "4532 •••• •••• 1005" },
+      { id: "d-6", title: "Phone", appKey: "phone", iconType: "emoji", emoji: "📞" },
+      { id: "d-7", title: "Google Chrome", url: "https://www.google.com", iconType: "favicon", isPaid: false, price: 0, owner: "System", ownerCard: "4532 •••• •••• 1006" },
+      { id: "d-8", title: "Supabase", url: "https://supabase.com", iconType: "favicon", isPaid: false, price: 0, owner: "System", ownerCard: "4532 •••• •••• 1007" },
+      { id: "d-9", title: "Zozen Store", appKey: "store", iconType: "emoji", emoji: "🏪" },
+      { id: "d-10", title: "Google Play Console", url: "https://play.google.com/console", iconType: "favicon", isPaid: false, price: 0, owner: "System", ownerCard: "4532 •••• •••• 1008" },
+      { id: "d-11", title: "Zozen", url: ZOZEN_URL, iconType: "zozen_bolt", isPaid: false, price: 0, owner: "Zozen", ownerCard: "4532 •••• •••• 8819" },
+      { id: "d-12", title: "Google Gmail", url: "https://mail.google.com", iconType: "favicon", isPaid: false, price: 0, owner: "System", ownerCard: "4532 •••• •••• 1009" },
+      { id: "d-13", title: "YouTube", url: "https://www.youtube.com", iconType: "favicon", isPaid: false, price: 0, owner: "System", ownerCard: "4532 •••• •••• 1010" },
+      { id: "d-14", title: "Settings", appKey: "settings", iconType: "emoji", emoji: "⚙" }
+    ];
 
-function normUrl(raw) {
-  const t = String(raw || '').trim();
-  if (!t) return '';
-  try {
-    const u = new URL(/^https?:\/\//i.test(t) ? t : 'https://' + t);
-    return (u.protocol === 'http:' || u.protocol === 'https:') && u.hostname.includes('.') ? u.href : '';
-  } catch { return ''; }
-}
+    const BACKGROUNDS = [
+      { name: "أزرق سماوي هادئ", css: "linear-gradient(145deg, #e0f2fe 0%, #f8fafc 52%, #eff6ff 100%)" },
+      { name: "أبيض نقي", css: "#ffffff" },
+      { name: "رمادي فاتح", css: "#f8fafc" },
+      { name: "برتقالي خفيف", css: "linear-gradient(135deg, #fff7ed 0%, #ffedd5 100%)" }
+    ];
 
-function getSiteLogoUrl(rawUrl, app = null) {
-  const u = normUrl(rawUrl);
-  if (!u || isZozenApp(app || { appUrl: u })) return '';
-  try { return `https://www.google.com/s2/favicons?sz=128&domain_url=${encodeURIComponent(new URL(u).origin)}`; } catch { return ''; }
-}
+    const STORE_BACKGROUNDS = [
+      { name: "أزرق ملكي بسوق أبيض", css: "linear-gradient(135deg, #0284c7 0%, #2563eb 55%, #1d4ed8 100%)" },
+      { name: "أزرق محيطي", css: "linear-gradient(135deg, #0369a1 0%, #0ea5e9 100%)" },
+      { name: "أزرق سماوي متدرج", css: "linear-gradient(135deg, #1d4ed8 0%, #38bdf8 100%)" },
+      { name: "أبيض نقي", css: "#ffffff" }
+    ];
 
-function renderAppBadge(app, boxClass = 'w-12 h-12 rounded-2xl text-xl', imgClass = 'w-7 h-7') {
-  if (isZozenApp(app)) return `<div class="${boxClass} bg-orange-600 text-white flex items-center justify-center shrink-0 shadow"><i class="fa-solid fa-bolt text-white"></i></div>`;
-  const logo = app.logoUrl || getSiteLogoUrl(app.appUrl, app);
-  if (logo) return `<div class="${boxClass} bg-white border border-slate-200/90 flex items-center justify-center shrink-0 shadow overflow-hidden"><img src="${esc(logo)}" alt="${esc(app.title)}" class="${imgClass} object-contain rounded" onerror="this.parentElement.className='${boxClass} ${esc(app.bg || 'bg-indigo-600')} text-white flex items-center justify-center shrink-0 shadow';this.parentElement.innerHTML='<i class=&quot;${esc(app.icon || 'fa-solid fa-globe')}&quot;></i>'"></div>`;
-  return `<div class="${boxClass} ${esc(app.bg || 'bg-indigo-600')} text-white flex items-center justify-center shrink-0 shadow"><i class="${esc(app.icon || 'fa-solid fa-globe')}"></i></div>`;
-}
-
-function clampDesktopPos(x, y, desk, w = 96, h = 104) {
-  const maxX = Math.max(8, (desk?.clientWidth || window.innerWidth) - w - 8);
-  const maxY = Math.max(8, (desk?.clientHeight || window.innerHeight - 64) - h - 8);
-  return { x: Math.max(8, Math.min(maxX, Math.round(x))), y: Math.max(8, Math.min(maxY, Math.round(y))) };
-}
-
-function getAutoGridPos(idx, desk) {
-  const stepX = 104, stepY = 102, pad = 16;
-  const availH = Math.max(stepY, (desk?.clientHeight || window.innerHeight - 64) - pad * 2);
-  const rowsPerCol = Math.max(1, Math.floor(availH / stepY));
-  const col = Math.floor(idx / rowsPerCol), row = idx % rowsPerCol;
-  return clampDesktopPos(pad + col * stepX, pad + row * stepY, desk);
-}
-
-function refreshAllOpenFolders() {
-  Object.keys(openWindows).forEach(winId => { if (winId.startsWith('fs_view_')) renderFolderBody(openWindows[winId].el, winId.replace('fs_view_', '')); });
-}
-
-function moveFsItemToParent(itemId, targetParentId, dropPos = null) {
-  if (!userData || !itemId || itemId === targetParentId) return;
-  const item = (userData.fsItems || []).find(f => f.id === itemId); if (!item) return;
-  if (targetParentId !== 'desktop' && !(userData.fsItems || []).find(f => f.id === targetParentId && f.type === 'folder')) return;
-  const prevParent = item.parentId;
-  item.parentId = targetParentId;
-  if (targetParentId === 'desktop') userData.positions[item.id] = dropPos || userData.positions[item.id] || { x: 24, y: 24 };
-  else delete userData.positions[item.id];
-  saveUserData(); renderDesktop();
-  if (prevParent && prevParent !== 'desktop' && openWindows['fs_view_' + prevParent]) renderFolderBody(openWindows['fs_view_' + prevParent].el, prevParent);
-  if (targetParentId !== 'desktop' && openWindows['fs_view_' + targetParentId]) renderFolderBody(openWindows['fs_view_' + targetParentId].el, targetParentId);
-  refreshAllOpenFolders();
-}
-
-async function insertAppIntoTable(pkg) {
-  try {
-    const payload = { id: pkg.id, title: pkg.title, organization: pkg.organization, app_url: pkg.appUrl, logo_url: isZozenApp(pkg) ? '' : pkg.logoUrl, icon: pkg.icon, bg: pkg.bg, locked: Boolean(pkg.locked) };
-    const res = await fetch(`${SB_REST_URL}apps`, { method: 'POST', headers: sbHeaders, body: JSON.stringify(payload) });
-    return res.ok;
-  } catch { return false; }
-}
-
-async function deleteAppFromTable(appId) {
-  try { await fetch(`${SB_REST_URL}apps?id=eq.${encodeURIComponent(appId)}`, { method: 'DELETE', headers: sbHeaders }); } catch {}
-}
-
-function initAuthFormOptions() {
-  $('reg-language').innerHTML = LANGUAGES.map(l => `<option value="${l}" ${l === 'English' ? 'selected' : ''}>${l}</option>`).join('');
-  $('reg-country').innerHTML = COUNTRIES.map(c => `<option value="${c}">${c}</option>`).join('');
-  const g = $('reg-profiles-grid'); g.innerHTML = '';
-  PROFILES.forEach(p => {
-    const b = document.createElement('button'); b.type = 'button'; b.title = p.name; b.dataset.pid = p.id;
-    b.className = `reg-prof-btn h-8 rounded-lg ${p.bg} text-white text-xs flex items-center justify-center transition ${p.id === 1 ? 'ring-2 ring-orange-600 ring-offset-2 scale-105' : 'opacity-80 hover:opacity-100'}`;
-    b.innerHTML = `<i class="fa-solid ${p.icon}"></i>`;
-    b.onclick = () => {
-      $('reg-profile-id').value = p.id; $('reg-selected-profile-label').textContent = p.name;
-      document.querySelectorAll('.reg-prof-btn').forEach(x => { const a = Number(x.dataset.pid) === p.id; x.classList.toggle('ring-2', a); x.classList.toggle('ring-orange-600', a); x.classList.toggle('ring-offset-2', a); x.classList.toggle('scale-105', a); x.classList.toggle('opacity-80', !a); });
+    const DEFAULT_STATE = {
+      account: {
+        hasAccount: true,
+        username: "Mustafa",
+        email: "",
+        password: "",
+        phone: ""
+      },
+      settings: {
+        bgIndex: 0,
+        ringtone: "classic",
+        wallpaperUrl: "",
+        storeBgCss: STORE_BACKGROUNDS[0].css
+      },
+      store: {
+        currentUser: null,
+        users: [],
+        links: DEFAULT_DESKTOP_ITEMS.filter(x => x.url).map(x => ({ ...x }))
+      },
+      callLogs: []
     };
-    g.appendChild(b);
-  });
-}
 
-const getProf = id => PROFILES.find(p => p.id === Number(id)) || PROFILES[0];
-const getDB = () => JSON.parse(localStorage.getItem('doors_accounts_db_v5')) || {};
-const saveDB = db => localStorage.setItem('doors_accounts_db_v5', JSON.stringify(db));
+    let state = loadState();
 
-function ensurePreinstalled(d) {
-  d.storeCatalog = Array.isArray(d.storeCatalog) ? d.storeCatalog : [];
-  d.installedPackages = Array.isArray(d.installedPackages) ? d.installedPackages : [];
-  d.storeCatalog.forEach(p => { if (isZozenApp(p)) { p.logoUrl = ''; p.bg = 'bg-orange-600'; p.icon = 'fa-solid fa-bolt'; } else if (p.appUrl && !p.logoUrl) p.logoUrl = getSiteLogoUrl(p.appUrl, p); });
-  PREINSTALLED.forEach(pre => {
-    const ex = d.storeCatalog.find(p => p.id === pre.id);
-    if (!ex) d.storeCatalog.unshift({ ...pre, logoUrl: getSiteLogoUrl(pre.appUrl, pre) });
-    else { if (pre.locked) ex.locked = true; if (isZozenApp(pre)) { ex.logoUrl = ''; ex.bg = 'bg-orange-600'; ex.icon = 'fa-solid fa-bolt'; } else if (!ex.logoUrl) ex.logoUrl = getSiteLogoUrl(ex.appUrl, ex); }
-    if (!d.installedPackages.includes(pre.id)) d.installedPackages.push(pre.id);
-  });
-}
-
-function loadUserData(u) {
-  const raw = localStorage.getItem('doors_userdata_v5_' + u);
-  const d = raw ? JSON.parse(raw) : {
-    storeCatalog: PREINSTALLED.map(p => ({ ...p, logoUrl: getSiteLogoUrl(p.appUrl, p) })),
-    installedPackages: PREINSTALLED.map(p => p.id),
-    fsItems: [{ id: 'folder_ws', parentId: 'desktop', type: 'folder', name: 'Workspace' }, { id: 'file_js', parentId: 'desktop', type: 'code', name: 'app.js', content: '// Doors Code\nconsole.log("Doors OS v5.0 Ready");' }],
-    positions: {}, settings: { language: 'English', wallpaper: 'orange', iconSize: 'md', customCursor: true }
-  };
-  ensurePreinstalled(d);
-  d.fsItems = Array.isArray(d.fsItems) ? d.fsItems : [];
-  d.positions = d.positions && typeof d.positions === 'object' ? d.positions : {};
-  d.settings = { language: 'English', wallpaper: 'orange', iconSize: 'md', customCursor: true, ...(d.settings || {}) };
-  return d;
-}
-
-const saveUserData = () => currentUser && userData && localStorage.setItem('doors_userdata_v5_' + currentUser.username, JSON.stringify(userData));
-
-function applySystemSettings() {
-  if (!userData) return;
-  const s = userData.settings, prof = getProf(currentUser?.profileId);
-  document.body.style.background = WALLPAPERS[s.wallpaper] || WALLPAPERS.orange;
-  $('desktop-area').classList.toggle('text-white', s.wallpaper === 'slate');
-  document.body.classList.toggle('custom-cursor-active', s.customCursor !== false);
-  if (s.customCursor === false) cursorEl.style.opacity = '0';
-  $('start-user-name').textContent = currentUser.fullName || currentUser.username;
-  $('start-user-meta').textContent = `${prof.name} • ${s.language} • ${currentUser.country}`;
-  $('taskbar-user-name').textContent = currentUser.fullName || currentUser.username;
-  $('taskbar-user-badge').innerHTML = `<i class="fa-solid ${prof.icon}"></i>`;
-  $('start-user-avatar').innerHTML = `<i class="fa-solid ${prof.icon}"></i>`;
-}
-
-function switchAuthTab(t) {
-  const l = t === 'login';
-  $('login-form').classList.toggle('hidden', !l); $('register-form').classList.toggle('hidden', l);
-  $('tab-login').className = l ? 'py-2 rounded-lg bg-white text-orange-600 shadow-sm' : 'py-2 rounded-lg text-slate-500 hover:text-slate-800';
-  $('tab-register').className = !l ? 'py-2 rounded-lg bg-white text-orange-600 shadow-sm' : 'py-2 rounded-lg text-slate-500 hover:text-slate-800';
-}
-
-function handleLogin(e) {
-  e.preventDefault();
-  const u = $('login-username').value.trim().toLowerCase(), p = $('login-password').value, err = $('login-error'), acc = getDB()[u];
-  if (!acc || acc.password !== p) { err.textContent = 'Invalid username or password.'; err.classList.remove('hidden'); return; }
-  err.classList.add('hidden'); startSession(acc);
-}
-
-function handleRegister(e) {
-  e.preventDefault();
-  const fullName = $('reg-fullname').value.trim(), username = $('reg-username').value.trim().toLowerCase(), password = $('reg-password').value;
-  const language = $('reg-language').value || 'English', country = $('reg-country').value, profileId = Number($('reg-profile-id').value) || 1, err = $('reg-error'), db = getDB();
-  if (db[username]) { err.textContent = 'This username already exists.'; err.classList.remove('hidden'); return; }
-  err.classList.add('hidden');
-  const acc = { fullName, username, password, language, country, profileId };
-  db[username] = acc; saveDB(db); startSession(acc);
-}
-
-function startSession(acc) {
-  currentUser = acc; userData = loadUserData(acc.username);
-  if (!userData.settings.language && acc.language) userData.settings.language = acc.language;
-  saveUserData(); localStorage.setItem('doors_active_session_v5', acc.username);
-  $('auth-screen').classList.add('hidden'); $('auth-screen').classList.remove('flex');
-  applySystemSettings(); renderDesktop(); renderStartApps();
-}
-
-function logoutSession() {
-  currentUser = null; userData = null; localStorage.removeItem('doors_active_session_v5');
-  Object.keys(openWindows).forEach(closeWindow);
-  $('auth-screen').classList.remove('hidden'); $('auth-screen').classList.add('flex');
-}
-
-function checkSessionOnBoot() {
-  const s = localStorage.getItem('doors_active_session_v5'), db = getDB();
-  if (s && db[s]) startSession(db[s]);
-  else { $('auth-screen').classList.remove('hidden'); $('auth-screen').classList.add('flex'); }
-}
-
-const getInstalledApps = () => !userData ? [] : (userData.installedPackages || []).map(id => (userData.storeCatalog || []).find(p => p.id === id)).filter(Boolean).map(p => ({ id: p.id, title: p.title, appUrl: p.appUrl, logoUrl: isZozenApp(p) ? '' : (p.logoUrl || getSiteLogoUrl(p.appUrl, p)), icon: p.icon, bg: p.bg, isDefault: false, locked: isLockedApp(p) }));
-const getAllApps = () => [...DEFAULT_APPS, ...getInstalledApps()];
-
-function openPopup(rawUrl, name = 'zozen_app') {
-  const url = normUrl(rawUrl); if (!url) return;
-  window.open(url, String(name).replace(/[^a-zA-Z0-9_-]/g, '_'), 'popup=yes,width=1024,height=680,resizable=yes,scrollbars=yes');
-}
-
-function triggerDownload(pkg) {
-  const url = normUrl(pkg.appUrl); if (!url) return;
-  const blob = new Blob([JSON.stringify({ name: pkg.title, organization: pkg.organization, url, logoUrl: isZozenApp(pkg) ? '' : (pkg.logoUrl || getSiteLogoUrl(url, pkg)), launcher: 'Google Chrome Standalone Window', platform: 'Doors OS v5.0' }, null, 2)], { type: 'application/json' });
-  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = (pkg.title || 'app').toLowerCase().replace(/[^a-z0-9-_]+/gi, '_') + '.zozenapp.json';
-  document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
-}
-
-function launchApp(id) {
-  if (id === 'doors_code') return openDoorsCodeEditor();
-  if (id === 'store') return openNativeStoreWindow();
-  if (id === 'google_chrome') return openPopup('https://www.google.com', 'chrome_home_win');
-  if (id === 'zeno_studio') return createOSWindow({
-    id: 'zeno_studio_win', title: 'Zeno Studio', icon: 'fa-solid fa-microchip', iconBg: 'bg-violet-600', width: 640, height: 380,
-    contentHtml: `<div class="h-full bg-slate-900 text-slate-100 p-5 flex flex-col justify-between"><div><div class="font-extrabold text-base text-violet-300 mb-1">Zeno Studio</div><p class="text-xs text-slate-400">Open apps in a standalone Chrome popup window.</p></div><div class="grid grid-cols-1 sm:grid-cols-2 gap-3 my-auto"><button type="button" onclick="launchApp('pre_zozen_app')" class="p-4 rounded-2xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-left"><div class="font-bold text-xs text-orange-400">Open Zozen</div><div class="text-[11px] text-slate-400 mt-1">${ZOZEN_URL}</div></button><button type="button" onclick="launchApp('pre_youtube_app')" class="p-4 rounded-2xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-left"><div class="font-bold text-xs text-rose-400">Open YouTube</div><div class="text-[11px] text-slate-400 mt-1">https://www.youtube.com</div></button></div><div class="text-[11px] text-slate-500">Doors OS v5.0</div></div>`
-  });
-  const pkg = (userData?.storeCatalog || []).find(p => p.id === id); if (pkg) return openPopup(pkg.appUrl, 'win_' + pkg.id);
-  const sc = (userData?.fsItems || []).find(f => f.id === id && f.type === 'shortcut'); if (sc) sc.targetAppId ? launchApp(sc.targetAppId) : openPopup(sc.targetUrl, 'win_' + sc.id);
-}
-
-function openSettingsWindow() {
-  if (!userData) return;
-  const s = userData.settings, prof = getProf(currentUser?.profileId);
-  const win = createOSWindow({
-    id: 'doors_settings_win', title: 'Windows-Style System Settings', icon: 'fa-solid fa-gear', iconBg: 'bg-slate-800', width: 700, height: 450,
-    contentHtml: `<div class="h-full flex bg-white text-xs"><div class="w-44 bg-slate-50 border-r border-slate-200 p-2.5 space-y-1 shrink-0"><button type="button" data-stab="personal" class="s-nav w-full text-left px-3 py-2 rounded-xl font-bold bg-orange-600 text-white"><i class="fa-solid fa-palette mr-1.5"></i>Personalization</button><button type="button" data-stab="system" class="s-nav w-full text-left px-3 py-2 rounded-xl font-bold text-slate-600 hover:bg-slate-200/70"><i class="fa-solid fa-sliders mr-1.5"></i>System & Lang</button><button type="button" data-stab="account" class="s-nav w-full text-left px-3 py-2 rounded-xl font-bold text-slate-600 hover:bg-slate-200/70"><i class="fa-solid fa-id-card mr-1.5"></i>Account & About</button></div><div class="flex-1 p-5 flex flex-col justify-between overflow-y-auto"><div id="stab-personal" class="s-pane space-y-4"><div><div class="font-extrabold text-sm text-slate-900 mb-2">Desktop Wallpaper</div><div class="grid grid-cols-2 gap-2">${Object.keys(WALLPAPERS).map(k => `<button type="button" data-wp="${k}" class="wp-btn p-2.5 rounded-xl border text-left font-bold capitalize ${s.wallpaper === k ? 'border-orange-600 bg-orange-50 text-orange-700' : 'border-slate-200 text-slate-700'}">${k}</button>`).join('')}</div></div><div><div class="font-extrabold text-sm text-slate-900 mb-2">Desktop Icon Size</div><select id="set-iconsize" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 font-bold"><option value="sm" ${s.iconSize === 'sm' ? 'selected' : ''}>Small</option><option value="md" ${s.iconSize === 'md' ? 'selected' : ''}>Medium</option><option value="lg" ${s.iconSize === 'lg' ? 'selected' : ''}>Large</option></select></div><label class="flex items-center justify-between p-3 rounded-xl bg-slate-50 border border-slate-200 font-bold cursor-pointer"><span>Custom Doors Cursor</span><input id="set-cursor" type="checkbox" ${s.customCursor !== false ? 'checked' : ''} class="w-4 h-4 accent-orange-600"></label></div><div id="stab-system" class="s-pane space-y-3 hidden"><div class="font-extrabold text-sm text-slate-900">Language & Region</div><select id="set-lang" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 font-bold">${LANGUAGES.map(l => `<option value="${l}" ${s.language === l ? 'selected' : ''}>${l}</option>`).join('')}</select><div class="p-3 rounded-xl bg-slate-50 border border-slate-200 text-slate-600">Supabase Table: <b>apps</b> • Locked: <b>Zozen Store, Zozen, Google Chrome, Doors Code, Zeno Studio</b> • Removable: <b>YouTube & Store Apps</b>.</div></div><div id="stab-account" class="s-pane space-y-2.5 hidden"><div class="p-3 rounded-xl bg-slate-50 border border-slate-200"><b>User:</b> ${esc(currentUser.fullName)} (@${esc(currentUser.username)})</div><div class="p-3 rounded-xl bg-slate-50 border border-slate-200"><b>Profile & Country:</b> ${esc(prof.name)} • ${esc(currentUser.country)}</div><div class="p-3 rounded-xl bg-slate-50 border border-slate-200"><b>OS Build:</b> Doors OS v5.0 • Installed Apps: ${getAllApps().length}</div></div><div class="flex justify-end gap-2 pt-3 border-t border-slate-100 mt-4"><button type="button" id="set-save" class="px-4 py-2 rounded-xl bg-orange-600 hover:bg-orange-500 text-white font-bold">Apply & Save</button></div></div></div>`
-  });
-  let wp = s.wallpaper;
-  win.querySelectorAll('.s-nav').forEach(b => b.onclick = () => { win.querySelectorAll('.s-nav').forEach(x => x.className = 's-nav w-full text-left px-3 py-2 rounded-xl font-bold text-slate-600 hover:bg-slate-200/70'); b.className = 's-nav w-full text-left px-3 py-2 rounded-xl font-bold bg-orange-600 text-white'; win.querySelectorAll('.s-pane').forEach(p => p.classList.add('hidden')); win.querySelector('#stab-' + b.dataset.stab).classList.remove('hidden'); });
-  win.querySelectorAll('.wp-btn').forEach(b => b.onclick = () => { wp = b.dataset.wp; win.querySelectorAll('.wp-btn').forEach(x => x.className = `wp-btn p-2.5 rounded-xl border text-left font-bold capitalize ${x.dataset.wp === wp ? 'border-orange-600 bg-orange-50 text-orange-700' : 'border-slate-200 text-slate-700'}`); });
-  win.querySelector('#set-save').onclick = () => {
-    userData.settings = { language: win.querySelector('#set-lang').value || 'English', wallpaper: wp, iconSize: win.querySelector('#set-iconsize').value || 'md', customCursor: win.querySelector('#set-cursor').checked };
-    currentUser.language = userData.settings.language;
-    const db = getDB(); if (db[currentUser.username]) { db[currentUser.username].language = currentUser.language; saveDB(db); }
-    saveUserData(); applySystemSettings(); renderDesktop(); closeWindow('doors_settings_win');
-  };
-}
-
-function openDoorsCodeEditor(targetId = null) {
-  const files = (userData?.fsItems || []).filter(f => ['code', 'html', 'text'].includes(f.type));
-  const file = files.find(f => f.id === targetId) || files[0] || { id: 'file_js', name: 'app.js', content: '' };
-  const win = createOSWindow({ id: 'doors_code_editor', title: `Doors Code — ${file.name}`, icon: 'fa-solid fa-code', iconBg: 'bg-sky-600', width: 800, height: 500, contentHtml: `<div class="h-full flex flex-col bg-slate-950 text-slate-100"><div class="h-11 px-3 bg-slate-900 border-b border-slate-800 flex items-center justify-between text-xs"><span class="font-bold text-sky-400">${esc(file.name)}</span><button type="button" id="save-code-btn" class="px-3 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-500 text-white font-bold">Save File</button></div><textarea id="doors-code-area" class="flex-1 w-full p-4 bg-slate-950 text-slate-100 code-font text-xs focus:outline-none resize-none">${esc(file.content || '')}</textarea></div>` });
-  win.querySelector('#save-code-btn').onclick = () => { const it = (userData.fsItems || []).find(f => f.id === file.id); if (it) { it.content = win.querySelector('#doors-code-area').value; saveUserData(); } };
-}
-
-function openCreateInFolderDialog(parentId, mode = 'file') {
-  if (!userData) return;
-  const isFolder = mode === 'folder';
-  openDialog(isFolder ? 'New Subfolder' : 'New File', `<form id="folder-create-form" class="space-y-3"><div><label class="block font-bold mb-1">${isFolder ? 'Folder Name' : 'File Name with Extension (e.g. index.html, style.css, script.js, note.txt)'}</label><input id="fc-name" type="text" required placeholder="${isFolder ? 'e.g. src' : 'e.g. index.html'}" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs focus:outline-none focus:border-orange-500"></div><div class="flex justify-end gap-2 pt-2"><button type="button" onclick="closeDialog()" class="px-3.5 py-2 rounded-xl bg-slate-100 font-bold">Cancel</button><button type="submit" class="px-4 py-2 rounded-xl bg-orange-600 hover:bg-orange-500 text-white font-bold">Create</button></div></form>`);
-  const inp = $('fc-name'); inp.focus();
-  $('folder-create-form').onsubmit = e => {
-    e.preventDefault(); const name = inp.value.trim(); if (!name) return;
-    const id = (isFolder ? 'folder_' : 'file_') + Date.now() + '_' + Math.random().toString(36).slice(2, 5);
-    userData.fsItems.push({ id, parentId, type: isFolder ? 'folder' : 'code', name, content: isFolder ? '' : (STARTERS[(name.split('.').pop() || '').toLowerCase()] || '') });
-    saveUserData(); closeDialog(); const w = openWindows['fs_view_' + parentId]; if (w) renderFolderBody(w.el, parentId);
-  };
-}
-
-function renderFolderBody(winEl, folderId) {
-  const folder = (userData?.fsItems || []).find(f => f.id === folderId); if (!folder) return;
-  const kids = (userData.fsItems || []).filter(f => f.parentId === folderId);
-  const body = winEl.querySelector('.folder-canvas'); if (!body) return;
-  body.innerHTML = `<div class="flex items-center justify-between mb-3 pb-2 border-b border-slate-100"><div><div class="font-bold text-sm text-slate-900">Folder: ${esc(folder.name)}</div><div class="text-[10px] text-slate-400">Right-click to create files • Drag files/folders in, out, or from your computer</div></div><button type="button" class="add-folder-file-btn px-3 py-1.5 rounded-xl bg-orange-600 hover:bg-orange-500 text-white font-bold text-[11px]"><i class="fa-solid fa-plus mr-1"></i>New File</button></div>${kids.length ? `<div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">${kids.map(c => `<div data-cid="${esc(c.id)}" data-ctype="${esc(c.type)}" draggable="true" class="folder-entry p-3 rounded-xl bg-slate-50 hover:bg-orange-50 border border-slate-200 flex items-center gap-2.5 cursor-pointer"><span class="w-8 h-8 rounded-lg ${c.type === 'folder' ? 'bg-amber-500' : 'bg-sky-600'} text-white flex items-center justify-center text-xs shrink-0"><i class="${c.type === 'folder' ? 'fa-solid fa-folder' : 'fa-solid fa-file-code'}"></i></span><span class="font-bold truncate text-slate-800">${esc(c.name)}</span></div>`).join('')}</div>` : '<div class="text-slate-400 py-10 text-center">Empty folder — right-click or drag & drop files here</div>'}`;
-  body.querySelector('.add-folder-file-btn').onclick = e => { e.stopPropagation(); openCreateInFolderDialog(folderId, 'file'); };
-  body.querySelectorAll('.folder-entry').forEach(el => {
-    const cid = el.dataset.cid, ctype = el.dataset.ctype;
-    el.ondblclick = e => { e.stopPropagation(); openFSItem(cid); };
-    el.addEventListener('dragstart', e => { draggedFsId = cid; if (e.dataTransfer) { e.dataTransfer.setData('text/plain', cid); e.dataTransfer.effectAllowed = 'move'; } });
-    el.addEventListener('dragend', () => { draggedFsId = null; el.classList.remove('drop-target-active'); });
-    if (ctype === 'folder') {
-      el.addEventListener('dragover', e => { e.preventDefault(); e.stopPropagation(); el.classList.add('drop-target-active'); });
-      el.addEventListener('dragleave', () => el.classList.remove('drop-target-active'));
-      el.addEventListener('drop', e => { e.preventDefault(); e.stopPropagation(); el.classList.remove('drop-target-active'); const srcId = draggedFsId || e.dataTransfer?.getData('text/plain'); draggedFsId = null; if (srcId) moveFsItemToParent(srcId, cid); });
-    }
-    el.oncontextmenu = e => {
-      e.preventDefault(); e.stopPropagation();
-      showContextMenuAt(e.clientX, e.clientY, [
-        { label: 'Open', icon: 'fa-solid fa-folder-open', rowClass: 'text-emerald-800 bg-emerald-50/80 hover:bg-emerald-100', iconClass: 'bg-emerald-500 text-white', onClick: () => openFSItem(cid) },
-        { divider: true },
-        { label: 'Delete', icon: 'fa-solid fa-trash', danger: true, rowClass: 'text-rose-800 bg-rose-50/85 hover:bg-rose-100', iconClass: 'bg-rose-600 text-white', onClick: () => { userData.fsItems = userData.fsItems.filter(x => x.id !== cid); saveUserData(); renderFolderBody(winEl, folderId); } }
-      ]);
-    };
-  });
-  body.addEventListener('dragover', e => { e.preventDefault(); body.classList.add('drop-target-active'); });
-  body.addEventListener('dragleave', e => { if (!body.contains(e.relatedTarget)) body.classList.remove('drop-target-active'); });
-  body.addEventListener('drop', async e => {
-    e.preventDefault(); e.stopPropagation(); body.classList.remove('drop-target-active'); dragCounter = 0; dropOverlay.classList.remove('active');
-    if (e.dataTransfer?.files?.length) return ingestDroppedFiles(Array.from(e.dataTransfer.files), folderId);
-    const srcId = draggedFsId || e.dataTransfer?.getData('text/plain'); draggedFsId = null; if (srcId) moveFsItemToParent(srcId, folderId);
-  });
-  body.oncontextmenu = e => {
-    if (e.target.closest('.folder-entry')) return; e.preventDefault(); e.stopPropagation();
-    showContextMenuAt(e.clientX, e.clientY, [
-      { label: 'New File (index.html, .js, .txt...)', icon: 'fa-solid fa-file-circle-plus', rowClass: 'text-orange-800 bg-orange-50/80 hover:bg-orange-100', iconClass: 'bg-orange-600 text-white', onClick: () => openCreateInFolderDialog(folderId, 'file') },
-      { label: 'New Subfolder', icon: 'fa-solid fa-folder-plus', rowClass: 'text-amber-800 bg-amber-50/80 hover:bg-amber-100', iconClass: 'bg-amber-500 text-white', onClick: () => openCreateInFolderDialog(folderId, 'folder') }
-    ]);
-  };
-}
-
-function openFSItem(id) {
-  const item = (userData?.fsItems || []).find(f => f.id === id); if (!item) return;
-  if (item.type === 'shortcut') return launchApp(item.id);
-  if (item.type === 'image') return createOSWindow({ id: 'fs_view_' + item.id, title: item.name, icon: 'fa-solid fa-image', iconBg: 'bg-emerald-600', width: 640, height: 460, contentHtml: `<div class="h-full bg-slate-900 flex items-center justify-center p-4"><img src="${item.content}" alt="${esc(item.name)}" class="max-h-full max-w-full rounded-xl object-contain"></div>` });
-  if (item.type === 'folder') { const win = createOSWindow({ id: 'fs_view_' + item.id, title: item.name, icon: 'fa-solid fa-folder', iconBg: 'bg-amber-500', width: 580, height: 380, contentHtml: `<div class="folder-canvas h-full bg-white p-4 text-xs overflow-y-auto"></div>` }); renderFolderBody(win, item.id); return win; }
-  openDoorsCodeEditor(item.id);
-}
-
-function hideContextMenu() { contextMenuEl.classList.remove('active'); contextMenuEl.innerHTML = ''; }
-function showContextMenuAt(x, y, items) {
-  contextMenuEl.innerHTML = '';
-  items.forEach(it => {
-    if (it.divider) { const d = document.createElement('div'); d.className = 'my-1 border-t border-slate-100'; contextMenuEl.appendChild(d); return; }
-    const btn = document.createElement('button'); btn.type = 'button';
-    const r = it.locked ? 'text-slate-400 cursor-not-allowed bg-slate-50/90' : (it.rowClass || (it.danger ? 'text-rose-700 bg-rose-50/70 hover:bg-rose-100' : 'text-slate-800 bg-slate-50/70 hover:bg-slate-100'));
-    const ic = it.locked ? 'bg-slate-200 text-slate-500' : (it.iconClass || (it.danger ? 'bg-rose-100 text-rose-600' : 'bg-orange-100 text-orange-600'));
-    btn.className = `w-full px-2.5 py-1.5 my-0.5 rounded-xl text-xs font-bold flex items-center justify-between gap-2 text-left transition ${r}`;
-    btn.innerHTML = `<span class="flex items-center gap-2.5"><span class="w-6 h-6 rounded-lg ${ic} flex items-center justify-center shrink-0 text-[11px]"><i class="${it.icon}"></i></span><span>${esc(it.label)}</span></span>${it.badge ? `<span class="text-[10px] px-1.5 py-0.5 rounded-md ${it.badgeClass || 'bg-white text-slate-600 border'}">${esc(it.badge)}</span>` : ''}`;
-    btn.onclick = () => { hideContextMenu(); it.onClick && it.onClick(); };
-    contextMenuEl.appendChild(btn);
-  });
-  contextMenuEl.style.left = Math.min(Math.max(8, window.innerWidth - 240), x) + 'px';
-  contextMenuEl.style.top = Math.min(Math.max(8, window.innerHeight - 330), y) + 'px';
-  contextMenuEl.classList.add('active');
-}
-
-function createDesktopItem(type, x = 40, y = 40) {
-  if (!userData) return;
-  const id = type + '_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5);
-  const [name, content] = ({ folder: ['New Folder', ''], text: ['note.txt', 'New text file'], code: ['script.js', '// New script\n'] })[type] || ['file.txt', ''];
-  userData.fsItems.push({ id, parentId: 'desktop', type, name, content });
-  userData.positions[id] = clampDesktopPos(x, y, $('desktop-area'));
-  saveUserData(); renderDesktop();
-}
-
-function openCreateShortcutDialog(x = 60, y = 60) {
-  if (!userData) return;
-  openDialog('Create Shortcut', `<form id="shortcut-form" class="space-y-3"><div><label class="block font-bold mb-1">Shortcut Name</label><input id="sc-name" type="text" required placeholder="e.g. Zozen Shortcut" class="w-full bg-slate-50 border rounded-xl px-3 py-2 text-xs"></div><div><label class="block font-bold mb-1">Select App or Enter Website URL</label><select id="sc-app" class="w-full bg-slate-50 border rounded-xl px-3 py-2 text-xs mb-2"><option value="">— Custom Website URL —</option>${getAllApps().map(a => `<option value="${esc(a.id)}">${esc(a.title)}</option>`).join('')}</select><input id="sc-url" type="text" placeholder="${ZOZEN_URL}" class="w-full bg-slate-50 border rounded-xl px-3 py-2 text-xs"></div><div class="flex justify-end gap-2 pt-2"><button type="button" onclick="closeDialog()" class="px-3.5 py-2 rounded-xl bg-slate-100 font-bold">Cancel</button><button type="submit" class="px-4 py-2 rounded-xl bg-orange-600 text-white font-bold">Create</button></div></form>`);
-  $('shortcut-form').onsubmit = e => {
-    e.preventDefault();
-    const name = $('sc-name').value.trim() || 'Shortcut', targetAppId = $('sc-app').value, targetUrl = targetAppId ? '' : (normUrl($('sc-url').value) || ZOZEN_URL), id = 'shortcut_' + Date.now();
-    userData.fsItems.push({ id, parentId: 'desktop', type: 'shortcut', name, targetAppId: targetAppId || null, targetUrl: targetUrl || null });
-    userData.positions[id] = clampDesktopPos(x, y, $('desktop-area'));
-    saveUserData(); closeDialog(); renderDesktop();
-  };
-}
-
-function openWithSelector(type, id) {
-  openDialog('Open With', `<div class="space-y-2"><button type="button" id="ow-chrome" class="w-full p-3 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-900 font-bold flex items-center gap-2"><i class="fa-brands fa-chrome text-amber-600"></i> Google Chrome (Standalone Window)</button><button type="button" id="ow-code" class="w-full p-3 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-900 font-bold flex items-center gap-2"><i class="fa-solid fa-code text-sky-600"></i> Doors Code Editor</button><button type="button" id="ow-studio" class="w-full p-3 rounded-xl bg-violet-50 hover:bg-violet-100 text-violet-900 font-bold flex items-center gap-2"><i class="fa-solid fa-microchip text-violet-600"></i> Zeno Studio</button></div>`);
-  $('ow-chrome').onclick = () => { closeDialog(); const pkg = (userData?.storeCatalog || []).find(p => p.id === id), def = DEFAULT_APPS.find(a => a.id === id); openPopup(type === 'app' ? (pkg?.appUrl || def?.appUrl || ZOZEN_URL) : 'https://www.google.com', 'win_' + id); };
-  $('ow-code').onclick = () => { closeDialog(); openDoorsCodeEditor(type === 'fs' ? id : null); };
-  $('ow-studio').onclick = () => { closeDialog(); launchApp('zeno_studio'); };
-}
-
-function handleAppDeleteRequest(app) {
-  if (isLockedApp(app)) return openDialog('Locked Default App', `<div class="space-y-3"><div class="p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 font-bold"><i class="fa-solid fa-lock mr-1"></i> Default app "${esc(app.title)}" is locked and cannot be deleted.</div><div class="flex justify-end"><button type="button" onclick="closeDialog()" class="px-4 py-2 rounded-xl bg-slate-900 text-white font-bold">OK</button></div></div>`);
-  if (!confirm(`Are you sure you want to delete "${app.title}"?`)) return;
-  userData.installedPackages = (userData.installedPackages || []).filter(id => id !== app.id); delete userData.positions['app_' + app.id];
-  if (String(app.id).startsWith('store_app_')) { userData.storeCatalog = (userData.storeCatalog || []).filter(p => p.id !== app.id); deleteAppFromTable(app.id); }
-  saveUserData(); renderDesktop(); renderStartApps(); if (openWindows['zozen_native_store']) renderStoreCatalogView(openWindows['zozen_native_store'].el);
-}
-
-function handleFSDeleteRequest(item) {
-  if (!confirm(`Are you sure you want to delete "${item.name}"?`)) return;
-  userData.fsItems = (userData.fsItems || []).filter(f => f.id !== item.id); delete userData.positions[item.id];
-  closeWindow('fs_view_' + item.id); saveUserData(); renderDesktop();
-}
-
-function attachSmoothIconDrag(el, key, desk, fsItem = null) {
-  let drag = false, moved = false, sx = 0, sy = 0, ox = 0, oy = 0, targetFolderEl = null;
-  const clearTarget = () => { if (targetFolderEl) { targetFolderEl.classList.remove('drop-target-active'); targetFolderEl = null; } };
-  el.addEventListener('pointerdown', e => { if (e.button === 0) { drag = true; moved = false; sx = e.clientX; sy = e.clientY; ox = el.offsetLeft; oy = el.offsetTop; } });
-  el.addEventListener('pointermove', e => {
-    if (!drag) return;
-    if (Math.abs(e.clientX - sx) > 4 || Math.abs(e.clientY - sy) > 4) moved = true;
-    const pos = clampDesktopPos(ox + e.clientX - sx, oy + e.clientY - sy, desk, el.offsetWidth, el.offsetHeight);
-    el.style.left = pos.x + 'px'; el.style.top = pos.y + 'px';
-    if (key.startsWith('app_')) userData.positions[key] = pos;
-    clearTarget();
-    if (fsItem) {
-      const under = document.elementsFromPoint(e.clientX, e.clientY).find(n => (n.matches('.desktop-item[data-fs-folder="1"]') && n !== el) || n.matches('.folder-canvas'));
-      if (under) { under.classList.add('drop-target-active'); targetFolderEl = under; }
-    }
-  });
-  const end = e => {
-    if (!drag) return; drag = false; const hit = targetFolderEl; clearTarget();
-    if (fsItem && moved && e && e.clientX !== undefined) {
-      const folderIcon = hit?.matches('.desktop-item[data-fs-folder="1"]') ? hit.dataset.fsId : null;
-      const folderWin = hit?.matches('.folder-canvas') ? hit.closest('[id^="win_fs_view_"]')?.id.replace('win_fs_view_', '') : null;
-      const destFolderId = folderIcon || folderWin;
-      if (destFolderId && destFolderId !== fsItem.id) { draggedFsId = fsItem.id; moveFsItemToParent(fsItem.id, destFolderId); return; }
-    }
-    if (!key.startsWith('app_')) userData.positions[key] = clampDesktopPos(el.offsetLeft, el.offsetTop, desk, el.offsetWidth, el.offsetHeight);
-    if (moved) saveUserData();
-  };
-  el.addEventListener('pointerup', end); el.addEventListener('pointercancel', end);
-}
-
-function renderDesktop() {
-  const desk = $('desktop-area'); if (!desk || !userData) return;
-  desk.innerHTML = '';
-  const isLg = userData.settings.iconSize === 'lg', isSm = userData.settings.iconSize === 'sm';
-  const boxCls = `${isLg ? 'w-14 h-14 text-2xl' : isSm ? 'w-10 h-10 text-base' : 'w-12 h-12 text-xl'} rounded-2xl mb-1.5`;
-  const imgCls = isLg ? 'w-8 h-8' : isSm ? 'w-5 h-5' : 'w-7 h-7';
-  const entries = [
-    ...getAllApps().map(a => ({
-      key: 'app_' + a.id, label: a.title, badgeHtml: renderAppBadge(a, boxCls, imgCls), onOpen: () => launchApp(a.id),
-      onContext: e => {
-        e.preventDefault(); e.stopPropagation();
-        showContextMenuAt(e.clientX, e.clientY, [
-          { label: 'Open', icon: 'fa-solid fa-play', rowClass: 'text-emerald-800 bg-emerald-50/80 hover:bg-emerald-100', iconClass: 'bg-emerald-500 text-white', onClick: () => launchApp(a.id) },
-          { label: 'Open With', icon: 'fa-solid fa-window-restore', rowClass: 'text-amber-800 bg-amber-50/80 hover:bg-amber-100', iconClass: 'bg-amber-500 text-white', onClick: () => openWithSelector('app', a.id) },
-          { divider: true },
-          isLockedApp(a) ? { label: 'Delete (Locked)', icon: 'fa-solid fa-lock', badge: 'Default', badgeClass: 'bg-amber-100 text-amber-800 border border-amber-200', locked: true, onClick: () => handleAppDeleteRequest(a) } : { label: 'Delete', icon: 'fa-solid fa-trash', danger: true, rowClass: 'text-rose-800 bg-rose-50/85 hover:bg-rose-100', iconClass: 'bg-rose-600 text-white', onClick: () => handleAppDeleteRequest(a) }
-        ]);
+    function loadState() {
+      try {
+        const raw = localStorage.getItem("zozen_os_state_v9");
+        if (!raw) return structuredClone(DEFAULT_STATE);
+        const parsed = JSON.parse(raw);
+        return {
+          ...structuredClone(DEFAULT_STATE),
+          ...parsed,
+          account: { ...DEFAULT_STATE.account, ...(parsed.account || {}) },
+          settings: { ...DEFAULT_STATE.settings, ...(parsed.settings || {}) },
+          store: {
+            ...DEFAULT_STATE.store,
+            ...(parsed.store || {}),
+            users: Array.isArray(parsed.store?.users) ? parsed.store.users : [],
+            links: Array.isArray(parsed.store?.links) && parsed.store.links.length
+              ? parsed.store.links
+              : DEFAULT_STATE.store.links
+          },
+          callLogs: Array.isArray(parsed.callLogs) ? parsed.callLogs : []
+        };
+      } catch {
+        return structuredClone(DEFAULT_STATE);
       }
-    })),
-    ...(userData.fsItems || []).filter(i => i.parentId === 'desktop').map(f => {
-      const icon = f.type === 'folder' ? 'fa-solid fa-folder' : f.type === 'shortcut' ? 'fa-solid fa-up-right-from-square' : (isImgExt(f.name) ? 'fa-solid fa-image' : 'fa-solid fa-file-lines');
-      const bg = f.type === 'folder' ? 'bg-amber-500' : f.type === 'shortcut' ? 'bg-orange-600' : 'bg-sky-600';
-      return {
-        key: f.id, label: f.name, fsItem: f, badgeHtml: `<div class="${boxCls} ${bg} text-white flex items-center justify-center shadow-md"><i class="${icon}"></i></div>`, onOpen: () => openFSItem(f.id),
-        onContext: e => {
-          e.preventDefault(); e.stopPropagation();
-          showContextMenuAt(e.clientX, e.clientY, [
-            { label: 'Open', icon: 'fa-solid fa-folder-open', rowClass: 'text-emerald-800 bg-emerald-50/80 hover:bg-emerald-100', iconClass: 'bg-emerald-500 text-white', onClick: () => openFSItem(f.id) },
-            { label: 'Open With', icon: 'fa-solid fa-window-restore', rowClass: 'text-amber-800 bg-amber-50/80 hover:bg-amber-100', iconClass: 'bg-amber-500 text-white', onClick: () => openWithSelector('fs', f.id) },
-            { divider: true },
-            { label: 'Delete', icon: 'fa-solid fa-trash', danger: true, rowClass: 'text-rose-800 bg-rose-50/85 hover:bg-rose-100', iconClass: 'bg-rose-600 text-white', onClick: () => handleFSDeleteRequest(f) }
-          ]);
+    }
+
+    function saveState() {
+      localStorage.setItem("zozen_os_state_v9", JSON.stringify(state));
+      refreshUI();
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => el.classList.remove("show"), 2800);
+    }
+
+    function ensurePhoneNumber() {
+      if (!state.account.phone) {
+        const num = Math.floor(10000000 + Math.random() * 89999999);
+        state.account.phone = "+964-70-" + num;
+        saveState();
+      }
+      return state.account.phone;
+    }
+
+    function playRingtone(type = state.settings.ringtone) {
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        const freqs = { classic: [587, 784], modern: [660, 880], soft: [440, 523] };
+        const [f1, f2] = freqs[type] || freqs.classic;
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(f1, ctx.currentTime);
+        osc.frequency.setValueAtTime(f2, ctx.currentTime + 0.18);
+        gain.gain.setValueAtTime(0.12, ctx.currentTime);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.36);
+      } catch {}
+    }
+
+    function applyAppearance() {
+      if (state.settings.wallpaperUrl && state.settings.wallpaperUrl.trim()) {
+        document.body.style.background = `url("${state.settings.wallpaperUrl.trim()}") center/cover no-repeat fixed`;
+      } else {
+        const bg = BACKGROUNDS[state.settings.bgIndex] || BACKGROUNDS[0];
+        document.body.style.background = bg.css;
+      }
+      document.documentElement.style.setProperty("--store-bg", state.settings.storeBgCss || STORE_BACKGROUNDS[0].css);
+    }
+
+    function normalizeUrl(raw) {
+      const t = String(raw || "").trim();
+      if (!t) return "";
+      return /^https?:\/\//i.test(t) ? t : "https://" + t;
+    }
+
+    function isZozenUrl(url) {
+      try {
+        return new URL(url).origin === new URL(ZOZEN_URL).origin;
+      } catch {
+        return false;
+      }
+    }
+
+    function getSiteFaviconUrl(url) {
+      try {
+        const origin = new URL(normalizeUrl(url)).origin;
+        return `https://www.google.com/s2/favicons?sz=128&domain_url=${encodeURIComponent(origin)}`;
+      } catch {
+        return "";
+      }
+    }
+
+    function renderDesktop() {
+      const desktop = document.getElementById("desktop");
+      desktop.innerHTML = "";
+
+      const extraStoreOnly = state.store.links.filter(
+        l => !DEFAULT_DESKTOP_ITEMS.some(d => d.url && normalizeUrl(d.url).toLowerCase() === normalizeUrl(l.url).toLowerCase())
+      );
+
+      const allItems = [...DEFAULT_DESKTOP_ITEMS, ...extraStoreOnly];
+
+      allItems.forEach(item => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "desk-item";
+
+        const box = document.createElement("div");
+        box.className = "desk-icon-box";
+
+        if (item.iconType === "zozen_bolt" || (item.url && isZozenUrl(item.url))) {
+          box.classList.add("zozen-bolt-box");
+          box.innerHTML = BOLT_SVG;
+          btn.onclick = () => openZozenIframe();
+        } else if (item.iconType === "emoji") {
+          box.style.fontSize = "22px";
+          box.textContent = item.emoji || "📦";
+          btn.onclick = () => openApp(item.appKey);
+        } else {
+          const img = document.createElement("img");
+          img.src = getSiteFaviconUrl(item.url);
+          img.alt = "";
+          img.onerror = () => {
+            img.style.display = "none";
+            box.textContent = "🌐";
+          };
+          box.appendChild(img);
+          btn.onclick = () => handleSiteLaunch(item);
         }
-      };
-    })
-  ];
-  const dark = userData.settings.wallpaper === 'slate';
-  entries.forEach((en, idx) => {
-    const pos = userData.positions[en.key] ? clampDesktopPos(userData.positions[en.key].x, userData.positions[en.key].y, desk) : getAutoGridPos(idx, desk);
-    const el = document.createElement('div');
-    el.className = `desktop-item flex flex-col items-center text-center cursor-pointer ${isLg ? 'w-28' : 'w-24'}`;
-    if (en.fsItem) { el.dataset.fsId = en.fsItem.id; if (en.fsItem.type === 'folder') el.dataset.fsFolder = '1'; }
-    el.style.left = pos.x + 'px'; el.style.top = pos.y + 'px';
-    el.innerHTML = `${en.badgeHtml}<span class="text-[11px] font-bold ${dark ? 'text-slate-100' : 'text-slate-800'} line-clamp-2 drop-shadow-sm">${esc(en.label)}</span>`;
-    el.ondblclick = en.onOpen; el.oncontextmenu = en.onContext;
-    el.onclick = e => { e.stopPropagation(); document.querySelectorAll('.desktop-item').forEach(d => d.classList.remove('selected')); el.classList.add('selected'); };
-    attachSmoothIconDrag(el, en.key, desk, en.fsItem || null); desk.appendChild(el);
-  });
-  desk.oncontextmenu = e => {
-    if (e.target.closest('.desktop-item')) return; e.preventDefault();
-    showContextMenuAt(e.clientX, e.clientY, [
-      { label: 'New Folder', icon: 'fa-solid fa-folder-plus', rowClass: 'text-amber-800 bg-amber-50/80 hover:bg-amber-100', iconClass: 'bg-amber-500 text-white', onClick: () => createDesktopItem('folder', e.clientX, e.clientY) },
-      { label: 'New Text File', icon: 'fa-solid fa-file-lines', rowClass: 'text-sky-800 bg-sky-50/80 hover:bg-sky-100', iconClass: 'bg-sky-600 text-white', onClick: () => createDesktopItem('text', e.clientX, e.clientY) },
-      { label: 'New JS File (.js)', icon: 'fa-solid fa-file-code', rowClass: 'text-violet-800 bg-violet-50/80 hover:bg-violet-100', iconClass: 'bg-violet-600 text-white', onClick: () => createDesktopItem('code', e.clientX, e.clientY) },
-      { label: 'New Shortcut', icon: 'fa-solid fa-up-right-from-square', rowClass: 'text-orange-800 bg-orange-50/80 hover:bg-orange-100', iconClass: 'bg-orange-600 text-white', onClick: () => openCreateShortcutDialog(e.clientX, e.clientY) },
-      { divider: true },
-      { label: 'Open Zozen Store', icon: 'fa-solid fa-store', rowClass: 'text-indigo-800 bg-indigo-50/80 hover:bg-indigo-100', iconClass: 'bg-indigo-600 text-white', onClick: openNativeStoreWindow },
-      { label: 'Open Doors Code', icon: 'fa-solid fa-code', rowClass: 'text-cyan-800 bg-cyan-50/80 hover:bg-cyan-100', iconClass: 'bg-cyan-600 text-white', onClick: () => openDoorsCodeEditor() },
-      { label: 'Settings', icon: 'fa-solid fa-gear', rowClass: 'text-slate-800 bg-slate-100/80 hover:bg-slate-200', iconClass: 'bg-slate-700 text-white', onClick: openSettingsWindow },
-      { label: 'Arrange Icons', icon: 'fa-solid fa-grip', rowClass: 'text-emerald-800 bg-emerald-50/80 hover:bg-emerald-100', iconClass: 'bg-emerald-600 text-white', onClick: () => { userData.positions = {}; saveUserData(); renderDesktop(); } }
-    ]);
-  };
-}
 
-$('desktop-area').addEventListener('dragover', e => e.preventDefault());
-$('desktop-area').addEventListener('drop', e => {
-  if (!userData || e.dataTransfer?.files?.length) return;
-  const srcId = draggedFsId || e.dataTransfer?.getData('text/plain'); draggedFsId = null;
-  const item = (userData.fsItems || []).find(f => f.id === srcId); if (!item) return;
-  const rect = $('desktop-area').getBoundingClientRect();
-  const pos = clampDesktopPos(e.clientX - rect.left - 40, e.clientY - rect.top - 40, $('desktop-area'));
-  if (item.parentId !== 'desktop') moveFsItemToParent(srcId, 'desktop', pos);
-  else { userData.positions[srcId] = pos; saveUserData(); renderDesktop(); }
-});
-window.addEventListener('resize', () => { if (userData) renderDesktop(); });
+        const lbl = document.createElement("span");
+        lbl.className = "desk-label";
+        lbl.textContent = item.title;
 
-document.addEventListener('click', e => {
-  if (!e.target.closest('#doors-context-menu')) hideContextMenu();
-  if (!e.target.closest('.desktop-item')) document.querySelectorAll('.desktop-item').forEach(d => d.classList.remove('selected'));
-});
+        btn.append(box, lbl);
+        desktop.appendChild(btn);
+      });
+    }
 
-function createOSWindow({ id, title, icon, iconBg, width = 800, height = 520, contentHtml }) {
-  if (openWindows[id]) { focusWindow(id); return openWindows[id].el; }
-  const win = document.createElement('div'); win.id = 'win_' + id; win.className = 'os-window bg-white border border-slate-200 pointer-events-auto';
-  win.style.width = width + 'px'; win.style.height = height + 'px';
-  win.style.left = Math.max(20, Math.round((window.innerWidth - width) / 2)) + 'px'; win.style.top = Math.max(16, Math.round((window.innerHeight - height - 70) / 2)) + 'px';
-  win.innerHTML = `<div class="win-header h-11 bg-slate-900 text-white px-3.5 flex items-center justify-between cursor-move shrink-0"><div class="flex items-center gap-2 min-w-0"><span class="w-6 h-6 rounded-lg ${iconBg || 'bg-orange-600'} text-white flex items-center justify-center text-xs shrink-0"><i class="${icon}"></i></span><span class="text-xs font-bold truncate">${esc(title)}</span></div><div class="flex items-center gap-1"><button type="button" class="win-max-btn w-7 h-7 rounded-lg hover:bg-white/15 flex items-center justify-center text-xs"><i class="fa-regular fa-square"></i></button><button type="button" class="win-close-btn w-7 h-7 rounded-lg hover:bg-rose-600 flex items-center justify-center text-xs"><i class="fa-solid fa-xmark"></i></button></div></div><div class="win-body flex-1 overflow-hidden">${contentHtml}</div>`;
-  win.addEventListener('mousedown', () => focusWindow(id));
-  win.querySelector('.win-max-btn').onclick = () => win.classList.toggle('maximized');
-  win.querySelector('.win-close-btn').onclick = () => closeWindow(id);
-  const h = win.querySelector('.win-header'); let mv = false, sx = 0, sy = 0, il = 0, it = 0;
-  h.onpointerdown = e => { if (!e.target.closest('button') && !win.classList.contains('maximized')) { mv = true; sx = e.clientX; sy = e.clientY; il = win.offsetLeft; it = win.offsetTop; h.setPointerCapture(e.pointerId); } };
-  h.onpointermove = e => { if (mv) { win.style.left = Math.max(0, il + e.clientX - sx) + 'px'; win.style.top = Math.max(0, it + e.clientY - sy) + 'px'; } };
-  h.onpointerup = e => { if (mv) { mv = false; h.releasePointerCapture(e.pointerId); } };
-  $('windows-layer').appendChild(win); openWindows[id] = { id, title, icon, el: win }; focusWindow(id); renderTaskbarWindows(); return win;
-}
+    function renderDockChips() {
+      const dock = document.getElementById("dockChips");
+      dock.innerHTML = `
+        <button class="dock-chip" onclick="openSiteInIframe('https://code.visualstudio.com', 'Doors Code')">&lt;/&gt; Doors Code</button>
+        <button class="dock-chip" onclick="openSiteInIframe('https://studio.firebase.google.com', 'Zeno Studio')">❖ Zeno Studio</button>
+        <button class="dock-chip" onclick="openSiteInIframe('https://www.google.com', 'Google Chrome')">◎ Google Chrome</button>
+        <button class="dock-chip" onclick="openSiteInIframe('https://www.bing.com', 'Search')">🔍 Search</button>
+        <button class="dock-chip active-store" onclick="openApp('store')">🏪 Zozen Store</button>
+        <button class="dock-chip" onclick="openApp('settings')">⚙ Settings</button>
+      `;
+    }
 
-function focusWindow(id) { if (openWindows[id]) { topZIndex += 1; openWindows[id].el.style.zIndex = topZIndex; } }
-function closeWindow(id) { if (openWindows[id]) { openWindows[id].el.remove(); delete openWindows[id]; renderTaskbarWindows(); } }
-function renderTaskbarWindows() {
-  const b = $('taskbar-windows'); b.innerHTML = '';
-  Object.values(openWindows).forEach(w => {
-    const btn = document.createElement('button'); btn.type = 'button';
-    btn.className = 'h-9 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-200 text-xs font-bold text-slate-700 flex items-center gap-1.5 max-w-[160px] truncate';
-    btn.innerHTML = `<i class="${w.icon} text-orange-600"></i><span class="truncate">${esc(w.title)}</span>`;
-    btn.onclick = () => focusWindow(w.id); b.appendChild(btn);
-  });
-}
+    function refreshUI() {
+      applyAppearance();
+      ensurePhoneNumber();
+      document.getElementById("userDisplayName").textContent = state.account.username || "Mustafa";
+      renderDesktop();
+      renderDockChips();
+    }
 
-function openNativeStoreWindow() {
-  if (!userData) return; ensurePreinstalled(userData);
-  const winId = 'zozen_native_store';
-  if (openWindows[winId]) { focusWindow(winId); return renderStoreCatalogView(openWindows[winId].el); }
-  const win = createOSWindow({
-    id: winId, title: 'Zozen Store', icon: 'fa-solid fa-store', iconBg: 'bg-indigo-600', width: 900, height: 580,
-    contentHtml: `<div class="h-full flex flex-col bg-slate-50 text-slate-800"><div class="px-5 py-3.5 bg-white border-b border-slate-200 flex items-center justify-between gap-3"><div class="flex items-center gap-2.5"><div class="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center shadow"><i class="fa-solid fa-store"></i></div><div><div class="font-extrabold text-sm text-slate-900">Zozen Store</div><div class="text-[11px] text-slate-500">Syncs with Supabase table: apps • Auto site logo</div></div></div><div class="flex items-center gap-2"><button id="store-tab-browse" type="button" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-indigo-600 text-white">Store Apps</button><button id="store-tab-publish" type="button" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-orange-600 hover:bg-orange-500 text-white"><i class="fa-solid fa-plus mr-1"></i> Add App</button></div></div><div id="store-view-browse" class="flex-1 p-5 overflow-y-auto"><div id="store-apps-list" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div></div><div id="store-view-publish" class="flex-1 p-5 overflow-y-auto hidden"><form id="store-add-app-form" class="max-w-xl mx-auto bg-white border border-slate-200 rounded-2xl p-6 shadow-sm space-y-4"><div class="flex items-center justify-between border-b border-slate-100 pb-3"><div><h3 class="font-extrabold text-base text-slate-900">Add App to Zozen Store</h3><p class="text-xs text-slate-500 mt-0.5">Site logo is fetched automatically and saved to the apps table.</p></div><button id="store-back-to-browse" type="button" class="text-xs font-bold text-slate-500 hover:text-slate-800 px-3 py-1.5 rounded-lg bg-slate-100">Back</button></div><div><label class="block text-xs font-bold text-slate-700 mb-1">Website URL *</label><input id="pkg-app-url" type="text" required placeholder="${ZOZEN_URL}" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs focus:outline-none focus:border-indigo-500"></div><div><label class="block text-xs font-bold text-slate-700 mb-1">App Name *</label><input id="pkg-app-name" type="text" required placeholder="e.g. Zozen" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs focus:outline-none focus:border-indigo-500"></div><div><label class="block text-xs font-bold text-slate-700 mb-1">Developer / Company Name *</label><input id="pkg-org-name" type="text" required placeholder="e.g. Zozen Ecosystem" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs focus:outline-none focus:border-indigo-500"></div><p id="pkg-url-error" class="text-[11px] text-red-600 font-bold hidden">Please enter a valid website URL (e.g. ${ZOZEN_URL}).</p><div class="pt-2 flex justify-end"><button type="submit" class="w-full sm:w-auto px-6 py-3 rounded-xl font-bold text-xs text-white bg-indigo-600 hover:bg-indigo-500 shadow-lg flex items-center justify-center gap-2"><i class="fa-solid fa-check"></i> Add to Store</button></div></form></div></div>`
-  });
-  const toggleTab = pub => { win.querySelector('#store-view-browse').classList.toggle('hidden', pub); win.querySelector('#store-view-publish').classList.toggle('hidden', !pub); if (!pub) renderStoreCatalogView(win); };
-  win.querySelector('#store-tab-browse').onclick = () => toggleTab(false);
-  win.querySelector('#store-tab-publish').onclick = () => toggleTab(true);
-  win.querySelector('#store-back-to-browse').onclick = () => toggleTab(false);
-  win.querySelector('#store-add-app-form').onsubmit = async e => {
-    e.preventDefault();
-    const url = normUrl(win.querySelector('#pkg-app-url').value), title = win.querySelector('#pkg-app-name').value.trim(), organization = win.querySelector('#pkg-org-name').value.trim(), err = win.querySelector('#pkg-url-error');
-    if (!url) return err.classList.remove('hidden'); if (!title || !organization) return; err.classList.add('hidden');
-    const customZozen = url === ZOZEN_URL;
-    const pkg = { id: 'store_app_' + Date.now(), title, organization, appUrl: url, logoUrl: customZozen ? '' : getSiteLogoUrl(url), icon: customZozen ? 'fa-solid fa-bolt' : 'fa-solid fa-globe', bg: customZozen ? 'bg-orange-600' : 'bg-indigo-600', locked: false };
-    userData.storeCatalog.unshift(pkg); if (!userData.installedPackages.includes(pkg.id)) userData.installedPackages.push(pkg.id);
-    saveUserData(); renderDesktop(); renderStartApps(); e.target.reset(); toggleTab(false); await insertAppIntoTable(pkg);
-  };
-  renderStoreCatalogView(win);
-}
+    function toggleDoorMenu() {
+      document.getElementById("doorMenu").classList.toggle("open");
+    }
 
-function renderStoreCatalogView(winEl) {
-  const listEl = winEl.querySelector('#store-apps-list'); if (!listEl) return;
-  listEl.innerHTML = userData.storeCatalog.map(pkg => {
-    const inst = userData.installedPackages.includes(pkg.id), locked = isLockedApp(pkg);
-    return `<div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm flex flex-col justify-between gap-3"><div class="flex items-start gap-3">${renderAppBadge(pkg, 'w-12 h-12 rounded-2xl text-xl', 'w-7 h-7')}<div class="min-w-0 flex-1"><h4 class="font-extrabold text-sm text-slate-900 truncate">${esc(pkg.title)}</h4><div class="text-[11px] font-semibold text-indigo-600 mt-0.5">${esc(pkg.organization)}</div><div class="text-[10px] text-emerald-700 font-semibold truncate mt-0.5"><i class="fa-brands fa-chrome"></i> ${esc(pkg.appUrl || '')}</div></div></div><div class="flex items-center gap-2 pt-2 border-t border-slate-100">${inst ? `<button type="button" onclick="openPopup('${esc(pkg.appUrl)}','win_${pkg.id}')" class="flex-1 bg-emerald-600 hover:bg-emerald-500 text-white py-2 rounded-xl text-xs font-bold">Open Window</button>${locked ? `<span class="px-3 py-2 rounded-xl bg-amber-50 text-amber-800 border border-amber-200 text-xs font-bold" title="Locked Default App"><i class="fa-solid fa-lock"></i></span>` : `<button type="button" onclick="uninstallInstalledStorePackage('${pkg.id}')" class="px-3 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-bold" title="Delete"><i class="fa-solid fa-trash"></i></button>`}` : `<button type="button" onclick="installPackageIntoDoors('${pkg.id}')" class="w-full bg-indigo-600 hover:bg-indigo-500 text-white py-2 rounded-xl text-xs font-bold"><i class="fa-solid fa-download mr-1"></i> Download</button>`}</div></div>`;
-  }).join('');
-}
+    function closeWindow() {
+      const content = document.getElementById("winContent");
+      content.classList.remove("store-bg");
+      document.getElementById("windowModal").classList.remove("open");
+    }
 
-function installPackageIntoDoors(pkgId) {
-  const pkg = (userData?.storeCatalog || []).find(p => p.id === pkgId); if (!pkg) return;
-  if (!userData.installedPackages.includes(pkgId)) { userData.installedPackages.push(pkgId); saveUserData(); }
-  triggerDownload(pkg); renderDesktop(); renderStartApps();
-  if (openWindows['zozen_native_store']) renderStoreCatalogView(openWindows['zozen_native_store'].el);
-  openPopup(pkg.appUrl, 'win_' + pkg.id);
-}
+    function handleSiteLaunch(item) {
+      if (item.isPaid) return openCheckoutFlow(item.id);
+      if (isZozenUrl(item.url)) return openZozenIframe();
+      openSiteInIframe(item.url, item.title);
+    }
 
-function uninstallInstalledStorePackage(pkgId) {
-  const pkg = (userData?.storeCatalog || []).find(p => p.id === pkgId); if (!pkg) return;
-  if (isLockedApp(pkg)) return handleAppDeleteRequest(pkg);
-  if (!confirm(`Are you sure you want to delete "${pkg.title}"?`)) return;
-  userData.installedPackages = userData.installedPackages.filter(id => id !== pkgId); delete userData.positions['app_' + pkgId];
-  if (String(pkgId).startsWith('store_app_')) { userData.storeCatalog = (userData.storeCatalog || []).filter(p => p.id !== pkgId); deleteAppFromTable(pkgId); }
-  saveUserData(); renderDesktop(); renderStartApps(); if (openWindows['zozen_native_store']) renderStoreCatalogView(openWindows['zozen_native_store'].el);
-}
+    // فتح المواقع داخل iframe عبر البروكسي المحلي مع إخفاء الرابط
+    function openSiteInIframe(rawUrl, title = "App") {
+      const url = normalizeUrl(rawUrl);
+      if (!url) return;
+      if (isZozenUrl(url)) return openZozenIframe();
 
-async function ingestDroppedFiles(files, parentId = 'desktop', dropX = 60, dropY = 60) {
-  for (let i = 0; i < files.length; i++) {
-    await new Promise(res => {
-      const f = files[i], isImg = f.type.startsWith('image/') || isImgExt(f.name), id = (isImg ? 'image_' : 'code_') + Date.now() + '_' + Math.random().toString(36).slice(2, 6), r = new FileReader();
-      r.onload = () => {
-        userData.fsItems.push({ id, parentId, type: isImg ? 'image' : 'code', name: f.name || 'file', content: r.result || '' });
-        if (parentId === 'desktop') userData.positions[id] = clampDesktopPos(dropX + i * 24 - 45, dropY + i * 24 - 40, $('desktop-area'));
-        res();
-      };
-      isImg ? r.readAsDataURL(f) : r.readAsText(f);
-    });
-  }
-  saveUserData();
-  if (parentId === 'desktop') renderDesktop(); else if (openWindows['fs_view_' + parentId]) renderFolderBody(openWindows['fs_view_' + parentId].el, parentId);
-}
+      const modal = document.getElementById("windowModal");
+      const content = document.getElementById("winContent");
+      content.classList.remove("store-bg");
+      document.getElementById("winTitle").textContent = title;
 
-window.addEventListener('dragenter', e => { if (currentUser && e.dataTransfer?.types?.includes('Files')) { e.preventDefault(); dragCounter++; dropOverlay.classList.add('active'); } }, true);
-window.addEventListener('dragover', e => { if (currentUser && e.dataTransfer?.types?.includes('Files')) { e.preventDefault(); e.dataTransfer.dropEffect = 'copy'; } }, true);
-window.addEventListener('dragleave', e => { if (currentUser && (!e.relatedTarget || !document.documentElement.contains(e.relatedTarget))) { dragCounter = 0; dropOverlay.classList.remove('active'); } }, true);
-window.addEventListener('drop', async e => {
-  dragCounter = 0; dropOverlay.classList.remove('active');
-  if (!currentUser || !e.dataTransfer?.files?.length) return; e.preventDefault(); e.stopPropagation();
-  const folderWin = e.target.closest('[id^="win_fs_view_"]');
-  await ingestDroppedFiles(Array.from(e.dataTransfer.files), folderWin ? folderWin.id.replace('win_fs_view_', '') : 'desktop', e.clientX, e.clientY);
-}, true);
+      const proxiedUrl = `${PROXY_BASE}${encodeURIComponent(url)}`;
+      content.innerHTML = `
+        <iframe
+          class="app-frame"
+          src="${escapeHtml(proxiedUrl)}"
+          title="${escapeHtml(title)}"
+          referrerpolicy="no-referrer"
+          allow="camera; microphone; clipboard-read; clipboard-write; encrypted-media; fullscreen"
+        ></iframe>
+      `;
+      modal.classList.add("open");
+    }
 
-function toggleStartMenu(force) {
-  const m = $('doors-start-menu'), open = force !== undefined ? force : m.classList.contains('hidden');
-  m.classList.toggle('hidden', !open); m.classList.toggle('flex', open);
-  if (open) { $('start-search-input').value = ''; renderStartApps(); }
-}
+    function openZozenIframe() {
+      const modal = document.getElementById("windowModal");
+      const content = document.getElementById("winContent");
+      content.classList.remove("store-bg");
+      document.getElementById("winTitle").textContent = "Zozen";
+      content.innerHTML = `<iframe class="app-frame" src="${ZOZEN_URL}" title="Zozen"></iframe>`;
+      modal.classList.add("open");
+    }
 
-function renderStartApps(filter = '') {
-  const g = $('start-apps-grid'), q = filter.trim().toLowerCase(); if (!g) return; g.innerHTML = '';
-  getAllApps().filter(a => a.title.toLowerCase().includes(q)).forEach(app => {
-    const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'flex flex-col items-center p-2.5 rounded-xl hover:bg-orange-50 transition';
-    btn.innerHTML = `${renderAppBadge(app, 'w-10 h-10 rounded-xl text-base mb-1.5', 'w-6 h-6')}<span class="text-[11px] font-bold text-slate-700 truncate w-full text-center">${esc(app.title)}</span>`;
-    btn.onclick = () => { toggleStartMenu(false); launchApp(app.id); }; g.appendChild(btn);
-  });
-}
-const filterStartApps = () => renderStartApps($('start-search-input').value);
+    function openApp(appKey) {
+      if (appKey === "phone" || appKey === "calls") return renderPhoneApp();
+      if (appKey === "store") return renderStoreApp();
+      if (appKey === "settings") return renderSettingsApp();
+    }
 
-function toggleZozenSearch() {
-  const m = $('zozen-search-modal'), open = m.classList.contains('hidden');
-  m.classList.toggle('hidden', !open); m.classList.toggle('flex', open);
-  if (open) { $('zozen-search-input').value = ''; $('zozen-search-input').focus(); executeZozenSearch(); }
-}
+    function escapeHtml(s) {
+      return String(s ?? "").replace(/[&<>"']/g, c => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[c]));
+    }
 
-function executeZozenSearch() {
-  const q = $('zozen-search-input').value.trim().toLowerCase(); let html = '';
-  getAllApps().filter(a => !q || a.title.toLowerCase().includes(q)).forEach(a => { html += `<div onclick="toggleZozenSearch();launchApp('${a.id}')" class="p-3 bg-slate-50 hover:bg-orange-50 border border-slate-200 rounded-xl flex items-center justify-between cursor-pointer"><div class="flex items-center gap-2.5">${renderAppBadge(a, 'w-8 h-8 rounded-lg text-xs', 'w-5 h-5')}<span class="font-bold">${esc(a.title)}</span></div><span class="bg-orange-600 text-white px-3 py-1 rounded-lg text-[10px] font-bold">Open</span></div>`; });
-  (userData?.fsItems || []).filter(f => !q || f.name.toLowerCase().includes(q)).forEach(f => { html += `<div onclick="toggleZozenSearch();openFSItem('${f.id}')" class="p-3 bg-slate-50 hover:bg-amber-50 border border-slate-200 rounded-xl flex items-center justify-between cursor-pointer"><div class="flex items-center gap-2.5"><div class="w-8 h-8 bg-amber-500 text-white rounded-lg flex items-center justify-center text-xs"><i class="fa-solid fa-file"></i></div><span class="font-bold">${esc(f.name)}</span></div><span class="bg-slate-800 text-white px-3 py-1 rounded-lg text-[10px] font-bold">Open</span></div>`; });
-  $('zozen-search-results').innerHTML = html || '<div class="text-center py-6 text-slate-400">No matching results</div>';
-}
+    function renderPhoneApp() {
+      const phone = ensurePhoneNumber();
+      const modal = document.getElementById("windowModal");
+      const content = document.getElementById("winContent");
+      content.classList.remove("store-bg");
+      document.getElementById("winTitle").textContent = "Phone";
 
-function openDialog(title, bodyHtml) { $('dialog-title').textContent = title; $('dialog-body').innerHTML = bodyHtml; $('system-dialog').classList.remove('hidden'); $('system-dialog').classList.add('flex'); }
-function closeDialog() { $('system-dialog').classList.add('hidden'); $('system-dialog').classList.remove('flex'); }
+      const logsHtml = state.callLogs.length
+        ? state.callLogs.slice().reverse().map(c => `
+            <div style="padding:8px 10px;border-radius:8px;background:#ffffff;border:1px solid var(--border);font-size:12px;display:flex;justify-content:space-between">
+              <strong>${escapeHtml(c.target)}</strong>
+              <span style="color:var(--muted)">${escapeHtml(c.time)}</span>
+            </div>
+          `).join("")
+        : `<div style="font-size:12px;color:var(--muted)">—</div>`;
 
-document.addEventListener('mousemove', e => {
-  if (!document.body.classList.contains('custom-cursor-active')) return;
-  cursorEl.style.opacity = '1'; cursorEl.style.left = e.clientX + 'px'; cursorEl.style.top = e.clientY + 'px';
-  cursorEl.classList.toggle('hovering', Boolean(e.target.closest('button,a,input,textarea,select,.desktop-item')));
-});
-document.addEventListener('mousedown', () => cursorEl.classList.add('clicking'));
-document.addEventListener('mouseup', () => cursorEl.classList.remove('clicking'));
-document.addEventListener('mouseleave', () => cursorEl.style.opacity = '0');
+      content.innerHTML = `
+        <div class="grid-2">
+          <div class="card">
+            <div style="font-size:18px;font-weight:800;color:#ea580c;direction:ltr;text-align:right">${escapeHtml(phone)}</div>
+            <label>الرقم
+              <input type="text" id="customPhoneInput" value="${escapeHtml(phone)}" />
+            </label>
+            <div style="display:flex;gap:8px">
+              <button class="btn" onclick="savePhoneManual()">حفظ</button>
+              <button class="btn secondary" onclick="generateNewPhone()">توليد</button>
+              <button class="btn ok" onclick="playRingtone()">🔔</button>
+            </div>
+          </div>
+          <div class="card">
+            <label>اتصال
+              <input type="text" id="callTargetInput" placeholder="+964..." />
+            </label>
+            <button class="btn ok" onclick="startSimulatedCall()">📞</button>
+            <div style="display:flex;flex-direction:column;gap:6px;max-height:170px;overflow:auto">${logsHtml}</div>
+          </div>
+        </div>
+      `;
+      modal.classList.add("open");
+    }
 
-function updateClock() { const now = new Date(); $('clock-time').textContent = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }); $('clock-date').textContent = now.toLocaleDateString('en-GB'); }
-setInterval(updateClock, 1000); updateClock(); initAuthFormOptions(); checkSessionOnBoot();
-</script>
+    function savePhoneManual() {
+      const val = document.getElementById("customPhoneInput").value.trim();
+      if (!val) return;
+      state.account.phone = val;
+      saveState();
+      renderPhoneApp();
+    }
+
+    function generateNewPhone() {
+      state.account.phone = "";
+      ensurePhoneNumber();
+      renderPhoneApp();
+    }
+
+    function startSimulatedCall() {
+      const target = document.getElementById("callTargetInput").value.trim();
+      if (!target) return;
+      playRingtone();
+      state.callLogs.push({ target, time: new Date().toLocaleTimeString("ar-IQ") });
+      saveState();
+      renderPhoneApp();
+    }
+
+    function renderStoreApp() {
+      const modal = document.getElementById("windowModal");
+      const content = document.getElementById("winContent");
+      content.classList.add("store-bg");
+      document.getElementById("winTitle").textContent = "Zozen Store";
+
+      const curUser = state.store.currentUser;
+      const storeBgOptions = STORE_BACKGROUNDS.map(sb =>
+        `<option value="${escapeHtml(sb.css)}" ${state.settings.storeBgCss === sb.css ? "selected" : ""}>${sb.name}</option>`
+      ).join("");
+
+      const authBox = !curUser
+        ? `
+          <div class="card">
+            <div class="grid-2">
+              <label>اسم المستخدم
+                <input type="text" id="storeUserInput" />
+              </label>
+              <label>كلمة السر
+                <input type="password" id="storePassInput" />
+              </label>
+            </div>
+            <button class="btn blue" onclick="storeLoginOrRegister()">دخول / إنشاء حساب محلي</button>
+          </div>
+        `
+        : `
+          <div class="card">
+            <div style="display:flex;justify-content:space-between;align-items:center">
+              <strong>${escapeHtml(curUser.username)}</strong>
+              <button class="btn secondary" onclick="storeLogout()">خروج</button>
+            </div>
+            <div class="grid-2">
+              <label>الاسم
+                <input type="text" id="storeLinkTitle" />
+              </label>
+              <label>الرابط
+                <input type="text" id="storeLinkUrl" placeholder="https://..." />
+              </label>
+              <label>النوع
+                <select id="storeLinkPaid" onchange="togglePriceField()">
+                  <option value="free">مجاني</option>
+                  <option value="paid">مدفوع</option>
+                </select>
+              </label>
+              <label id="priceLabelBox" style="display:none">السعر ($)
+                <input type="number" id="storeLinkPrice" min="1" step="1" value="10" />
+              </label>
+              <label>بطاقة صاحب الرابط
+                <input type="text" id="storeOwnerCard" placeholder="4532 XXXX XXXX 1234" />
+              </label>
+            </div>
+            <button class="btn ok" onclick="publishStoreLink()">رفع الرابط</button>
+          </div>
+        `;
+
+      const listHtml = state.store.links.map(item => {
+        const isZozen = isZozenUrl(item.url);
+        const iconHtml = isZozen
+          ? `<span style="width:32px;height:32px;border-radius:8px;background:linear-gradient(135deg,#ea580c,#fb923c);display:grid;place-items:center">${BOLT_SVG}</span>`
+          : `<img src="${getSiteFaviconUrl(item.url)}" alt="" style="width:32px;height:32px;object-fit:contain;border-radius:6px" />`;
+
+        const btnHtml = item.isPaid
+          ? `<button class="btn blue" onclick="openCheckoutFlow('${item.id}')">شراء ($${item.price})</button>`
+          : `<button class="btn ok" onclick="handleSiteLaunch(${JSON.stringify(item).replace(/"/g, '&quot;')})">فتح</button>`;
+
+        return `
+          <div class="card" style="flex-direction:row;align-items:center;justify-content:space-between">
+            <div style="display:flex;align-items:center;gap:10px">
+              ${iconHtml}
+              <strong>${escapeHtml(item.title)}</strong>
+            </div>
+            ${btnHtml}
+          </div>
+        `;
+      }).join("");
+
+      content.innerHTML = `
+        <div class="store-hero-mark" aria-label="علامة السوق البيضاء">${WHITE_MARKET_SVG}</div>
+        <div class="card">
+          <label>خلفية المتجر
+            <select onchange="changeStoreBg(this.value)">${storeBgOptions}</select>
+          </label>
+        </div>
+        ${authBox}
+        <div class="grid-2">${listHtml}</div>
+        <iframe class="app-frame" style="min-height:220px" src="${ZOZEN_URL}" title="Zozen Store Frame"></iframe>
+      `;
+      modal.classList.add("open");
+    }
+
+    function changeStoreBg(val) {
+      state.settings.storeBgCss = val;
+      saveState();
+      applyAppearance();
+    }
+
+    function togglePriceField() {
+      const sel = document.getElementById("storeLinkPaid");
+      const box = document.getElementById("priceLabelBox");
+      if (sel && box) box.style.display = sel.value === "paid" ? "flex" : "none";
+    }
+
+    function storeLoginOrRegister() {
+      const username = document.getElementById("storeUserInput").value.trim();
+      const password = document.getElementById("storePassInput").value;
+      if (!username || !password) return showToast("أدخل اسم المستخدم وكلمة السر");
+
+      const ex = state.store.users.find(u => u.username.toLowerCase() === username.toLowerCase());
+      if (ex) {
+        if (ex.password !== password) return showToast("كلمة السر غير صحيحة");
+        state.store.currentUser = { username: ex.username, password: ex.password };
+        saveState();
+        renderStoreApp();
+        return;
+      }
+      state.store.users.push({ username, password, balance: 0 });
+      state.store.currentUser = { username, password };
+      saveState();
+      renderStoreApp();
+    }
+
+    function storeLogout() {
+      state.store.currentUser = null;
+      saveState();
+      renderStoreApp();
+    }
+
+    function publishStoreLink() {
+      if (!state.store.currentUser) return showToast("سجل الدخول أولاً");
+      const title = document.getElementById("storeLinkTitle").value.trim();
+      const cleanUrl = normalizeUrl(document.getElementById("storeLinkUrl").value.trim());
+      const isPaid = document.getElementById("storeLinkPaid").value === "paid";
+      const price = isPaid ? Math.max(1, Number(document.getElementById("storeLinkPrice").value || 1)) : 0;
+      const ownerCard = document.getElementById("storeOwnerCard").value.trim() || "4532 •••• •••• 1234";
+
+      if (!title || !cleanUrl) return;
+      const dup = state.store.links.some(l => normalizeUrl(l.url).toLowerCase() === cleanUrl.toLowerCase());
+      if (dup) return showToast("الرابط مرفوع مسبقاً");
+
+      state.store.links.unshift({
+        id: "lnk-" + Date.now(),
+        title,
+        url: cleanUrl,
+        owner: state.store.currentUser.username,
+        ownerCard,
+        price,
+        isPaid
+      });
+      saveState();
+      renderStoreApp();
+    }
+
+    function openCheckoutFlow(linkId) {
+      const item = state.store.links.find(l => l.id === linkId);
+      if (!item) return;
+      const modal = document.getElementById("windowModal");
+      const content = document.getElementById("winContent");
+      content.classList.add("store-bg");
+      document.getElementById("winTitle").textContent = `${item.title} ($${item.price})`;
+
+      content.innerHTML = `
+        <div class="store-hero-mark">${WHITE_MARKET_SVG}</div>
+        <div class="card" style="max-width:450px;margin:0 auto;width:100%">
+          <label>بطاقة الدفع
+            <input type="text" id="buyerCardNum" placeholder="1234 5678 9012 3456" />
+          </label>
+          <div class="grid-2">
+            <label>MM/YY
+              <input type="text" id="buyerCardExp" placeholder="12/29" />
+            </label>
+            <label>CVV
+              <input type="password" id="buyerCardCvv" placeholder="123" />
+            </label>
+          </div>
+          <button class="btn blue" onclick="connectAndShowConfirm()">إدخال والاتصال للتأكيد</button>
+          <div id="confirmBox" style="display:none;padding:12px;border-radius:10px;background:#fff7ed;border:1px solid #fdba74;flex-direction:column;gap:8px">
+            <div>تأكيد خصم <strong>$${item.price}</strong> وتحويله إلى <strong>${escapeHtml(item.ownerCard)}</strong></div>
+            <div style="display:flex;gap:8px">
+              <button class="btn ok" onclick="finalizePurchase('${item.id}')">تأكيد الخصم</button>
+              <button class="btn secondary" onclick="renderStoreApp()">إلغاء</button>
+            </div>
+          </div>
+        </div>
+      `;
+      modal.classList.add("open");
+    }
+
+    function connectAndShowConfirm() {
+      const card = document.getElementById("buyerCardNum").value.trim();
+      const exp = document.getElementById("buyerCardExp").value.trim();
+      const cvv = document.getElementById("buyerCardCvv").value.trim();
+      if (card.length < 8 || !exp || cvv.length < 3) return;
+      playRingtone();
+      showToast("جاري الاتصال...");
+      setTimeout(() => {
+        const box = document.getElementById("confirmBox");
+        if (box) box.style.display = "flex";
+      }, 700);
+    }
+
+    function finalizePurchase(linkId) {
+      const item = state.store.links.find(l => l.id === linkId);
+      if (!item) return;
+      const ownerAcc = state.store.users.find(u => u.username === item.owner);
+      if (ownerAcc) ownerAcc.balance = (Number(ownerAcc.balance) || 0) + Number(item.price || 0);
+      saveState();
+      showToast("تم الخصم والتحويل لصاحب الرابط");
+      if (isZozenUrl(item.url)) openZozenIframe();
+      else openSiteInIframe(item.url, item.title);
+    }
+
+    function renderSettingsApp() {
+      const modal = document.getElementById("windowModal");
+      const content = document.getElementById("winContent");
+      content.classList.remove("store-bg");
+      document.getElementById("winTitle").textContent = "Settings";
+
+      const bgOpts = BACKGROUNDS.map((b, i) =>
+        `<option value="${i}" ${state.settings.bgIndex === i ? "selected" : ""}>${b.name}</option>`
+      ).join("");
+
+      const storeBgOpts = STORE_BACKGROUNDS.map(sb =>
+        `<option value="${escapeHtml(sb.css)}" ${state.settings.storeBgCss === sb.css ? "selected" : ""}>${sb.name}</option>`
+      ).join("");
+
+      content.innerHTML = `
+        <div class="grid-2">
+          <div class="card">
+            <label>خلفية النظام
+              <select id="bgSelect">${bgOpts}</select>
+            </label>
+            <label>خلفية المتجر
+              <select id="settingsStoreBgSelect">${storeBgOpts}</select>
+            </label>
+            <label>رابط خلفية مخصصة
+              <input type="text" id="wallpaperUrlInput" value="${escapeHtml(state.settings.wallpaperUrl || "")}" />
+            </label>
+            <label>نغمة الرنين
+              <select id="ringtoneSelect">
+                <option value="classic" ${state.settings.ringtone === "classic" ? "selected" : ""}>كلاسيكية</option>
+                <option value="modern" ${state.settings.ringtone === "modern" ? "selected" : ""}>حديثة</option>
+                <option value="soft" ${state.settings.ringtone === "soft" ? "selected" : ""}>هادئة</option>
+              </select>
+            </label>
+            <div style="display:flex;gap:8px">
+              <button class="btn" onclick="saveVisualAndRingtone()">حفظ</button>
+              <button class="btn secondary" onclick="playRingtone(document.getElementById('ringtoneSelect').value)">🔔</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <label>اسم المستخدم
+              <input type="text" id="accUsernameInput" value="${escapeHtml(state.account.username || "")}" />
+            </label>
+            <label>البريد الإلكتروني
+              <input type="email" id="accEmailInput" value="${escapeHtml(state.account.email || "")}" />
+            </label>
+            <label>كلمة المرور
+              <input type="password" id="accPasswordInput" value="${escapeHtml(state.account.password || "")}" />
+            </label>
+            <button class="btn ok" onclick="saveAccountSettings()">حفظ الحساب</button>
+          </div>
+        </div>
+      `;
+      modal.classList.add("open");
+    }
+
+    function saveVisualAndRingtone() {
+      state.settings.bgIndex = Number(document.getElementById("bgSelect").value || 0);
+      const sBg = document.getElementById("settingsStoreBgSelect");
+      if (sBg) state.settings.storeBgCss = sBg.value;
+      state.settings.wallpaperUrl = document.getElementById("wallpaperUrlInput").value.trim();
+      state.settings.ringtone = document.getElementById("ringtoneSelect").value;
+      saveState();
+      showToast("تم حفظ الإعدادات");
+    }
+
+    function saveAccountSettings() {
+      const username = document.getElementById("accUsernameInput").value.trim();
+      const email = document.getElementById("accEmailInput").value.trim();
+      const password = document.getElementById("accPasswordInput").value;
+      if (!username) return;
+      state.account.hasAccount = true;
+      state.account.username = username;
+      state.account.email = email;
+      state.account.password = password;
+      ensurePhoneNumber();
+      saveState();
+      showToast("تم تحديث الحساب");
+      renderSettingsApp();
+    }
+
+    function updateClock() {
+      const now = new Date();
+      const timeStr = now.toLocaleTimeString("ar-IQ", { hour: "2-digit", minute: "2-digit" });
+      const dateStr = now.toLocaleDateString("en-GB");
+      document.getElementById("clockBox").innerHTML = `${timeStr}<br/>${dateStr}`;
+    }
+
+    setInterval(updateClock, 1000);
+    updateClock();
+    refreshUI();
+  </script>
 </body>
 </html>
