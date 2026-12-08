@@ -2,71 +2,125 @@ const http = require("http");
 const https = require("https");
 const { URL } = require("url");
 
-const PORT = 3099;
+const PORT = process.env.PORT || 3099;
+const HOST = "0.0.0.0";
 
-const server = http.createServer((req, res) => {
-  if (req.url === "/health") {
-    res.writeHead(200, { "Content-Type": "text/plain" });
-    return res.end("OK");
-  }
+function setCorsHeaders(res) {
+  res.setHeader("Access-Control-Allow-Origin", "*");
+  res.setHeader("Access-Control-Allow-Methods", "GET, POST, PUT, PATCH, DELETE, OPTIONS");
+  res.setHeader("Access-Control-Allow-Headers", "*");
+}
 
-  const reqUrl = new URL(req.url, `http://127.0.0.1:${PORT}`);
-  const target = reqUrl.searchParams.get("url");
+function sanitizeResponseHeaders(headers) {
+  const blockedHeaders = new Set([
+    "x-frame-options",
+    "content-security-policy",
+    "content-security-policy-report-only",
+    "frame-options",
+    "access-control-allow-origin",
+    "access-control-allow-methods",
+    "access-control-allow-headers",
+    "content-length",
+    "transfer-encoding",
+    "connection"
+  ]);
 
-  if (!target) {
-    res.writeHead(400, { "Content-Type": "text/plain; charset=utf-8" });
-    return res.end("Missing url parameter");
-  }
-
-  let parsedTarget;
-  try {
-    parsedTarget = new URL(target);
-  } catch {
-    res.writeHead(400, { "Content-Type": "text/plain; charset=utf-8" });
-    return res.end("Invalid URL");
-  }
-
-  const client = parsedTarget.protocol === "https:" ? https : http;
-
-  const proxyReq = client.request(
-    parsedTarget,
-    {
-      method: req.method,
-      headers: {
-        "User-Agent":
-          "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36 Edg/131.0.0.0",
-        "Accept-Language": "ar,en-US;q=0.9,en;q=0.8"
-      }
-    },
-    (proxyRes) => {
-      const headers = { ...proxyRes.headers };
-      delete headers["x-frame-options"];
-      delete headers["X-Frame-Options"];
-      delete headers["content-security-policy"];
-      delete headers["Content-Security-Policy"];
-      delete headers["content-security-policy-report-only"];
-      delete headers["Content-Security-Policy-Report-Only"];
-
-      if (headers.location) {
-        try {
-          const redirectedUrl = new URL(headers.location, parsedTarget).toString();
-          headers.location = `http://127.0.0.1:${PORT}/?url=${encodeURIComponent(redirectedUrl)}`;
-        } catch {}
-      }
-
-      res.writeHead(proxyRes.statusCode || 200, headers);
-      proxyRes.pipe(res);
+  const cleanHeaders = {};
+  for (const [key, value] of Object.entries(headers || {})) {
+    const lowerKey = key.toLowerCase();
+    if (!blockedHeaders.has(lowerKey) && value !== undefined) {
+      cleanHeaders[key] = value;
     }
-  );
+  }
+  return cleanHeaders;
+}
 
-  proxyReq.on("error", (err) => {
-    res.writeHead(502, { "Content-Type": "text/plain; charset=utf-8" });
-    res.end("Proxy Error: " + err.message);
+function forwardRequest(targetUrlString, req, res) {
+  let targetUrl;
+  try {
+    targetUrl = new URL(targetUrlString);
+  } catch (err) {
+    res.writeHead(400, { "Content-Type": "application/json; charset=utf-8" });
+    res.end(JSON.stringify({ error: "Invalid target URL", details: err.message }));
+    return;
+  }
+
+  if (!["http:", "https:"].includes(targetUrl.protocol)) {
+    res.writeHead(400, { "Content-Type": "application/json; charset=utf-8" });
+    res.end(JSON.stringify({ error: "Only HTTP and HTTPS protocols are allowed" }));
+    return;
+  }
+
+  const client = targetUrl.protocol === "https:" ? https : http;
+
+  const forwardHeaders = { ...req.headers };
+  forwardHeaders.host = targetUrl.host;
+  delete forwardHeaders["content-length"];
+
+  const options = {
+    protocol: targetUrl.protocol,
+    hostname: targetUrl.hostname,
+    port: targetUrl.port || (targetUrl.protocol === "https:" ? 443 : 80),
+    path: `${targetUrl.pathname}${targetUrl.search}`,
+    method: req.method,
+    headers: forwardHeaders
+  };
+
+  const proxyReq = client.request(options, (proxyRes) => {
+    const cleanHeaders = sanitizeResponseHeaders(proxyRes.headers);
+    setCorsHeaders(res);
+    res.writeHead(proxyRes.statusCode || 200, cleanHeaders);
+    proxyRes.pipe(res);
   });
 
-  req.pipe(proxyReq);
+  proxyReq.on("error", (err) => {
+    setCorsHeaders(res);
+    if (!res.headersSent) {
+      res.writeHead(502, { "Content-Type": "application/json; charset=utf-8" });
+    }
+    res.end(JSON.stringify({ error: "Upstream request failed", details: err.message }));
+  });
+
+  if (["POST", "PUT", "PATCH", "DELETE"].includes(req.method)) {
+    req.pipe(proxyReq);
+  } else {
+    proxyReq.end();
+  }
+}
+
+const server = http.createServer((req, res) => {
+  setCorsHeaders(res);
+
+  if (req.method === "OPTIONS") {
+    res.writeHead(204);
+    res.end();
+    return;
+  }
+
+  const reqUrl = new URL(req.url, `http://${req.headers.host || "localhost"}`);
+
+  if (reqUrl.pathname === "/health") {
+    res.writeHead(200, { "Content-Type": "text/plain; charset=utf-8" });
+    res.end("OK");
+    return;
+  }
+
+  const target = reqUrl.searchParams.get("url");
+  if (!target) {
+    res.writeHead(200, { "Content-Type": "application/json; charset=utf-8" });
+    res.end(
+      JSON.stringify({
+        service: "Zozen Proxy",
+        status: "running",
+        usage: "/?url=https://example.com"
+      })
+    );
+    return;
+  }
+
+  forwardRequest(target, req, res);
 });
 
-server.listen(PORT, "127.0.0.1", () => {
-  console.log(`Zozen Proxy running at http://127.0.0.1:${PORT}`);
+server.listen(PORT, HOST, () => {
+  console.log(`Zozen Proxy running at http://${HOST}:${PORT}`);
 });

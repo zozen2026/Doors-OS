@@ -407,7 +407,8 @@
 
   <script>
     const ZOZEN_URL = "https://zozen.vercel.app";
-    const PROXY_BASE = "http://127.0.0.1:3099/?url=";
+    // استبدل الرابط أدناه برابط خدمتك الفعلي في Render بعد أن تتحول الحالة إلى Live
+    const PROXY_BASE = "https://اسم-الخدمة.onrender.com/?url=";
 
     const BOLT_SVG = `
       <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -652,12 +653,19 @@
     }
 
     function handleSiteLaunch(item) {
+      if (!item) return;
       if (item.isPaid) return openCheckoutFlow(item.id);
       if (isZozenUrl(item.url)) return openZozenIframe();
       openSiteInIframe(item.url, item.title);
     }
 
-    // فتح المواقع داخل iframe عبر البروكسي المحلي مع إخفاء الرابط
+    function openStoreItemByEncoded(encodedItem) {
+      try {
+        const item = JSON.parse(decodeURIComponent(encodedItem));
+        handleSiteLaunch(item);
+      } catch {}
+    }
+
     function openSiteInIframe(rawUrl, title = "App") {
       const url = normalizeUrl(rawUrl);
       if (!url) return;
@@ -827,9 +835,10 @@
           ? `<span style="width:32px;height:32px;border-radius:8px;background:linear-gradient(135deg,#ea580c,#fb923c);display:grid;place-items:center">${BOLT_SVG}</span>`
           : `<img src="${getSiteFaviconUrl(item.url)}" alt="" style="width:32px;height:32px;object-fit:contain;border-radius:6px" />`;
 
+        const encodedItem = encodeURIComponent(JSON.stringify(item));
         const btnHtml = item.isPaid
           ? `<button class="btn blue" onclick="openCheckoutFlow('${item.id}')">شراء ($${item.price})</button>`
-          : `<button class="btn ok" onclick="handleSiteLaunch(${JSON.stringify(item).replace(/"/g, '&quot;')})">فتح</button>`;
+          : `<button class="btn ok" onclick="openStoreItemByEncoded('${encodedItem}')">فتح</button>`;
 
         return `
           <div class="card" style="flex-direction:row;align-items:center;justify-content:space-between">
