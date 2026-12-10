@@ -299,6 +299,67 @@
       background: var(--store-bg);
     }
 
+    .store-lines-box {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding: 12px;
+      border-radius: 16px;
+      background: rgba(6, 18, 38, 0.58);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(147, 197, 253, 0.25);
+    }
+    .store-choice-line {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      padding-bottom: 8px;
+      border-bottom: 1px dashed rgba(255, 255, 255, 0.16);
+    }
+    .store-choice-line:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+    .store-line-label {
+      font-size: 11px;
+      font-weight: 800;
+      color: #bae6fd;
+      min-width: 78px;
+    }
+    .store-choice-btn {
+      padding: 6px 12px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      background: rgba(255, 255, 255, 0.12);
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 700;
+      transition: all 0.15s ease;
+    }
+    .store-choice-btn:hover {
+      background: rgba(56, 189, 248, 0.28);
+      border-color: #7dd3fc;
+      transform: translateY(-1px);
+    }
+    .store-choice-btn.active {
+      background: #0284c7;
+      border-color: #bae6fd;
+      box-shadow: 0 4px 12px rgba(2, 132, 199, 0.4);
+    }
+
+    .store-inner-drawer {
+      background: rgba(255, 255, 255, 0.96);
+      color: var(--text);
+      border: 2px solid #38bdf8;
+      border-radius: 16px;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      box-shadow: 0 14px 32px rgba(2, 6, 23, 0.35);
+    }
+
     .yt-bar {
       display: flex;
       align-items: center;
@@ -347,7 +408,7 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 16px;
+      padding: 14px;
       border-radius: 18px;
       background: rgba(6, 18, 38, 0.65);
       backdrop-filter: blur(10px);
@@ -801,6 +862,9 @@
     let netLatencyText = "غير مقاس";
     let isScanningNet = false;
     let isScanningBt = false;
+    let storeFilterMode = "all"; // "all" | "mine" | "free" | "paid"
+    let storeInnerBox = null; // { mode, itemId }
+    let blockedDuplicateAttempts = [];
     const PROTECTED_APP_KEYS = new Set(["zozen", "store", "phone"]);
 
     const BOLT_SVG = `
@@ -1317,72 +1381,6 @@
       return /^https?:\/\//i.test(t) ? t : "https://" + t;
     }
 
-    function isYouTubeUrl(url) {
-      try {
-        const host = new URL(normalizeUrl(url)).hostname.replace(/^www\./i, "").toLowerCase();
-        return host === "youtube.com" || host === "m.youtube.com" || host === "youtu.be";
-      } catch {
-        return false;
-      }
-    }
-
-    function getYouTubeEmbedUrl(url) {
-      try {
-        const u = new URL(normalizeUrl(url));
-        const host = u.hostname.replace(/^www\./i, "").toLowerCase();
-        let videoId = "";
-        if (host === "youtu.be") {
-          videoId = u.pathname.replace(/^\/+/, "").split("/")[0] || "";
-        } else if (host === "youtube.com" || host === "m.youtube.com") {
-          if (u.pathname === "/watch") {
-            videoId = u.searchParams.get("v") || "";
-          } else if (u.pathname.startsWith("/shorts/") || u.pathname.startsWith("/embed/")) {
-            videoId = u.pathname.split("/")[2] || "";
-          }
-        }
-        return videoId ? `https://www.youtube.com/embed/${encodeURIComponent(videoId)}` : "";
-      } catch {
-        return "";
-      }
-    }
-
-    function openYouTubePlayerWindow(rawInput = "") {
-      const modal = document.getElementById("windowModal");
-      const content = document.getElementById("winContent");
-      content.classList.remove("store-bg");
-      document.getElementById("winTitle").textContent = "YouTube";
-
-      const directEmbed = getYouTubeEmbedUrl(rawInput);
-      const defaultFeaturedEmbed = "https://www.youtube.com/embed/dQw4w9WgXcQ";
-      const embedSrc = directEmbed || defaultFeaturedEmbed;
-
-      content.innerHTML = `
-        <div class="yt-bar">
-          <input type="text" id="ytVideoInput" value="${escapeHtml(rawInput)}" placeholder="الصق رابط فيديو YouTube أو معرّف الفيديو (ID) هنا..." />
-          <button class="btn ok" onclick="loadYouTubeFromInput()">تشغيل الفيديو</button>
-          <a class="btn blue" href="${escapeHtml(normalizeUrl(rawInput) || "https://www.youtube.com")}" target="_blank" rel="noopener noreferrer">فتح YouTube الكامل</a>
-        </div>
-        <div id="ytPlayerContainer">
-          ${buildIframeHtml(embedSrc, "YouTube Player")}
-        </div>
-      `;
-      modal.classList.add("open");
-    }
-
-    function loadYouTubeFromInput() {
-      const raw = document.getElementById("ytVideoInput")?.value.trim() || "";
-      const idMatch = raw.match(/^[a-zA-Z0-9_-]{6,15}$/);
-      const candidate = idMatch ? `https://youtu.be/${idMatch[0]}` : raw;
-      const embedUrl = getYouTubeEmbedUrl(candidate);
-      if (!embedUrl) {
-        return showToast("أدخل رابط فيديو صحيح أو استخدم زر فتح YouTube الكامل");
-      }
-      const container = document.getElementById("ytPlayerContainer");
-      if (container) {
-        container.innerHTML = buildIframeHtml(embedUrl, "YouTube Video");
-      }
-    }
-
     function isZozenUrl(url) {
       try {
         return new URL(url).origin === new URL(ZOZEN_URL).origin;
@@ -1529,6 +1527,7 @@
     function closeWindow() {
       const content = document.getElementById("winContent");
       const modal = document.getElementById("windowModal");
+      storeInnerBox = null;
       content.classList.remove("store-bg");
       modal.classList.remove("maximized");
       modal.classList.remove("open");
@@ -1589,30 +1588,11 @@
       openFreeAppWindow(item);
     }
 
-    function openCustomOsWindow(item) {
-      if (!item) return;
-      if (item.isPaid) return openCheckoutFlow(item.id);
-      openFreeAppWindow(item);
-    }
-
     function openStoreItemById(linkId) {
       const item = state.store.links.find(l => l.id === linkId);
       if (item) {
         handleSiteLaunch(item);
       }
-    }
-
-    async function openSiteInIframe(rawUrl, title = "App", directEmbed = false) {
-      const url = normalizeUrl(rawUrl);
-      if (!url) return;
-      await detectBestProxy();
-      const modal = document.getElementById("windowModal");
-      const content = document.getElementById("winContent");
-      content.classList.remove("store-bg");
-      document.getElementById("winTitle").textContent = title;
-      const frameSrc = directEmbed ? url : `${activeProxyBase}${encodeURIComponent(url)}`;
-      content.innerHTML = buildIframeHtml(frameSrc, title);
-      modal.classList.add("open");
     }
 
     function openZozenIframe() {
@@ -1690,14 +1670,49 @@
       renderPhoneApp();
     }
 
-    function removeStoreLink(linkId) {
+    function isDuplicateStoreUrl(rawUrl) {
+      const target = normalizeUrl(rawUrl).replace(/\/+$/, "").toLowerCase();
+      if (!target) return false;
+      return (state.store.links || []).some(
+        item => normalizeUrl(item.url).replace(/\/+$/, "").toLowerCase() === target
+      );
+    }
+
+    async function removeStoreLink(linkId) {
       const target = state.store.links.find(l => l.id === linkId);
+      if (!target) return;
       if (isProtectedApp(target)) {
         return showToast("لا يمكن حذف Zozen أو Zozen Store أو Phone من النظام");
       }
+
+      const confirmed = window.confirm(
+        `هل أنت متأكد من حذف "${target.title}" (${target.url}) من المتجر؟`
+      );
+      if (!confirmed) return;
+
+      if (target.supabaseId) {
+        try {
+          await fetch(
+            `${SUPABASE_REST_URL}/apps_zozen_store?id=eq.${encodeURIComponent(target.supabaseId)}`,
+            {
+              method: "DELETE",
+              headers: {
+                "apikey": SUPABASE_ANON_KEY,
+                "Authorization": `Bearer ${SUPABASE_ANON_KEY}`
+              }
+            }
+          );
+        } catch {}
+      }
+
+      if (storeInnerBox?.itemId === linkId) {
+        storeInnerBox = null;
+      }
+
       state.store.links = state.store.links.filter(l => l.id !== linkId);
       saveState();
       renderStoreApp(false);
+      showToast(`تم حذف "${target.title}" من المتجر`);
     }
 
     async function uploadLinkToSupabase(payload) {
@@ -1734,17 +1749,26 @@
         const rows = await response.json();
         if (!Array.isArray(rows) || !rows.length) return;
 
-        const existingUrls = new Set(
-          state.store.links.map(l => normalizeUrl(l.url).toLowerCase())
-        );
-
-        let added = false;
+        let changed = false;
         rows.forEach(row => {
           const normUrl = normalizeUrl(row.app_url || row.url || "");
-          if (!normUrl || existingUrls.has(normUrl.toLowerCase())) return;
-          existingUrls.add(normUrl.toLowerCase());
+          if (!normUrl) return;
+          const cleanNorm = normUrl.replace(/\/+$/, "").toLowerCase();
+
+          const existing = state.store.links.find(
+            l => normalizeUrl(l.url).replace(/\/+$/, "").toLowerCase() === cleanNorm
+          );
+          if (existing) {
+            if (row.id && !existing.supabaseId) {
+              existing.supabaseId = row.id;
+              changed = true;
+            }
+            return;
+          }
+
           state.store.links.push({
             id: "sb-" + (row.id || Date.now() + Math.random()),
+            supabaseId: row.id || null,
             title: row.title || "تطبيق",
             url: normUrl,
             iconType: "favicon",
@@ -1753,14 +1777,160 @@
             owner: row.owner || "Zozen Store",
             ownerCard: row.owner_card || "4532 •••• •••• 9000"
           });
-          added = true;
+          changed = true;
         });
 
-        if (added) {
+        if (changed) {
           saveState();
           renderStoreApp(false);
         }
       } catch {}
+    }
+
+    function setStoreFilter(mode) {
+      storeFilterMode = mode;
+      renderStoreApp(false);
+    }
+
+    function openStoreInnerBox(mode, itemId = null) {
+      storeInnerBox = { mode, itemId };
+      renderStoreApp(false);
+    }
+
+    function closeStoreInnerBox() {
+      storeInnerBox = null;
+      renderStoreApp(false);
+    }
+
+    function exportStoreLinksJson() {
+      const blob = new Blob([JSON.stringify(state.store.links, null, 2)], { type: "application/json;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "Zozen_Store_Links.json";
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast("تم تصدير قائمة مواقع المتجر");
+    }
+
+    function renderStoreInnerBoxHtml() {
+      if (!storeInnerBox) return "";
+      const curUser = state.store.currentUser;
+      const mySites = state.store.links.filter(
+        l => curUser && String(l.owner || "").toLowerCase() === curUser.username.toLowerCase()
+      );
+
+      if (storeInnerBox.mode === "site_details") {
+        const item = state.store.links.find(l => l.id === storeInnerBox.itemId);
+        if (!item) return "";
+        const isMine = curUser && String(item.owner || "").toLowerCase() === curUser.username.toLowerCase();
+        const protectedItem = isProtectedApp(item);
+
+        return `
+          <div class="store-inner-drawer">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+              <strong>بطاقة الموقع داخل المتجر: ${escapeHtml(item.title)}</strong>
+              <button class="btn secondary" onclick="closeStoreInnerBox()">إغلاق الصندوق</button>
+            </div>
+            <div style="font-size:12px;color:var(--muted);line-height:1.7">
+              <div>الرابط: <strong style="direction:ltr;display:inline-block">${escapeHtml(item.url)}</strong></div>
+              <div>الحساب الرافع: <strong>${escapeHtml(item.owner || "System")}</strong> ${isMine ? "(حسابك الحالي)" : ""}</div>
+              <div>النوع: <strong>${item.isPaid ? `مدفوع ($${Number(item.price) || 0})` : "مجاني"}</strong></div>
+              <div>حالة التكرار: <strong>محمي من الرفع المكرر لأي حساب</strong></div>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap">
+              ${item.isPaid
+                ? `<button class="btn blue" onclick="openCheckoutFlow('${escapeHtml(item.id)}')">شراء ($${Number(item.price) || 0})</button>`
+                : `<button class="btn ok" onclick="openStoreItemById('${escapeHtml(item.id)}')">فتح الموقع</button>`}
+              ${protectedItem
+                ? `<span class="status-pill">تطبيق نظام محمي</span>`
+                : `<button class="btn danger" onclick="removeStoreLink('${escapeHtml(item.id)}')">حذف مع تأكيد</button>`}
+            </div>
+          </div>
+        `;
+      }
+
+      if (storeInnerBox.mode === "my_uploads") {
+        const rowsHtml = !curUser
+          ? `<div style="font-size:12px;color:var(--muted)">سجّل الدخول في المتجر أولاً لعرض المواقع المرفوعة على حسابك.</div>`
+          : (mySites.length
+              ? mySites.map(s => `
+                  <div class="net-row">
+                    <div>
+                      <strong>${escapeHtml(s.title)}</strong>
+                      <div style="font-size:11px;color:var(--muted)">${escapeHtml(s.url)}</div>
+                    </div>
+                    <div style="display:flex;gap:6px">
+                      <button class="btn ok" onclick="openStoreItemById('${escapeHtml(s.id)}')">فتح</button>
+                      ${!isProtectedApp(s) ? `<button class="btn danger" onclick="removeStoreLink('${escapeHtml(s.id)}')">حذف</button>` : ""}
+                    </div>
+                  </div>
+                `).join("")
+              : `<div style="font-size:12px;color:var(--muted)">لم تقم برفع أي مواقع على حساب <strong>${escapeHtml(curUser.username)}</strong> بعد.</div>`);
+
+        return `
+          <div class="store-inner-drawer">
+            <div style="display:flex;justify-content:space-between;align-items:center">
+              <strong>مواقع رفعتها (${curUser ? escapeHtml(curUser.username) : "غير مسجل"})</strong>
+              <button class="btn secondary" onclick="closeStoreInnerBox()">إغلاق</button>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:8px">${rowsHtml}</div>
+          </div>
+        `;
+      }
+
+      if (storeInnerBox.mode === "duplicates") {
+        const dupHtml = blockedDuplicateAttempts.length
+          ? blockedDuplicateAttempts.slice().reverse().map(d => `
+              <div class="net-row">
+                <div>
+                  <strong>${escapeHtml(d.url)}</strong>
+                  <div style="font-size:11px;color:var(--muted)">محاولة بواسطة: ${escapeHtml(d.user)} — ${escapeHtml(d.time)}</div>
+                </div>
+                <span class="status-pill off">مرفوض (مكرر)</span>
+              </div>
+            `).join("")
+          : `<div style="font-size:12px;color:var(--muted)">أي موقع مرفوع مسبقاً يُمنع رفعه مرة ثانية تلقائياً سواء من نفس الحساب أو من حساب آخر.</div>`;
+
+        return `
+          <div class="store-inner-drawer">
+            <div style="display:flex;justify-content:space-between;align-items:center">
+              <strong>سجل منع المواقع المكررة</strong>
+              <button class="btn secondary" onclick="closeStoreInnerBox()">إغلاق</button>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:8px">${dupHtml}</div>
+          </div>
+        `;
+      }
+
+      if (storeInnerBox.mode === "protected_info") {
+        const protList = state.store.links.filter(isProtectedApp).map(p => `
+          <div class="net-row">
+            <strong>${escapeHtml(p.title)}</strong>
+            <span class="status-pill on">محمي من الحذف</span>
+          </div>
+        `).join("");
+
+        return `
+          <div class="store-inner-drawer">
+            <div style="display:flex;justify-content:space-between;align-items:center">
+              <strong>تطبيقات النظام المحمية</strong>
+              <button class="btn secondary" onclick="closeStoreInnerBox()">إغلاق</button>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:8px">${protList}</div>
+          </div>
+        `;
+      }
+
+      return `
+        <div class="store-inner-drawer">
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <strong>معلومات المتجر السريعة</strong>
+            <button class="btn secondary" onclick="closeStoreInnerBox()">إغلاق</button>
+          </div>
+          <div style="font-size:12px;color:var(--muted)">إجمالي المواقع في المتجر: <strong>${state.store.links.length}</strong> | المواقع المرفوعة على حسابك: <strong>${mySites.length}</strong></div>
+        </div>
+      `;
     }
 
     function renderStoreApp(shouldSync = true) {
@@ -1790,9 +1960,9 @@
           </div>
         `
         : `
-          <div class="card">
+          <div class="card" id="storeUploadCard">
             <div style="display:flex;justify-content:space-between;align-items:center">
-              <strong>${escapeHtml(curUser.username)}</strong>
+              <strong>الحساب: ${escapeHtml(curUser.username)}</strong>
               <button class="btn secondary" onclick="storeLogout()">خروج</button>
             </div>
             <div class="grid-2">
@@ -1819,37 +1989,76 @@
           </div>
         `;
 
-      const listHtml = state.store.links.map(item => {
-        const isZozen = isZozenUrl(item.url);
-        const protectedItem = isProtectedApp(item);
-        const iconHtml = isZozen
-          ? `<span style="width:34px;height:34px;border-radius:9px;background:linear-gradient(145deg,#f97316,#ea580c);display:grid;place-items:center">${BOLT_SVG}</span>`
-          : `<img src="${getSiteFaviconUrl(item.url)}" alt="" style="width:32px;height:32px;object-fit:contain;border-radius:6px" />`;
+      const filteredLinks = state.store.links.filter(item => {
+        if (storeFilterMode === "mine") {
+          return curUser && String(item.owner || "").toLowerCase() === curUser.username.toLowerCase();
+        }
+        if (storeFilterMode === "free") return !item.isPaid;
+        if (storeFilterMode === "paid") return Boolean(item.isPaid);
+        return true;
+      });
 
-        const actionBtn = item.isPaid
-          ? `<button class="btn blue" onclick="openCheckoutFlow('${escapeHtml(item.id)}')">شراء ($${Number(item.price) || 0})</button>`
-          : `<button class="btn ok" onclick="openStoreItemById('${escapeHtml(item.id)}')">فتح</button>`;
+      const listHtml = filteredLinks.length
+        ? filteredLinks.map(item => {
+            const isZozen = isZozenUrl(item.url);
+            const protectedItem = isProtectedApp(item);
+            const iconHtml = isZozen
+              ? `<span style="width:34px;height:34px;border-radius:9px;background:linear-gradient(145deg,#f97316,#ea580c);display:grid;place-items:center">${BOLT_SVG}</span>`
+              : `<img src="${getSiteFaviconUrl(item.url)}" alt="" style="width:32px;height:32px;object-fit:contain;border-radius:6px" />`;
 
-        const deleteBtn = protectedItem
-          ? `<span style="font-size:11px;color:var(--muted);font-weight:700">محمي</span>`
-          : `<button class="btn danger" onclick="removeStoreLink('${escapeHtml(item.id)}')">حذف</button>`;
+            const actionBtn = item.isPaid
+              ? `<button class="btn blue" onclick="openCheckoutFlow('${escapeHtml(item.id)}')">شراء ($${Number(item.price) || 0})</button>`
+              : `<button class="btn ok" onclick="openStoreItemById('${escapeHtml(item.id)}')">فتح</button>`;
 
-        return `
-          <div class="card" style="flex-direction:row;align-items:center;justify-content:space-between;gap:8px">
-            <div style="display:flex;align-items:center;gap:10px">
-              ${iconHtml}
-              <strong>${escapeHtml(item.title)}</strong>
-            </div>
-            <div style="display:flex;align-items:center;gap:6px">
-              ${actionBtn}
-              ${deleteBtn}
-            </div>
-          </div>
-        `;
-      }).join("");
+            const deleteBtn = protectedItem
+              ? `<span style="font-size:11px;color:var(--muted);font-weight:700">محمي</span>`
+              : `<button class="btn danger" onclick="removeStoreLink('${escapeHtml(item.id)}')">حذف</button>`;
+
+            return `
+              <div class="card" style="flex-direction:row;align-items:center;justify-content:space-between;gap:8px;cursor:pointer" onclick="if(!event.target.closest('button'))openStoreInnerBox('site_details','${escapeHtml(item.id)}')">
+                <div style="display:flex;align-items:center;gap:10px">
+                  ${iconHtml}
+                  <div>
+                    <strong>${escapeHtml(item.title)}</strong>
+                    <div style="font-size:11px;color:var(--muted)">الحساب: ${escapeHtml(item.owner || "System")}</div>
+                  </div>
+                </div>
+                <div style="display:flex;align-items:center;gap:6px">
+                  ${actionBtn}
+                  ${deleteBtn}
+                </div>
+              </div>
+            `;
+          }).join("")
+        : `<div class="card"><span style="font-size:12.5px;color:var(--muted)">لا توجد مواقع مطابقة لهذا الاختيار حالياً.</span></div>`;
 
       content.innerHTML = `
-        <div class="store-hero-mark" aria-label="شعار Zozen Store علامة سوق مع مثلث أبيض على خلفية زرقاء غامقة">${getStoreLogoSvg(76)}</div>
+        <div class="store-hero-mark" aria-label="شعار Zozen Store علامة سوق مع مثلث أبيض على خلفية زرقاء غامقة">${getStoreLogoSvg(72)}</div>
+
+        <div class="store-lines-box">
+          <div class="store-choice-line">
+            <span class="store-line-label">الخط 1:</span>
+            <button type="button" class="store-choice-btn ${storeFilterMode === "all" ? "active" : ""}" onclick="setStoreFilter('all')">الكل</button>
+            <button type="button" class="store-choice-btn ${storeFilterMode === "mine" ? "active" : ""}" onclick="setStoreFilter('mine');openStoreInnerBox('my_uploads')">مواقع رفعتها</button>
+            <button type="button" class="store-choice-btn ${storeFilterMode === "free" ? "active" : ""}" onclick="setStoreFilter('free')">مجاني</button>
+            <button type="button" class="store-choice-btn ${storeFilterMode === "paid" ? "active" : ""}" onclick="setStoreFilter('paid')">مدفوع</button>
+          </div>
+          <div class="store-choice-line">
+            <span class="store-line-label">الخط 2:</span>
+            <button type="button" class="store-choice-btn" onclick="openStoreInnerBox('my_uploads')">مواقع الحساب</button>
+            <button type="button" class="store-choice-btn" onclick="openStoreInnerBox('duplicates')">منع التكرار</button>
+            <button type="button" class="store-choice-btn" onclick="syncLinksFromSupabase().then(()=>showToast('تم تحديث القائمة من السحابة'))">مزامنة السحابة</button>
+          </div>
+          <div class="store-choice-line">
+            <span class="store-line-label">الخط 3:</span>
+            <button type="button" class="store-choice-btn" onclick="document.getElementById('storeUploadCard')?.scrollIntoView({behavior:'smooth'})">رفع موقع</button>
+            <button type="button" class="store-choice-btn" onclick="openStoreInnerBox('protected_info')">المحميات</button>
+            <button type="button" class="store-choice-btn" onclick="exportStoreLinksJson()">تصدير JSON</button>
+          </div>
+        </div>
+
+        ${renderStoreInnerBoxHtml()}
+
         <div class="card">
           <div class="grid-2">
             <label>خلفية المتجر الجاهزة
@@ -1926,10 +2135,20 @@
       const ownerCard = (document.getElementById("storeOwnerCard")?.value || "").trim() || "4532 •••• •••• 9000";
       if (!title || !url) return showToast("أدخل الاسم والرابط");
 
+      await syncLinksFromSupabase();
+      if (isDuplicateStoreUrl(url)) {
+        blockedDuplicateAttempts.push({
+          url,
+          user: state.store.currentUser.username,
+          time: new Date().toLocaleTimeString("ar-IQ")
+        });
+        return showToast("هذا الموقع مرفوع مسبقاً في المتجر ولا يمكن رفعه مرة ثانية");
+      }
+
       showToast("جاري رفع الرابط إلى apps_zozen_store...");
 
       try {
-        await uploadLinkToSupabase({
+        const createdRows = await uploadLinkToSupabase({
           title,
           app_url: url,
           is_paid: isPaid,
@@ -1938,8 +2157,11 @@
           owner_card: ownerCard
         });
 
+        const createdId = Array.isArray(createdRows) && createdRows[0]?.id ? createdRows[0].id : null;
+
         state.store.links.push({
           id: "st-" + Date.now(),
+          supabaseId: createdId,
           title,
           url,
           iconType: "favicon",
@@ -1950,8 +2172,16 @@
         });
         saveState();
         renderStoreApp(false);
-        showToast("تم رفع الرابط إلى جدول apps_zozen_store بنجاح");
+        showToast("تم رفع الموقع وحفظه على حسابك بنجاح");
       } catch (err) {
+        if (String(err.message || "").includes("23505")) {
+          blockedDuplicateAttempts.push({
+            url,
+            user: state.store.currentUser.username,
+            time: new Date().toLocaleTimeString("ar-IQ")
+          });
+          return showToast("هذا الموقع مرفوع مسبقاً في المتجر ولا يمكن رفعه مرة ثانية");
+        }
         showToast(`تعذر الرفع إلى قاعدة البيانات: ${err.message}`);
       }
     }
