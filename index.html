@@ -365,6 +365,41 @@
       background: var(--store-bg);
     }
 
+    .view-mode-picker {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 8px;
+    }
+    .view-mode-card {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1.5px solid #cbd5e1;
+      background: #ffffff;
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 700;
+      text-align: right;
+      transition: all 0.15s ease;
+    }
+    .view-mode-card:hover {
+      border-color: #0d9488;
+      background: #f0fdfa;
+    }
+    .view-mode-card.active {
+      border-color: #0d9488;
+      background: #ccfbf1;
+      box-shadow: 0 4px 12px rgba(13, 148, 136, 0.18);
+    }
+    .browser-badges-pair {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
     .store-search-bar {
       display: flex;
       align-items: center;
@@ -948,6 +983,7 @@
     let isSearchingSupabase = false;
     let desktopSortMode = "default"; // "default" | "name_asc" | "name_desc"
     let contextTargetItem = null;
+    let selectedUploadViewMode = "iframe"; // "iframe" | "browser"
     const PROTECTED_APP_KEYS = new Set(["zozen", "store", "phone"]);
 
     const BOLT_SVG = `
@@ -961,6 +997,47 @@
         <path d="M13 2L4 14H11L10 22L20 10H13L13 2Z" fill="url(#boltGrad)" stroke="#ffffff" stroke-width="0.6" stroke-linejoin="round"/>
       </svg>
     `;
+
+    function getIframeLogoSvg(size = 22) {
+      return `
+        <svg width="${size}" height="${size}" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect x="2" y="4" width="24" height="20" rx="5" fill="#0f766e" stroke="#99f6e4" stroke-width="1.3"/>
+          <rect x="2" y="4" width="24" height="5.5" rx="4" fill="#14b8a6"/>
+          <circle cx="5.5" cy="6.8" r="1" fill="#ffffff"/>
+          <circle cx="8.5" cy="6.8" r="1" fill="#ffffff"/>
+          <path d="M9.5 14L6.5 17L9.5 20M18.5 14L21.5 17L18.5 20M15.3 13L12.7 21" stroke="#f0fdfa" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      `;
+    }
+
+    function getEdgeLogoSvg(size = 20) {
+      return `
+        <svg width="${size}" height="${size}" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="edgeGrad" x1="3" y1="4" x2="25" y2="24" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#0078d4"/>
+              <stop offset="55%" stop-color="#00b4d8"/>
+              <stop offset="100%" stop-color="#38bdf8"/>
+            </linearGradient>
+          </defs>
+          <circle cx="14" cy="14" r="11" fill="url(#edgeGrad)"/>
+          <path d="M7.5 15.5C7.5 10.8 11.4 7.5 16.5 7.5C20.2 7.5 22.8 9.8 22.8 12.6C22.8 14.9 20.9 16.4 18.2 16.4C15.8 16.4 14.1 15 14.1 13.2C14.1 11.7 15.3 10.7 16.8 10.7" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round"/>
+          <path d="M6.5 16.5C8.2 20.5 12.2 22.5 16.8 22.2C19.8 22 22.2 20.6 23.4 18.8" stroke="#e0f2fe" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+      `;
+    }
+
+    function getChromeLogoSvg(size = 20) {
+      return `
+        <svg width="${size}" height="${size}" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="14" cy="14" r="11" fill="#ffffff" stroke="#cbd5e1" stroke-width="1"/>
+          <path d="M14 3A11 11 0 0 1 23.5 8.5H14V3Z" fill="#ef4444"/>
+          <path d="M23.5 8.5A11 11 0 0 1 14 25L18.7 16.8L23.5 8.5Z" fill="#facc15"/>
+          <path d="M14 25A11 11 0 0 1 4.5 8.5L9.3 16.8L14 25Z" fill="#22c55e"/>
+          <circle cx="14" cy="14" r="4.6" fill="#3b82f6" stroke="#ffffff" stroke-width="1.6"/>
+        </svg>
+      `;
+    }
 
     function getStoreLogoSvg(size = 34) {
       return `
@@ -1080,26 +1157,26 @@
 
     const DEFAULT_DESKTOP_ITEMS = [
       { id: "d-15", title: "تثبيت النظام واختيار القرص", appKey: "install", iconType: "doors_install" },
-      { id: "d-1", title: "Doors Code", url: "https://code.visualstudio.com", iconType: "favicon", isPaid: false, price: 0, owner: "System", ownerCard: "4532 •••• •••• 1001" },
-      { id: "d-2", title: "GitHub", url: "https://github.com", customWindow: true, embedUrl: "", iconType: "favicon", isPaid: false, price: 0, owner: "System", ownerCard: "4532 •••• •••• 1002" },
-      { id: "d-3", title: "app.js", url: "https://nodejs.org", iconType: "favicon", isPaid: false, price: 0, owner: "System", ownerCard: "4532 •••• •••• 1003" },
-      { id: "d-4", title: "Zeno Studio", url: "https://studio.firebase.google.com", iconType: "favicon", isPaid: false, price: 0, owner: "System", ownerCard: "4532 •••• •••• 1004" },
-      { id: "d-5", title: "Microsoft Bing Search", url: "https://www.bing.com", iconType: "favicon", isPaid: false, price: 0, owner: "System", ownerCard: "4532 •••• •••• 1005" },
+      { id: "d-1", title: "Doors Code", url: "https://code.visualstudio.com", viewMode: "iframe", iconType: "favicon", isPaid: false, price: 0, owner: "System", ownerCard: "4532 •••• •••• 1001" },
+      { id: "d-2", title: "GitHub", url: "https://github.com", viewMode: "browser", customWindow: true, embedUrl: "", iconType: "favicon", isPaid: false, price: 0, owner: "System", ownerCard: "4532 •••• •••• 1002" },
+      { id: "d-3", title: "app.js", url: "https://nodejs.org", viewMode: "iframe", iconType: "favicon", isPaid: false, price: 0, owner: "System", ownerCard: "4532 •••• •••• 1003" },
+      { id: "d-4", title: "Zeno Studio", url: "https://studio.firebase.google.com", viewMode: "iframe", iconType: "favicon", isPaid: false, price: 0, owner: "System", ownerCard: "4532 •••• •••• 1004" },
+      { id: "d-5", title: "Microsoft Bing Search", url: "https://www.bing.com", viewMode: "iframe", iconType: "favicon", isPaid: false, price: 0, owner: "System", ownerCard: "4532 •••• •••• 1005" },
       { id: "d-6", title: "NC Phone", appKey: "phone", iconType: "nc_phone", protectedApp: true },
-      { id: "d-7", title: "Google Chrome", url: "https://www.google.com", iconType: "favicon", isPaid: false, price: 0, owner: "System", ownerCard: "4532 •••• •••• 1006" },
-      { id: "d-8", title: "Supabase", url: "https://supabase.com", iconType: "favicon", isPaid: false, price: 0, owner: "System", ownerCard: "4532 •••• •••• 1007" },
+      { id: "d-7", title: "Google Chrome", url: "https://www.google.com", viewMode: "iframe", iconType: "favicon", isPaid: false, price: 0, owner: "System", ownerCard: "4532 •••• •••• 1006" },
+      { id: "d-8", title: "Supabase", url: "https://supabase.com", viewMode: "browser", iconType: "favicon", isPaid: false, price: 0, owner: "System", ownerCard: "4532 •••• •••• 1007" },
       { id: "d-9", title: "Zozen Store", appKey: "store", iconType: "zozen_store", protectedApp: true },
-      { id: "d-10", title: "Google Play Console", url: "https://play.google.com/console", iconType: "favicon", isPaid: false, price: 0, owner: "System", ownerCard: "4532 •••• •••• 1008" },
-      { id: "d-11", title: "Zozen", url: ZOZEN_URL, iconType: "zozen_bolt", isPaid: false, price: 0, owner: "Zozen", ownerCard: "4532 •••• •••• 8819", protectedApp: true },
-      { id: "d-12", title: "Google Gmail", url: "https://mail.google.com", iconType: "favicon", isPaid: false, price: 0, owner: "System", ownerCard: "4532 •••• •••• 1009" },
-      { id: "d-13", title: "YouTube", url: "https://www.youtube.com", iconType: "favicon", isPaid: false, price: 0, owner: "System", ownerCard: "4532 •••• •••• 1010" },
+      { id: "d-10", title: "Google Play Console", url: "https://play.google.com/console", viewMode: "browser", iconType: "favicon", isPaid: false, price: 0, owner: "System", ownerCard: "4532 •••• •••• 1008" },
+      { id: "d-11", title: "Zozen", url: ZOZEN_URL, viewMode: "iframe", iconType: "zozen_bolt", isPaid: false, price: 0, owner: "Zozen", ownerCard: "4532 •••• •••• 8819", protectedApp: true },
+      { id: "d-12", title: "Google Gmail", url: "https://mail.google.com", viewMode: "browser", iconType: "favicon", isPaid: false, price: 0, owner: "System", ownerCard: "4532 •••• •••• 1009" },
+      { id: "d-13", title: "YouTube", url: "https://www.youtube.com", viewMode: "browser", iconType: "favicon", isPaid: false, price: 0, owner: "System", ownerCard: "4532 •••• •••• 1010" },
       { id: "d-14", title: "Settings", appKey: "settings", iconType: "settings_svg" },
-      { id: "d-16", title: "Poki Games", url: "https://poki.com", iconType: "favicon", isPaid: false, price: 0, owner: "Games", ownerCard: "4532 •••• •••• 2001" },
-      { id: "d-17", title: "CrazyGames", url: "https://www.crazygames.com", iconType: "favicon", isPaid: false, price: 0, owner: "Games", ownerCard: "4532 •••• •••• 2002" },
-      { id: "d-18", title: "Chess.com", url: "https://www.chess.com", iconType: "favicon", isPaid: false, price: 0, owner: "Games", ownerCard: "4532 •••• •••• 2003" },
-      { id: "d-19", title: "2048 Game", url: "https://play2048.co", iconType: "favicon", isPaid: false, price: 0, owner: "Games", ownerCard: "4532 •••• •••• 2004" },
-      { id: "d-20", title: "MDN Web Docs", url: "https://developer.mozilla.org", iconType: "favicon", isPaid: false, price: 0, owner: "System", ownerCard: "4532 •••• •••• 2005" },
-      { id: "d-21", title: "Canva", url: "https://www.canva.com", iconType: "favicon", isPaid: false, price: 0, owner: "System", ownerCard: "4532 •••• •••• 2006" }
+      { id: "d-16", title: "Poki Games", url: "https://poki.com", viewMode: "iframe", iconType: "favicon", isPaid: false, price: 0, owner: "Games", ownerCard: "4532 •••• •••• 2001" },
+      { id: "d-17", title: "CrazyGames", url: "https://www.crazygames.com", viewMode: "iframe", iconType: "favicon", isPaid: false, price: 0, owner: "Games", ownerCard: "4532 •••• •••• 2002" },
+      { id: "d-18", title: "Chess.com", url: "https://www.chess.com", viewMode: "iframe", iconType: "favicon", isPaid: false, price: 0, owner: "Games", ownerCard: "4532 •••• •••• 2003" },
+      { id: "d-19", title: "2048 Game", url: "https://play2048.co", viewMode: "iframe", iconType: "favicon", isPaid: false, price: 0, owner: "Games", ownerCard: "4532 •••• •••• 2004" },
+      { id: "d-20", title: "MDN Web Docs", url: "https://developer.mozilla.org", viewMode: "iframe", iconType: "favicon", isPaid: false, price: 0, owner: "System", ownerCard: "4532 •••• •••• 2005" },
+      { id: "d-21", title: "Canva", url: "https://www.canva.com", viewMode: "iframe", iconType: "favicon", isPaid: false, price: 0, owner: "System", ownerCard: "4532 •••• •••• 2006" }
     ];
 
     const BACKGROUNDS = [
@@ -1209,8 +1286,8 @@
                 return { ...def, url: "https://www.youtube.com", embedUrl: "", directEmbed: false };
               }
               return def
-                ? { ...def, ...item, customWindow: def.customWindow ?? item.customWindow, embedUrl: item.embedUrl || def.embedUrl || "" }
-                : item;
+                ? { ...def, ...item, viewMode: item.viewMode || def.viewMode || "iframe", customWindow: def.customWindow ?? item.customWindow, embedUrl: item.embedUrl || def.embedUrl || "" }
+                : { ...item, viewMode: item.viewMode || "iframe" };
             })
           : DEFAULT_STATE.store.links;
 
@@ -1503,7 +1580,7 @@
         const titleLower = String(item.title || "").toLowerCase();
         const isExternalStorePage =
           host.includes("apps.microsoft.com") ||
-          host.includes("microsoft.com") && parsed.pathname.toLowerCase().includes("/p/") ||
+          (host.includes("microsoft.com") && parsed.pathname.toLowerCase().includes("/p/")) ||
           host.includes("play.google.com");
 
         if (isExternalStorePage) {
@@ -1818,10 +1895,10 @@
       const dock = document.getElementById("dockChips");
       dock.innerHTML = `
         <button class="dock-chip" onclick="openDualBootInstaller()">${DOORS_INSTALL_ICON_SVG} تثبيت النظام</button>
-        <button class="dock-chip" onclick="handleSiteLaunch({ title: 'Doors Code', url: 'https://code.visualstudio.com', isPaid: false })">&lt;/&gt; Doors Code</button>
-        <button class="dock-chip" onclick="handleSiteLaunch({ title: 'Zeno Studio', url: 'https://studio.firebase.google.com', isPaid: false })">Zeno Studio</button>
-        <button class="dock-chip" onclick="handleSiteLaunch({ title: 'Google Chrome', url: 'https://www.google.com', isPaid: false })">Google Chrome</button>
-        <button class="dock-chip" onclick="handleSiteLaunch({ title: 'Search', url: 'https://www.bing.com', isPaid: false })">Search</button>
+        <button class="dock-chip" onclick="handleSiteLaunch({ title: 'Doors Code', url: 'https://code.visualstudio.com', viewMode: 'iframe', isPaid: false })">&lt;/&gt; Doors Code</button>
+        <button class="dock-chip" onclick="handleSiteLaunch({ title: 'Zeno Studio', url: 'https://studio.firebase.google.com', viewMode: 'iframe', isPaid: false })">Zeno Studio</button>
+        <button class="dock-chip" onclick="handleSiteLaunch({ title: 'Google Chrome', url: 'https://www.google.com', viewMode: 'iframe', isPaid: false })">Google Chrome</button>
+        <button class="dock-chip" onclick="handleSiteLaunch({ title: 'Search', url: 'https://www.bing.com', viewMode: 'iframe', isPaid: false })">Search</button>
         <button class="dock-chip active-store" onclick="openApp('store')">${getStoreLogoSvg(18)} Zozen Store</button>
         <button class="dock-chip" onclick="openApp('settings')">Settings</button>
       `;
@@ -1883,43 +1960,7 @@
       modal.classList.remove("open");
     }
 
-    function openFreeAppWindow(item) {
-      const url = resolveLaunchTargetUrl(item);
-      if (!url) return;
-
-      const features = [
-        "popup=yes",
-        "location=no",
-        "toolbar=no",
-        "menubar=no",
-        "status=no",
-        "scrollbars=yes",
-        "resizable=yes",
-        "width=1120",
-        "height=740"
-      ].join(",");
-
-      const popupWin = window.open(url, "_blank", features);
-
-      if (!popupWin) {
-        const modal = document.getElementById("windowModal");
-        const content = document.getElementById("winContent");
-        if (modal && content) {
-          content.classList.remove("store-bg");
-          document.getElementById("winTitle").textContent = item.title || "App";
-          content.innerHTML = buildIframeHtml(url, item.title || "App");
-          modal.classList.add("open");
-        }
-        showToast("تم فتح التطبيق داخل نافذة النظام (إذا حجب المتصفح النافذة المنبثقة)");
-        return;
-      }
-
-      try {
-        popupWin.focus();
-      } catch {}
-    }
-
-    function openPaidAppIframe(item) {
+    function openInIframeWindow(item) {
       const url = resolveLaunchTargetUrl(item);
       if (!url) return;
       const modal = document.getElementById("windowModal");
@@ -1928,6 +1969,48 @@
       document.getElementById("winTitle").textContent = item.title || "App";
       content.innerHTML = buildIframeHtml(url, item.title || "App");
       modal.classList.add("open");
+    }
+
+    function openInExternalBrowserWindow(item) {
+      const url = resolveLaunchTargetUrl(item);
+      if (!url) return;
+
+      const features = [
+        "popup=yes",
+        "location=yes",
+        "toolbar=yes",
+        "menubar=yes",
+        "status=yes",
+        "scrollbars=yes",
+        "resizable=yes",
+        "width=1140",
+        "height=760"
+      ].join(",");
+
+      const popupWin = window.open(url, "_blank", features);
+
+      if (!popupWin) {
+        openInIframeWindow(item);
+        showToast("تم الفتح داخل iframe لأن المتصفح حجب النافذة المستقلة");
+        return;
+      }
+
+      try {
+        popupWin.focus();
+      } catch {}
+    }
+
+    function openFreeAppWindow(item) {
+      const mode = item?.viewMode === "browser" ? "browser" : "iframe";
+      if (mode === "browser") {
+        openInExternalBrowserWindow(item);
+      } else {
+        openInIframeWindow(item);
+      }
+    }
+
+    function openPaidAppIframe(item) {
+      openInIframeWindow(item);
     }
 
     function handleSiteLaunch(item) {
@@ -1939,14 +2022,15 @@
     }
 
     function openStoreItemById(linkId) {
-      const item = state.store.links.find(l => l.id === linkId);
+      const item = state.store.links.find(l => l.id === linkId) ||
+                   (supabaseSearchResults || []).find(l => l.id === linkId);
       if (item) {
         handleSiteLaunch(item);
       }
     }
 
     function openZozenIframe() {
-      openFreeAppWindow({ title: "Zozen", url: ZOZEN_URL, isPaid: false });
+      openInIframeWindow({ title: "Zozen", url: ZOZEN_URL, viewMode: "iframe", isPaid: false });
     }
 
     function openApp(appKey) {
@@ -2111,6 +2195,7 @@
             title: row.title || "تطبيق",
             url: normUrl || ZOZEN_URL,
             launchUrl: normalizeUrl(row.launch_url || row.play_url || ""),
+            viewMode: row.view_mode === "browser" ? "browser" : "iframe",
             iconType: "favicon",
             isPaid: Boolean(row.is_paid),
             price: Number(row.price) || 0,
@@ -2213,6 +2298,7 @@
             title: row.title || "تطبيق",
             url: normUrl,
             launchUrl: normalizeUrl(row.launch_url || row.play_url || ""),
+            viewMode: row.view_mode === "browser" ? "browser" : "iframe",
             iconType: "favicon",
             isPaid: Boolean(row.is_paid),
             price: Number(row.price) || 0,
@@ -2255,6 +2341,14 @@
       showToast("تم تصدير قائمة مواقع المتجر");
     }
 
+    function selectUploadViewMode(mode) {
+      selectedUploadViewMode = mode === "browser" ? "browser" : "iframe";
+      const iframeCard = document.getElementById("viewModeIframeCard");
+      const browserCard = document.getElementById("viewModeBrowserCard");
+      if (iframeCard) iframeCard.classList.toggle("active", selectedUploadViewMode === "iframe");
+      if (browserCard) browserCard.classList.toggle("active", selectedUploadViewMode === "browser");
+    }
+
     function renderStoreInnerBoxHtml() {
       if (!storeInnerBox) return "";
       const curUser = state.store.currentUser;
@@ -2270,6 +2364,7 @@
         const protectedItem = isProtectedApp(item);
         const uninstalled = !protectedItem && isItemUninstalled(item);
         const targetLaunch = resolveLaunchTargetUrl(item);
+        const modeLabel = item.viewMode === "browser" ? "عبر Edge / Chrome (نافذة مستقلة)" : "داخل iframe (ضمن نافذة النظام)";
 
         return `
           <div class="store-inner-drawer">
@@ -2280,6 +2375,7 @@
             <div style="font-size:12px;color:var(--muted);line-height:1.7">
               <div>الرابط المرفوع: <strong style="direction:ltr;display:inline-block">${escapeHtml(item.url)}</strong></div>
               <div>رابط التشغيل المباشر: <strong style="direction:ltr;display:inline-block">${escapeHtml(targetLaunch)}</strong></div>
+              <div>طريقة الفتح: <strong>${escapeHtml(modeLabel)}</strong></div>
               <div>الحساب الرافع: <strong>${escapeHtml(item.owner || "System")}</strong> ${isMine ? "(حسابك الحالي)" : ""}</div>
               <div>الحالة: <strong>${uninstalled ? "محذوف من سطح المكتب — متاح Install" : "مثبت على سطح المكتب"}</strong></div>
               <div>قاعدة البيانات: <strong>محفوظ في apps_zozen_store (لا يُحذف من المتجر)</strong></div>
@@ -2449,6 +2545,37 @@
                 <input type="text" id="storeOwnerCard" placeholder="4532 XXXX XXXX 1234" />
               </label>
             </div>
+            <label>طريقة مشاهدة / فتح الموقع عند النقر
+              <div class="view-mode-picker">
+                <button
+                  type="button"
+                  id="viewModeIframeCard"
+                  class="view-mode-card ${selectedUploadViewMode === "iframe" ? "active" : ""}"
+                  onclick="selectUploadViewMode('iframe')"
+                >
+                  ${getIframeLogoSvg(24)}
+                  <div>
+                    <div>عبر iframe</div>
+                    <div style="font-size:10.5px;color:var(--muted);font-weight:600">داخل نافذة النظام</div>
+                  </div>
+                </button>
+                <button
+                  type="button"
+                  id="viewModeBrowserCard"
+                  class="view-mode-card ${selectedUploadViewMode === "browser" ? "active" : ""}"
+                  onclick="selectUploadViewMode('browser')"
+                >
+                  <span class="browser-badges-pair">
+                    ${getEdgeLogoSvg(20)}
+                    ${getChromeLogoSvg(20)}
+                  </span>
+                  <div>
+                    <div>عبر Edge أو Chrome</div>
+                    <div style="font-size:10.5px;color:var(--muted);font-weight:600">نافذة متصفح مستقلة</div>
+                  </div>
+                </button>
+              </div>
+            </label>
             <button class="btn ok" onclick="publishStoreLink()">رفع الرابط</button>
           </div>
         `;
@@ -2475,6 +2602,10 @@
               ? `<span style="width:34px;height:34px;border-radius:9px;background:linear-gradient(145deg,#f97316,#ea580c);display:grid;place-items:center">${BOLT_SVG}</span>`
               : `<img src="${getSiteFaviconUrl(resolveLaunchTargetUrl(item) || item.url)}" alt="" style="width:32px;height:32px;object-fit:contain;border-radius:6px" />`;
 
+            const modeBadgeHtml = item.viewMode === "browser"
+              ? `<span style="display:inline-flex;align-items:center;gap:3px;vertical-align:middle">${getEdgeLogoSvg(14)}${getChromeLogoSvg(14)}</span>`
+              : `<span style="display:inline-flex;align-items:center;gap:3px;vertical-align:middle">${getIframeLogoSvg(14)}</span>`;
+
             const actionBtn = uninstalled
               ? `<button class="btn teal" onclick="installStoreLink('${escapeHtml(item.id)}')">Install</button>`
               : (item.isPaid
@@ -2491,7 +2622,11 @@
                   ${iconHtml}
                   <div>
                     <strong>${escapeHtml(item.title)}</strong>
-                    <div style="font-size:11px;color:var(--muted)">الحساب: ${escapeHtml(item.owner || "System")}</div>
+                    <div style="font-size:11px;color:var(--muted);display:flex;align-items:center;gap:5px;margin-top:2px">
+                      <span>الحساب: ${escapeHtml(item.owner || "System")}</span>
+                      <span>•</span>
+                      ${modeBadgeHtml}
+                    </div>
                   </div>
                 </div>
                 <div style="display:flex;align-items:center;gap:6px">
@@ -2627,6 +2762,7 @@
       const isPaid = document.getElementById("storeLinkPaid").value === "paid";
       const price = isPaid ? Math.max(1, Number(document.getElementById("storeLinkPrice").value) || 10) : 0;
       const ownerCard = (document.getElementById("storeOwnerCard")?.value || "").trim() || "4532 •••• •••• 9000";
+      const viewMode = selectedUploadViewMode === "browser" ? "browser" : "iframe";
       if (!title || !url) return showToast("أدخل الاسم والرابط");
 
       await syncLinksFromSupabase();
@@ -2658,6 +2794,7 @@
           supabaseId: createdId,
           title,
           url,
+          viewMode,
           iconType: "favicon",
           isPaid,
           price,
