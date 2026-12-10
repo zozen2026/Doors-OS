@@ -16,7 +16,7 @@
       --door: #ea580c;
       --door-hover: #c2410c;
       --accent-soft: rgba(234, 88, 12, 0.12);
-      --store-bg: linear-gradient(145deg, #061226 0%, #0b2545 58%, #13315c 100%);
+      --store-bg: linear-gradient(150deg, #0c2230 0%, #133246 55%, #194257 100%);
       --cursor-active: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E%3Cpath d='M4 2L20 11L12.5 13.5L10 21L4 2Z' fill='%23ea580c' stroke='%23ffffff' stroke-width='1.6' stroke-linejoin='round'/%3E%3C/svg%3E") 4 2, auto;
       --win-scale: 1;
       --frame-height: 450px;
@@ -129,8 +129,8 @@
       box-shadow: 0 12px 22px rgba(234, 88, 12, 0.28) !important;
     }
     .zozen-store-box {
-      background: linear-gradient(145deg, #061226 0%, #0d2849 100%) !important;
-      box-shadow: 0 12px 22px rgba(7, 19, 38, 0.28) !important;
+      background: linear-gradient(145deg, #0c2230 0%, #194257 100%) !important;
+      box-shadow: 0 12px 22px rgba(12, 34, 48, 0.28) !important;
     }
     .doors-install-box {
       background: linear-gradient(145deg, #fff7ed 0%, #ffedd5 100%) !important;
@@ -299,15 +299,32 @@
       background: var(--store-bg);
     }
 
+    .store-search-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      padding: 12px 14px;
+      border-radius: 16px;
+      background: rgba(240, 253, 250, 0.94);
+      border: 1px solid rgba(153, 246, 228, 0.8);
+      box-shadow: 0 8px 22px rgba(6, 24, 34, 0.18);
+    }
+    .store-search-bar input {
+      flex: 1;
+      min-width: 210px;
+      background: #ffffff;
+    }
+
     .store-lines-box {
       display: flex;
       flex-direction: column;
       gap: 8px;
-      padding: 12px;
+      padding: 12px 14px;
       border-radius: 16px;
-      background: rgba(6, 18, 38, 0.58);
+      background: rgba(255, 255, 255, 0.12);
       backdrop-filter: blur(12px);
-      border: 1px solid rgba(147, 197, 253, 0.25);
+      border: 1px solid rgba(167, 243, 208, 0.28);
     }
     .store-choice-line {
       display: flex;
@@ -324,55 +341,41 @@
     .store-line-label {
       font-size: 11px;
       font-weight: 800;
-      color: #bae6fd;
-      min-width: 78px;
+      color: #a7f3d0;
+      min-width: 68px;
     }
     .store-choice-btn {
       padding: 6px 12px;
       border-radius: 10px;
       border: 1px solid rgba(255, 255, 255, 0.22);
       background: rgba(255, 255, 255, 0.12);
-      color: #ffffff;
+      color: #f8fafc;
       font-size: 12px;
       font-weight: 700;
       transition: all 0.15s ease;
     }
     .store-choice-btn:hover {
-      background: rgba(56, 189, 248, 0.28);
-      border-color: #7dd3fc;
+      background: rgba(45, 212, 191, 0.26);
+      border-color: #5eead4;
       transform: translateY(-1px);
     }
     .store-choice-btn.active {
-      background: #0284c7;
-      border-color: #bae6fd;
-      box-shadow: 0 4px 12px rgba(2, 132, 199, 0.4);
+      background: #0d9488;
+      border-color: #99f6e4;
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(13, 148, 136, 0.35);
     }
 
     .store-inner-drawer {
-      background: rgba(255, 255, 255, 0.96);
+      background: rgba(248, 250, 252, 0.97);
       color: var(--text);
-      border: 2px solid #38bdf8;
+      border: 2px solid #2dd4bf;
       border-radius: 16px;
       padding: 14px 16px;
       display: flex;
       flex-direction: column;
       gap: 10px;
-      box-shadow: 0 14px 32px rgba(2, 6, 23, 0.35);
-    }
-
-    .yt-bar {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-      padding: 10px 12px;
-      border-radius: 14px;
-      background: rgba(255, 255, 255, 0.92);
-      border: 1px solid var(--border);
-    }
-    .yt-bar input {
-      flex: 1;
-      min-width: 220px;
+      box-shadow: 0 14px 32px rgba(6, 24, 34, 0.32);
     }
 
     .settings-nav {
@@ -407,13 +410,15 @@
     .store-hero-mark {
       display: flex;
       align-items: center;
-      justify-content: center;
-      padding: 14px;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding: 14px 18px;
       border-radius: 18px;
-      background: rgba(6, 18, 38, 0.65);
+      background: rgba(240, 253, 250, 0.14);
       backdrop-filter: blur(10px);
-      border: 1px solid rgba(147, 197, 253, 0.25);
-      box-shadow: 0 14px 28px rgba(0, 0, 0, 0.25);
+      border: 1px solid rgba(167, 243, 208, 0.28);
+      color: #f0fdfa;
     }
 
     iframe.app-frame {
@@ -565,10 +570,10 @@
       transform: translateY(-2px);
     }
     .dock-chip.active-store {
-      background: linear-gradient(145deg, #061226 0%, #0e2a4c 100%);
-      border-color: #1e3a8a;
+      background: linear-gradient(145deg, #0c2230 0%, #194257 100%);
+      border-color: #2dd4bf;
       color: #ffffff;
-      box-shadow: 0 4px 12px rgba(7, 19, 38, 0.28);
+      box-shadow: 0 4px 12px rgba(12, 34, 48, 0.28);
     }
 
     .taskbar-right {
@@ -642,18 +647,18 @@
     }
 
     .card {
-      background: rgba(255, 255, 255, 0.88);
+      background: rgba(255, 255, 255, 0.9);
       border: 1px solid var(--border);
       border-radius: 16px;
-      padding: 16px;
+      padding: 15px;
       display: flex;
       flex-direction: column;
-      gap: 11px;
-      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.04);
+      gap: 10px;
+      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.05);
     }
     .win-content.store-bg .card {
-      background: rgba(255, 255, 255, 0.95);
-      border-color: rgba(255, 255, 255, 0.8);
+      background: rgba(248, 250, 252, 0.95);
+      border-color: rgba(204, 251, 241, 0.65);
     }
 
     .status-pill {
@@ -698,8 +703,8 @@
     }
     input:focus, select:focus, textarea:focus {
       outline: none;
-      border-color: var(--door);
-      box-shadow: 0 0 0 3px var(--accent-soft);
+      border-color: #0d9488;
+      box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.15);
     }
     input[type="color"] {
       padding: 3px 6px;
@@ -724,6 +729,7 @@
     .btn:hover { opacity: 0.94; transform: translateY(-1px); }
     .btn.secondary { background: #e2e8f0; color: #0f172a; }
     .btn.blue { background: #0284c7; color: #ffffff; }
+    .btn.teal { background: #0d9488; color: #ffffff; }
     .btn.ok { background: #16a34a; color: #ffffff; }
     .btn.danger { background: #dc2626; color: #ffffff; }
 
@@ -865,6 +871,9 @@
     let storeFilterMode = "all"; // "all" | "mine" | "free" | "paid"
     let storeInnerBox = null; // { mode, itemId }
     let blockedDuplicateAttempts = [];
+    let storeSearchQuery = "";
+    let supabaseSearchResults = null; // null = عرض قائمة المتجر، array = نتائج البحث المباشر في Supabase
+    let isSearchingSupabase = false;
     const PROTECTED_APP_KEYS = new Set(["zozen", "store", "phone"]);
 
     const BOLT_SVG = `
@@ -883,22 +892,22 @@
       return `
         <svg width="${size}" height="${size}" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
           <defs>
-            <linearGradient id="storeDarkBlueBg" x1="0" y1="0" x2="48" y2="48" gradientUnits="userSpaceOnUse">
-              <stop offset="0%" stop-color="#061226"/>
-              <stop offset="60%" stop-color="#0b2545"/>
-              <stop offset="100%" stop-color="#13315c"/>
+            <linearGradient id="storeSoothingBg" x1="0" y1="0" x2="48" y2="48" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#0c2230"/>
+              <stop offset="60%" stop-color="#133246"/>
+              <stop offset="100%" stop-color="#194257"/>
             </linearGradient>
-            <linearGradient id="marketAwningGrad" x1="9" y1="18" x2="39" y2="26" gradientUnits="userSpaceOnUse">
-              <stop offset="0%" stop-color="#38bdf8"/>
-              <stop offset="100%" stop-color="#0284c7"/>
+            <linearGradient id="marketSoothingAwning" x1="9" y1="18" x2="39" y2="26" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#2dd4bf"/>
+              <stop offset="100%" stop-color="#0d9488"/>
             </linearGradient>
           </defs>
-          <rect x="1" y="1" width="46" height="46" rx="11" fill="url(#storeDarkBlueBg)" stroke="#60a5fa" stroke-opacity="0.45" stroke-width="1.2"/>
-          <polygon points="24,5.5 32.5,14.5 15.5,14.5" fill="#ffffff" stroke="#e2e8f0" stroke-width="0.7" stroke-linejoin="round"/>
-          <path d="M11 22.5L13.5 17H34.5L37 22.5V25.5C37 27.1 35.6 28.2 34.1 28.2C32.7 28.2 31.6 27.2 31.4 25.8C31.1 27.2 29.9 28.2 28.5 28.2C27.1 28.2 25.9 27.2 25.6 25.8C25.3 27.2 24.1 28.2 22.7 28.2C21.3 28.2 20.1 27.2 19.8 25.8C19.5 27.2 18.3 28.2 16.9 28.2C15.4 28.2 14 27.1 14 25.5V22.5H11Z" fill="url(#marketAwningGrad)" stroke="#bae6fd" stroke-width="0.9" stroke-linejoin="round"/>
-          <rect x="14" y="28.2" width="20" height="12.5" rx="1.6" fill="#e2e8f0" stroke="#94a3b8" stroke-width="0.9"/>
-          <rect x="17" y="32" width="6.2" height="8.7" rx="1" fill="#0f172a"/>
-          <rect x="25.5" y="31.5" width="5.5" height="4.8" rx="0.9" fill="#0284c7" fill-opacity="0.35" stroke="#0369a1" stroke-width="0.8"/>
+          <rect x="1" y="1" width="46" height="46" rx="11" fill="url(#storeSoothingBg)" stroke="#5eead4" stroke-opacity="0.5" stroke-width="1.2"/>
+          <polygon points="24,5.5 32.5,14.5 15.5,14.5" fill="#ffffff" stroke="#ccfbf1" stroke-width="0.7" stroke-linejoin="round"/>
+          <path d="M11 22.5L13.5 17H34.5L37 22.5V25.5C37 27.1 35.6 28.2 34.1 28.2C32.7 28.2 31.6 27.2 31.4 25.8C31.1 27.2 29.9 28.2 28.5 28.2C27.1 28.2 25.9 27.2 25.6 25.8C25.3 27.2 24.1 28.2 22.7 28.2C21.3 28.2 20.1 27.2 19.8 25.8C19.5 27.2 18.3 28.2 16.9 28.2C15.4 28.2 14 27.1 14 25.5V22.5H11Z" fill="url(#marketSoothingAwning)" stroke="#99f6e4" stroke-width="0.9" stroke-linejoin="round"/>
+          <rect x="14" y="28.2" width="20" height="12.5" rx="1.6" fill="#f0fdfa" stroke="#99f6e4" stroke-width="0.9"/>
+          <rect x="17" y="32" width="6.2" height="8.7" rx="1" fill="#0f293a"/>
+          <rect x="25.5" y="31.5" width="5.5" height="4.8" rx="0.9" fill="#0d9488" fill-opacity="0.3" stroke="#0f766e" stroke-width="0.8"/>
         </svg>
       `;
     }
@@ -1020,9 +1029,9 @@
     ];
 
     const STORE_BACKGROUNDS = [
+      { name: "تدرج مريح للعين (زمردي داكن)", css: "linear-gradient(150deg, #0c2230 0%, #133246 55%, #194257 100%)", hex: "#133246" },
+      { name: "أخضر هادئ مريح للعين", css: "linear-gradient(150deg, #0f2922 0%, #163b31 60%, #1d4d40 100%)", hex: "#163b31" },
       { name: "أزرق غامق ملكي", css: "linear-gradient(145deg, #061226 0%, #0b2545 58%, #13315c 100%)", hex: "#0b2545" },
-      { name: "أزرق ليلي عميق", css: "linear-gradient(145deg, #040d1d 0%, #0a1f3d 100%)", hex: "#0a1f3d" },
-      { name: "نيلي داكن", css: "linear-gradient(145deg, #0f172a 0%, #1e3a8a 100%)", hex: "#1e3a8a" },
       { name: "أزرق بحري غامق", css: "linear-gradient(145deg, #082f49 0%, #0c4a6e 100%)", hex: "#0c4a6e" }
     ];
 
@@ -1041,7 +1050,7 @@
         ringtone: "classic",
         wallpaperUrl: "",
         storeBgCss: STORE_BACKGROUNDS[0].css,
-        customStoreBgColor: "#0b2545",
+        customStoreBgColor: "#133246",
         cursorTemplate: "doors_arrow",
         cursorColor: "#ea580c",
         customCursorUrl: "",
@@ -1062,7 +1071,8 @@
       store: {
         currentUser: null,
         users: [],
-        links: DEFAULT_DESKTOP_ITEMS.filter(x => x.url).map(x => ({ ...x }))
+        links: DEFAULT_DESKTOP_ITEMS.filter(x => x.url).map(x => ({ ...x })),
+        hiddenStoreIds: []
       },
       callLogs: []
     };
@@ -1083,7 +1093,8 @@
 
     function enforceProtectedApps(targetState) {
       const s = targetState || state;
-      if (!s.store) s.store = { currentUser: null, users: [], links: [] };
+      if (!s.store) s.store = { currentUser: null, users: [], links: [], hiddenStoreIds: [] };
+      if (!Array.isArray(s.store.hiddenStoreIds)) s.store.hiddenStoreIds = [];
       const requiredDefaults = DEFAULT_DESKTOP_ITEMS.filter(isProtectedApp);
       const currentLinks = Array.isArray(s.store.links) ? s.store.links : [];
       const nonProtectedLinks = currentLinks.filter(item => !isProtectedApp(item));
@@ -1135,7 +1146,8 @@
             ...base.store,
             ...(parsed.store || {}),
             users: Array.isArray(parsed.store?.users) ? parsed.store.users : [],
-            links: mergedLinks
+            links: mergedLinks,
+            hiddenStoreIds: Array.isArray(parsed.store?.hiddenStoreIds) ? parsed.store.hiddenStoreIds : []
           },
           callLogs: Array.isArray(parsed.callLogs) ? parsed.callLogs : []
         };
@@ -1403,8 +1415,10 @@
       const desktop = document.getElementById("desktop");
       desktop.innerHTML = "";
 
+      const hiddenSet = new Set(state.store.hiddenStoreIds || []);
       const extraStoreOnly = state.store.links.filter(
-        l => !DEFAULT_DESKTOP_ITEMS.some(d => d.url && normalizeUrl(d.url).toLowerCase() === normalizeUrl(l.url).toLowerCase())
+        l => !hiddenSet.has(l.id) &&
+             !DEFAULT_DESKTOP_ITEMS.some(d => d.url && normalizeUrl(d.url).toLowerCase() === normalizeUrl(l.url).toLowerCase())
       );
 
       const allItems = [...DEFAULT_DESKTOP_ITEMS, ...extraStoreOnly];
@@ -1528,6 +1542,7 @@
       const content = document.getElementById("winContent");
       const modal = document.getElementById("windowModal");
       storeInnerBox = null;
+      supabaseSearchResults = null;
       content.classList.remove("store-bg");
       modal.classList.remove("maximized");
       modal.classList.remove("open");
@@ -1678,6 +1693,7 @@
       );
     }
 
+    // لن يتم الحذف من المتجر أو قاعدة البيانات — يتم فقط إخفاؤه محلياً بعد التأكيد
     async function removeStoreLink(linkId) {
       const target = state.store.links.find(l => l.id === linkId);
       if (!target) return;
@@ -1686,33 +1702,93 @@
       }
 
       const confirmed = window.confirm(
-        `هل أنت متأكد من حذف "${target.title}" (${target.url}) من المتجر؟`
+        `هل أنت متأكد من إخفاء "${target.title}"؟ لن يتم حذفه نهائياً من المتجر أو قاعدة البيانات.`
       );
       if (!confirmed) return;
 
-      if (target.supabaseId) {
-        try {
-          await fetch(
-            `${SUPABASE_REST_URL}/apps_zozen_store?id=eq.${encodeURIComponent(target.supabaseId)}`,
-            {
-              method: "DELETE",
-              headers: {
-                "apikey": SUPABASE_ANON_KEY,
-                "Authorization": `Bearer ${SUPABASE_ANON_KEY}`
-              }
-            }
-          );
-        } catch {}
+      if (!Array.isArray(state.store.hiddenStoreIds)) {
+        state.store.hiddenStoreIds = [];
       }
-
+      if (!state.store.hiddenStoreIds.includes(linkId)) {
+        state.store.hiddenStoreIds.push(linkId);
+      }
       if (storeInnerBox?.itemId === linkId) {
         storeInnerBox = null;
       }
 
-      state.store.links = state.store.links.filter(l => l.id !== linkId);
       saveState();
       renderStoreApp(false);
-      showToast(`تم حذف "${target.title}" من المتجر`);
+      showToast(`تم إبقاء "${target.title}" محفوظاً في المتجر وإخفاؤه من العرض الحالي`);
+    }
+
+    function restoreHiddenStoreLink(linkId) {
+      state.store.hiddenStoreIds = (state.store.hiddenStoreIds || []).filter(id => id !== linkId);
+      saveState();
+      renderStoreApp(false);
+      showToast("تمت استعادة الموقع في المتجر");
+    }
+
+    async function searchAppsZozenStoreInSupabase(rawQuery) {
+      const q = String(rawQuery ?? document.getElementById("storeSearchInput")?.value ?? "").trim();
+      storeSearchQuery = q;
+
+      if (!q) {
+        supabaseSearchResults = null;
+        renderStoreApp(false);
+        return;
+      }
+
+      isSearchingSupabase = true;
+      renderStoreApp(false);
+
+      try {
+        const pattern = encodeURIComponent(`*${q}*`);
+        const endpoint = `${SUPABASE_REST_URL}/apps_zozen_store?select=*&or=(title.ilike.${pattern},app_url.ilike.${pattern},owner.ilike.${pattern})&order=created_at.desc`;
+        const response = await fetch(endpoint, {
+          headers: {
+            "apikey": SUPABASE_ANON_KEY,
+            "Authorization": `Bearer ${SUPABASE_ANON_KEY}`
+          }
+        });
+
+        if (!response.ok) {
+          const errText = await response.text();
+          throw new Error(`${response.status} - ${errText}`);
+        }
+
+        const rows = await response.json();
+        supabaseSearchResults = (Array.isArray(rows) ? rows : []).map(row => {
+          const normUrl = normalizeUrl(row.app_url || row.url || "");
+          const matchedLocal = state.store.links.find(
+            l => (row.id && l.supabaseId === row.id) ||
+                 (normUrl && normalizeUrl(l.url).replace(/\/+$/, "").toLowerCase() === normUrl.replace(/\/+$/, "").toLowerCase())
+          );
+          return matchedLocal || {
+            id: "sb-search-" + (row.id || Date.now() + Math.random()),
+            supabaseId: row.id || null,
+            title: row.title || "تطبيق",
+            url: normUrl || ZOZEN_URL,
+            iconType: "favicon",
+            isPaid: Boolean(row.is_paid),
+            price: Number(row.price) || 0,
+            owner: row.owner || "Zozen Store",
+            ownerCard: row.owner_card || "4532 •••• •••• 9000"
+          };
+        });
+        showToast(`تم البحث في apps_zozen_store: ${supabaseSearchResults.length} نتيجة`);
+      } catch (err) {
+        supabaseSearchResults = [];
+        showToast(`تعذر البحث في Supabase: ${err.message}`);
+      } finally {
+        isSearchingSupabase = false;
+        renderStoreApp(false);
+      }
+    }
+
+    function clearStoreSupabaseSearch() {
+      storeSearchQuery = "";
+      supabaseSearchResults = null;
+      renderStoreApp(false);
     }
 
     async function uploadLinkToSupabase(payload) {
@@ -1821,7 +1897,8 @@
       );
 
       if (storeInnerBox.mode === "site_details") {
-        const item = state.store.links.find(l => l.id === storeInnerBox.itemId);
+        const item = state.store.links.find(l => l.id === storeInnerBox.itemId) ||
+                     (supabaseSearchResults || []).find(l => l.id === storeInnerBox.itemId);
         if (!item) return "";
         const isMine = curUser && String(item.owner || "").toLowerCase() === curUser.username.toLowerCase();
         const protectedItem = isProtectedApp(item);
@@ -1836,7 +1913,7 @@
               <div>الرابط: <strong style="direction:ltr;display:inline-block">${escapeHtml(item.url)}</strong></div>
               <div>الحساب الرافع: <strong>${escapeHtml(item.owner || "System")}</strong> ${isMine ? "(حسابك الحالي)" : ""}</div>
               <div>النوع: <strong>${item.isPaid ? `مدفوع ($${Number(item.price) || 0})` : "مجاني"}</strong></div>
-              <div>حالة التكرار: <strong>محمي من الرفع المكرر لأي حساب</strong></div>
+              <div>قاعدة البيانات: <strong>محفوظ في apps_zozen_store (لا يُحذف من المتجر)</strong></div>
             </div>
             <div style="display:flex;gap:8px;flex-wrap:wrap">
               ${item.isPaid
@@ -1844,7 +1921,7 @@
                 : `<button class="btn ok" onclick="openStoreItemById('${escapeHtml(item.id)}')">فتح الموقع</button>`}
               ${protectedItem
                 ? `<span class="status-pill">تطبيق نظام محمي</span>`
-                : `<button class="btn danger" onclick="removeStoreLink('${escapeHtml(item.id)}')">حذف مع تأكيد</button>`}
+                : `<button class="btn danger" onclick="removeStoreLink('${escapeHtml(item.id)}')">إخفاء (مع بقائه في المتجر)</button>`}
             </div>
           </div>
         `;
@@ -1862,7 +1939,7 @@
                     </div>
                     <div style="display:flex;gap:6px">
                       <button class="btn ok" onclick="openStoreItemById('${escapeHtml(s.id)}')">فتح</button>
-                      ${!isProtectedApp(s) ? `<button class="btn danger" onclick="removeStoreLink('${escapeHtml(s.id)}')">حذف</button>` : ""}
+                      ${!isProtectedApp(s) ? `<button class="btn danger" onclick="removeStoreLink('${escapeHtml(s.id)}')">إخفاء</button>` : ""}
                     </div>
                   </div>
                 `).join("")
@@ -1922,13 +1999,24 @@
         `;
       }
 
+      const hiddenItems = state.store.links.filter(l => (state.store.hiddenStoreIds || []).includes(l.id));
       return `
         <div class="store-inner-drawer">
           <div style="display:flex;justify-content:space-between;align-items:center">
-            <strong>معلومات المتجر السريعة</strong>
+            <strong>المواقع المخفية مؤقتاً (محفوظة في المتجر)</strong>
             <button class="btn secondary" onclick="closeStoreInnerBox()">إغلاق</button>
           </div>
-          <div style="font-size:12px;color:var(--muted)">إجمالي المواقع في المتجر: <strong>${state.store.links.length}</strong> | المواقع المرفوعة على حسابك: <strong>${mySites.length}</strong></div>
+          ${hiddenItems.length
+            ? hiddenItems.map(h => `
+                <div class="net-row">
+                  <div>
+                    <strong>${escapeHtml(h.title)}</strong>
+                    <div style="font-size:11px;color:var(--muted)">${escapeHtml(h.url)}</div>
+                  </div>
+                  <button class="btn teal" onclick="restoreHiddenStoreLink('${escapeHtml(h.id)}')">استعادة</button>
+                </div>
+              `).join("")
+            : `<div style="font-size:12px;color:var(--muted)">جميع مواقع المتجر ظاهرة حالياً ولم يتم حذف أي موقع من المتجر.</div>`}
         </div>
       `;
     }
@@ -1941,6 +2029,7 @@
       document.getElementById("winTitle").textContent = "Zozen Store";
 
       const curUser = state.store.currentUser;
+      const hiddenSet = new Set(state.store.hiddenStoreIds || []);
       const storeBgOptions = STORE_BACKGROUNDS.map(sb =>
         `<option value="${escapeHtml(sb.css)}" ${state.settings.storeBgCss === sb.css ? "selected" : ""}>${sb.name}</option>`
       ).join("");
@@ -1989,7 +2078,11 @@
           </div>
         `;
 
-      const filteredLinks = state.store.links.filter(item => {
+      const sourceItems = Array.isArray(supabaseSearchResults)
+        ? supabaseSearchResults
+        : state.store.links.filter(item => !hiddenSet.has(item.id));
+
+      const filteredLinks = sourceItems.filter(item => {
         if (storeFilterMode === "mine") {
           return curUser && String(item.owner || "").toLowerCase() === curUser.username.toLowerCase();
         }
@@ -2030,10 +2123,33 @@
               </div>
             `;
           }).join("")
-        : `<div class="card"><span style="font-size:12.5px;color:var(--muted)">لا توجد مواقع مطابقة لهذا الاختيار حالياً.</span></div>`;
+        : `<div class="card"><span style="font-size:12.5px;color:var(--muted)">${Array.isArray(supabaseSearchResults) ? "لا توجد نتائج مطابقة في جدول apps_zozen_store." : "لا توجد مواقع مطابقة لهذا الاختيار حالياً."}</span></div>`;
 
       content.innerHTML = `
-        <div class="store-hero-mark" aria-label="شعار Zozen Store علامة سوق مع مثلث أبيض على خلفية زرقاء غامقة">${getStoreLogoSvg(72)}</div>
+        <div class="store-hero-mark" aria-label="شعار Zozen Store علامة سوق مع مثلث أبيض على خلفية مريحة للعين">
+          <div style="display:flex;align-items:center;gap:12px">
+            ${getStoreLogoSvg(58)}
+            <div>
+              <div style="font-size:16px;font-weight:800">Zozen Store</div>
+              <div style="font-size:12px;color:#ccfbf1">متجر التطبيقات والروابط — بحث مباشر في جدول apps_zozen_store</div>
+            </div>
+          </div>
+          <span class="status-pill on">محفوظ دون حذف من المتجر</span>
+        </div>
+
+        <div class="store-search-bar">
+          <input
+            type="search"
+            id="storeSearchInput"
+            value="${escapeHtml(storeSearchQuery)}"
+            placeholder="ابحث في جدول apps_zozen_store (الاسم، الرابط، الحساب)..."
+            onkeydown="if(event.key==='Enter'){event.preventDefault();searchAppsZozenStoreInSupabase(this.value)}"
+          />
+          <button type="button" class="btn teal" onclick="searchAppsZozenStoreInSupabase()">${isSearchingSupabase ? "جاري البحث..." : "بحث في Supabase"}</button>
+          ${Array.isArray(supabaseSearchResults) || storeSearchQuery
+            ? `<button type="button" class="btn secondary" onclick="clearStoreSupabaseSearch()">إظهار الكل</button>`
+            : ""}
+        </div>
 
         <div class="store-lines-box">
           <div class="store-choice-line">
@@ -2047,6 +2163,7 @@
             <span class="store-line-label">الخط 2:</span>
             <button type="button" class="store-choice-btn" onclick="openStoreInnerBox('my_uploads')">مواقع الحساب</button>
             <button type="button" class="store-choice-btn" onclick="openStoreInnerBox('duplicates')">منع التكرار</button>
+            <button type="button" class="store-choice-btn" onclick="openStoreInnerBox('hidden_archive')">المواقع المخفية</button>
             <button type="button" class="store-choice-btn" onclick="syncLinksFromSupabase().then(()=>showToast('تم تحديث القائمة من السحابة'))">مزامنة السحابة</button>
           </div>
           <div class="store-choice-line">
@@ -2061,17 +2178,16 @@
 
         <div class="card">
           <div class="grid-2">
-            <label>خلفية المتجر الجاهزة
+            <label>خلفية المتجر المريحة للعين
               <select onchange="changeStoreBg(this.value)">${storeBgOptions}</select>
             </label>
             <label>لون خلفية المتجر المخصص
-              <input type="color" value="${escapeHtml(state.settings.customStoreBgColor || "#0b2545")}" onchange="changeCustomStoreBgColor(this.value)" />
+              <input type="color" value="${escapeHtml(state.settings.customStoreBgColor || "#133246")}" onchange="changeCustomStoreBgColor(this.value)" />
             </label>
           </div>
         </div>
         ${authBox}
         <div class="grid-2">${listHtml}</div>
-        <iframe class="app-frame" style="min-height:220px" src="${ZOZEN_URL}" title="Zozen Store Frame" referrerpolicy="no-referrer"></iframe>
       `;
       modal.classList.add("open");
       if (shouldSync) syncLinksFromSupabase();
@@ -2087,7 +2203,7 @@
 
     function changeCustomStoreBgColor(hexColor) {
       state.settings.customStoreBgColor = hexColor;
-      state.settings.storeBgCss = `linear-gradient(145deg, ${hexColor} 0%, #061226 100%)`;
+      state.settings.storeBgCss = `linear-gradient(150deg, ${hexColor} 0%, #0c2230 100%)`;
       saveState();
       applyAppearance();
     }
@@ -2638,11 +2754,11 @@
             <label>لون خلفية النظام المخصص (تغيير فوري)
               <input type="color" id="customBgColorInput" value="${escapeHtml(currentDesktopHex)}" oninput="applyLiveDesktopColor(this.value)" />
             </label>
-            <label>خلفية المتجر الجاهزة
+            <label>خلفية المتجر المريحة للعين
               <select id="settingsStoreBgSelect">${storeBgOpts}</select>
             </label>
             <label>لون خلفية المتجر المخصص
-              <input type="color" id="customStoreColorInput" value="${escapeHtml(state.settings.customStoreBgColor || "#0b2545")}" oninput="applyLiveStoreColor(this.value)" />
+              <input type="color" id="customStoreColorInput" value="${escapeHtml(state.settings.customStoreBgColor || "#133246")}" oninput="applyLiveStoreColor(this.value)" />
             </label>
             <label>رابط خلفية مخصصة
               <input type="text" id="wallpaperUrlInput" value="${escapeHtml(state.settings.wallpaperUrl || "")}" />
@@ -2856,7 +2972,7 @@
       const customStoreBg = document.getElementById("customStoreColorInput")?.value;
       if (customStoreBg && customStoreBg !== (STORE_BACKGROUNDS.find(x => x.css === sBg?.value)?.hex)) {
         state.settings.customStoreBgColor = customStoreBg;
-        state.settings.storeBgCss = `linear-gradient(145deg, ${customStoreBg} 0%, #061226 100%)`;
+        state.settings.storeBgCss = `linear-gradient(150deg, ${customStoreBg} 0%, #0c2230 100%)`;
       } else if (sBg) {
         state.settings.storeBgCss = sBg.value;
       }
@@ -2943,7 +3059,7 @@
 
     function applyLiveStoreColor(hexColor) {
       state.settings.customStoreBgColor = hexColor;
-      state.settings.storeBgCss = `linear-gradient(145deg, ${hexColor} 0%, #061226 100%)`;
+      state.settings.storeBgCss = `linear-gradient(150deg, ${hexColor} 0%, #0c2230 100%)`;
       document.documentElement.style.setProperty("--store-bg", state.settings.storeBgCss);
     }
 
