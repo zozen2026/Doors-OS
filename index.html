@@ -1501,24 +1501,31 @@
       showToast("تم تحديث سطح المكتب والنظام");
     }
 
-    function renderDesktop() {
-      enforceProtectedApps(state);
-      const desktop = document.getElementById("desktop");
-      desktop.innerHTML = "";
-
+    function getVisibleDesktopItems() {
       const extraStoreOnly = state.store.links.filter(
         l => !DEFAULT_DESKTOP_ITEMS.some(d => d.url && normalizeUrl(d.url).toLowerCase() === normalizeUrl(l.url).toLowerCase())
       );
 
-      let allItems = [...DEFAULT_DESKTOP_ITEMS, ...extraStoreOnly];
+      let allItems = [...DEFAULT_DESKTOP_ITEMS, ...extraStoreOnly].filter(
+        item => isProtectedApp(item) || !isItemUninstalled(item)
+      );
+
       if (desktopSortMode === "name_asc") {
         allItems = allItems.slice().sort((a, b) => String(a.title || "").localeCompare(String(b.title || ""), "ar"));
       } else if (desktopSortMode === "name_desc") {
         allItems = allItems.slice().sort((a, b) => String(b.title || "").localeCompare(String(a.title || ""), "ar"));
       }
+      return allItems;
+    }
+
+    function renderDesktop() {
+      enforceProtectedApps(state);
+      const desktop = document.getElementById("desktop");
+      desktop.innerHTML = "";
+
+      const allItems = getVisibleDesktopItems();
 
       allItems.forEach(item => {
-        const uninstalled = !isProtectedApp(item) && isItemUninstalled(item);
         const btn = document.createElement("button");
         btn.type = "button";
         btn.className = "desk-item";
@@ -1559,18 +1566,12 @@
             box.innerHTML = `<svg width="24" height="24" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="#0284c7" stroke-width="2"/><ellipse cx="12" cy="12" rx="4.5" ry="9" stroke="#0284c7" stroke-width="1.5"/><line x1="3" y1="12" x2="21" y2="12" stroke="#0284c7" stroke-width="1.5"/></svg>`;
           };
           box.appendChild(img);
-          btn.onclick = () => {
-            if (uninstalled) {
-              installStoreLink(item.id);
-            } else {
-              handleSiteLaunch(item);
-            }
-          };
+          btn.onclick = () => handleSiteLaunch(item);
         }
 
         const lbl = document.createElement("span");
         lbl.className = "desk-label";
-        lbl.textContent = uninstalled ? `Install — ${item.title}` : item.title;
+        lbl.textContent = item.title;
 
         btn.append(box, lbl);
         desktop.appendChild(btn);
@@ -1598,7 +1599,7 @@
           </button>
           ${!isProtectedApp(item) && !targetUninstalled && item.url ? `
             <button type="button" class="ctx-btn" onclick="removeStoreLink('${escapeHtml(item.id)}');closeContextMenu()">
-              <span>إزالة (يظهر Install)</span>
+              <span>حذف من سطح المكتب (يبقى Install في المتجر)</span>
             </button>
           ` : ""}
           <div class="ctx-divider"></div>
@@ -1667,15 +1668,7 @@
       const deskBtn = e.target.closest(".desk-item");
       if (deskBtn) {
         const idx = Array.from(document.querySelectorAll("#desktop .desk-item")).indexOf(deskBtn);
-        const extraStoreOnly = state.store.links.filter(
-          l => !DEFAULT_DESKTOP_ITEMS.some(d => d.url && normalizeUrl(d.url).toLowerCase() === normalizeUrl(l.url).toLowerCase())
-        );
-        let allItems = [...DEFAULT_DESKTOP_ITEMS, ...extraStoreOnly];
-        if (desktopSortMode === "name_asc") {
-          allItems = allItems.slice().sort((a, b) => String(a.title || "").localeCompare(String(b.title || ""), "ar"));
-        } else if (desktopSortMode === "name_desc") {
-          allItems = allItems.slice().sort((a, b) => String(b.title || "").localeCompare(String(a.title || ""), "ar"));
-        }
+        const allItems = getVisibleDesktopItems();
         return openContextMenu(e.clientX, e.clientY, allItems[idx] || null);
       }
       openContextMenu(e.clientX, e.clientY, null);
@@ -1987,7 +1980,7 @@
       }
 
       const confirmed = window.confirm(
-        `هل أنت متأكد من إزالة "${target.title}"؟ لن يتم حذفه من المتجر وسيظهر زر Install لإعادة تثبيته.`
+        `هل أنت متأكد من حذف "${target.title}" من سطح المكتب؟ سيبقى في المتجر بحالة Install.`
       );
       if (!confirmed) return;
 
@@ -1999,8 +1992,10 @@
       }
 
       saveState();
-      renderStoreApp(false);
-      showToast(`تم إبقاء "${target.title}" في المتجر — يظهر الآن خيار Install`);
+      if (document.getElementById("windowModal")?.classList.contains("open") && document.getElementById("winTitle")?.textContent === "Zozen Store") {
+        renderStoreApp(false);
+      }
+      showToast(`تم حذف "${target.title}" من سطح المكتب — يظهر Install في المتجر`);
     }
 
     function installStoreLink(linkId) {
@@ -2010,7 +2005,7 @@
       );
       saveState();
       renderStoreApp(false);
-      showToast(target ? `تم تثبيت "${target.title}"` : "تم التثبيت");
+      showToast(target ? `تم تثبيت "${target.title}" على سطح المكتب` : "تم التثبيت");
     }
 
     async function searchAppsZozenStoreInSupabase(rawQuery) {
@@ -2198,7 +2193,7 @@
             <div style="font-size:12px;color:var(--muted);line-height:1.7">
               <div>الرابط: <strong style="direction:ltr;display:inline-block">${escapeHtml(item.url)}</strong></div>
               <div>الحساب الرافع: <strong>${escapeHtml(item.owner || "System")}</strong> ${isMine ? "(حسابك الحالي)" : ""}</div>
-              <div>الحالة: <strong>${uninstalled ? "غير مثبت (Install)" : "مثبت"}</strong></div>
+              <div>الحالة: <strong>${uninstalled ? "محذوف من سطح المكتب — متاح Install" : "مثبت على سطح المكتب"}</strong></div>
               <div>قاعدة البيانات: <strong>محفوظ في apps_zozen_store (لا يُحذف من المتجر)</strong></div>
             </div>
             <div style="display:flex;gap:8px;flex-wrap:wrap">
@@ -2209,7 +2204,7 @@
                     : `<button class="btn ok" onclick="openStoreItemById('${escapeHtml(item.id)}')">فتح الموقع</button>`)}
               ${protectedItem
                 ? `<span class="status-pill">تطبيق نظام محمي</span>`
-                : (!uninstalled ? `<button class="btn danger" onclick="removeStoreLink('${escapeHtml(item.id)}')">حذف (يظهر Install)</button>` : "")}
+                : (!uninstalled ? `<button class="btn danger" onclick="removeStoreLink('${escapeHtml(item.id)}')">حذف من سطح المكتب</button>` : "")}
             </div>
           </div>
         `;
@@ -2296,7 +2291,7 @@
       return `
         <div class="store-inner-drawer">
           <div style="display:flex;justify-content:space-between;align-items:center">
-            <strong>المواقع بحالة Install (محفوظة في المتجر)</strong>
+            <strong>المواقع بحالة Install (محذوفة من سطح المكتب ومحفوظة في المتجر)</strong>
             <button class="btn secondary" onclick="closeStoreInnerBox()">إغلاق</button>
           </div>
           ${uninstItems.length
