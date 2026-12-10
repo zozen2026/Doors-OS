@@ -405,6 +405,54 @@
       background: #ffffff;
     }
 
+    .plus-upload-btn {
+      width: 42px;
+      height: 38px;
+      border-radius: 12px;
+      border: none;
+      background: linear-gradient(145deg, #10b981, #059669);
+      color: #ffffff;
+      font-size: 22px;
+      font-weight: 800;
+      line-height: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 6px 16px rgba(5, 150, 105, 0.32);
+      transition: transform 0.14s ease, box-shadow 0.14s ease;
+    }
+    .plus-upload-btn:hover {
+      transform: translateY(-1px) scale(1.03);
+      box-shadow: 0 8px 20px rgba(5, 150, 105, 0.42);
+    }
+
+    .quick-upload-panel {
+      display: none;
+      flex-direction: column;
+      gap: 10px;
+      padding: 15px 16px;
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.98);
+      border: 2px solid #10b981;
+      box-shadow: 0 14px 32px rgba(6, 24, 34, 0.28);
+      color: var(--text);
+    }
+    .quick-upload-panel.open {
+      display: flex;
+    }
+
+    .semantic-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 10.5px;
+      font-weight: 800;
+      background: #ccfbf1;
+      color: #0f766e;
+    }
+
     .store-lines-box {
       display: flex;
       flex-direction: column;
@@ -975,13 +1023,95 @@
     let storeInnerBox = null;
     let blockedDuplicateAttempts = [];
     let storeSearchQuery = "";
-    let supabaseSearchResults = null;
-    let isSearchingSupabase = false;
+    let quickUploadOpen = false;
     let desktopSortMode = "default";
     let contextTargetItem = null;
     let cameraStreamRef = null;
     let lastCapturedPhotoUrl = "";
     const PROTECTED_APP_KEYS = new Set(["zozen", "store", "phone", "camera"]);
+
+    const SEMANTIC_SYNONYMS = {
+      "رياضيات": ["حسابات", "معادلات", "بياني", "math", "calculator", "graph", "wolfram", "desmos"],
+      "حسابات": ["رياضيات", "ارقام", "معادلات", "math", "calculate", "wolframalpha"],
+      "رسم": ["مخططات", "تصميم", "لوحة", "draw", "sketch", "excalidraw", "figma", "canva"],
+      "مخططات": ["رسم", "تخطيط", "ملاحظات", "diagram", "flowchart", "excalidraw"],
+      "فضاء": ["نظام شمسي", "كواكب", "فلك", "nasa", "solar", "space", "eyes"],
+      "تعلم": ["دروس", "شرح", "تعليم", "اكاديمية", "learn", "course", "khanacademy", "docs"],
+      "برمجة": ["كود", "تطوير", "ويب", "javascript", "html", "css", "github", "mdn", "code", "node", "supabase"],
+      "ملاحظات": ["بحث", "تلخيص", "مصادر", "مكتبة", "notes", "notebooklm", "archive", "bookmarks"],
+      "العاب": ["لعب", "ذكاء", "شطرنج", "game", "games", "poki", "crazygames", "chess", "2048"],
+      "بريد": ["رسائل", "ايميل", "mail", "gmail", "يوتيوب", "فيديو", "youtube"]
+    };
+
+    function tokenizeSemantic(text) {
+      return String(text || "")
+        .toLowerCase()
+        .replace(/[^\p{L}\p{N}\s./:-]+/gu, " ")
+        .split(/[\s./:_-]+/)
+        .filter(w => w.length >= 2);
+    }
+
+    function expandWithSemantics(tokens) {
+      const expanded = new Map();
+      const addWeight = (term, weight) => {
+        expanded.set(term, (expanded.get(term) || 0) + weight);
+      };
+
+      for (const tok of tokens) {
+        addWeight(tok, 2.0);
+        for (const [root, syns] of Object.entries(SEMANTIC_SYNONYMS)) {
+          const group = [root, ...syns];
+          if (group.some(g => tok.includes(g) || g.includes(tok))) {
+            for (const syn of group) {
+              addWeight(syn, 1.0);
+            }
+          }
+        }
+      }
+      return expanded;
+    }
+
+    function buildItemSemanticVector(item) {
+      const combinedText = `${item.title || ""} ${item.url || ""} ${item.description || ""} ${item.owner || ""}`;
+      return expandWithSemantics(tokenizeSemantic(combinedText));
+    }
+
+    function cosineSimilarityMaps(vecA, vecB) {
+      let dot = 0;
+      let normA = 0;
+      let normB = 0;
+
+      for (const val of vecA.values()) normA += val * val;
+      for (const val of vecB.values()) normB += val * val;
+      if (!normA || !normB) return 0;
+
+      for (const [term, weightA] of vecA.entries()) {
+        const weightB = vecB.get(term);
+        if (weightB) dot += weightA * weightB;
+      }
+
+      return dot / (Math.sqrt(normA) * Math.sqrt(normB));
+    }
+
+    function miniSemanticSearch(items, query) {
+      const cleanQuery = String(query || "").trim();
+      if (!cleanQuery) return items.map(item => ({ item, score: null }));
+
+      const qVec = expandWithSemantics(tokenizeSemantic(cleanQuery));
+      const qLower = cleanQuery.toLowerCase();
+
+      return items
+        .map(item => {
+          const docVec = buildItemSemanticVector(item);
+          let score = cosineSimilarityMaps(qVec, docVec);
+          const hay = `${item.title || ""} ${item.url || ""} ${item.description || ""}`.toLowerCase();
+          if (hay.includes(qLower)) score += 0.45;
+          if (String(item.title || "").toLowerCase().includes(qLower)) score += 0.35;
+          return { item, score: Number(score.toFixed(3)) };
+        })
+        .filter(entry => entry.score > 0.05)
+        .sort((a, b) => b.score - a.score);
+    }
 
     const BOLT_SVG = `
       <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -1154,26 +1284,26 @@
     const DEFAULT_DESKTOP_ITEMS = [
       { id: "d-15", title: "تثبيت النظام واختيار القرص", appKey: "install", iconType: "doors_install" },
       { id: "d-22", title: "Camera", appKey: "camera", iconType: "camera_app", protectedApp: true },
-      { id: "d-1", title: "Doors Code", url: "https://code.visualstudio.com", viewMode: "edge", iconType: "favicon", isPaid: false, price: 0, owner: "System", ownerCard: "4532 •••• •••• 1001" },
-      { id: "d-2", title: "GitHub", url: "https://github.com", viewMode: "edge", customWindow: true, embedUrl: "", iconType: "favicon", isPaid: false, price: 0, owner: "System", ownerCard: "4532 •••• •••• 1002" },
-      { id: "d-3", title: "app.js", url: "https://nodejs.org", viewMode: "edge", iconType: "favicon", isPaid: false, price: 0, owner: "System", ownerCard: "4532 •••• •••• 1003" },
-      { id: "d-4", title: "Zeno Studio", url: "https://studio.firebase.google.com", viewMode: "edge", iconType: "favicon", isPaid: false, price: 0, owner: "System", ownerCard: "4532 •••• •••• 1004" },
-      { id: "d-5", title: "Microsoft Bing Search", url: "https://www.bing.com", viewMode: "edge", iconType: "favicon", isPaid: false, price: 0, owner: "System", ownerCard: "4532 •••• •••• 1005" },
+      { id: "d-1", title: "Doors Code", url: "https://code.visualstudio.com", description: "محرر أكواد وبرمجة وتطوير", viewMode: "edge", iconType: "favicon", isPaid: false, price: 0, owner: "System", ownerCard: "4532 •••• •••• 1001" },
+      { id: "d-2", title: "GitHub", url: "https://github.com", description: "مستودعات برمجة وكود ومشاريع", viewMode: "edge", customWindow: true, embedUrl: "", iconType: "favicon", isPaid: false, price: 0, owner: "System", ownerCard: "4532 •••• •••• 1002" },
+      { id: "d-3", title: "app.js", url: "https://nodejs.org", description: "برمجة جافاسكريبت وتطبيقات ويب", viewMode: "edge", iconType: "favicon", isPaid: false, price: 0, owner: "System", ownerCard: "4532 •••• •••• 1003" },
+      { id: "d-4", title: "Zeno Studio", url: "https://studio.firebase.google.com", description: "تطوير وبناء تطبيقات ويب", viewMode: "edge", iconType: "favicon", isPaid: false, price: 0, owner: "System", ownerCard: "4532 •••• •••• 1004" },
+      { id: "d-5", title: "Microsoft Bing Search", url: "https://www.bing.com", description: "بحث ومعلومات ونتائج ويب", viewMode: "edge", iconType: "favicon", isPaid: false, price: 0, owner: "System", ownerCard: "4532 •••• •••• 1005" },
       { id: "d-6", title: "NC Phone", appKey: "phone", iconType: "nc_phone", protectedApp: true },
-      { id: "d-7", title: "Google Chrome", url: "https://www.google.com", viewMode: "edge", iconType: "favicon", isPaid: false, price: 0, owner: "System", ownerCard: "4532 •••• •••• 1006" },
-      { id: "d-8", title: "Supabase", url: "https://supabase.com", viewMode: "edge", iconType: "favicon", isPaid: false, price: 0, owner: "System", ownerCard: "4532 •••• •••• 1007" },
+      { id: "d-7", title: "Google Chrome", url: "https://www.google.com", description: "متصفح وب وبحث سريع", viewMode: "edge", iconType: "favicon", isPaid: false, price: 0, owner: "System", ownerCard: "4532 •••• •••• 1006" },
+      { id: "d-8", title: "Supabase", url: "https://supabase.com", description: "قواعد بيانات سحابية وبرمجة", viewMode: "edge", iconType: "favicon", isPaid: false, price: 0, owner: "System", ownerCard: "4532 •••• •••• 1007" },
       { id: "d-9", title: "Zozen Store", appKey: "store", iconType: "zozen_store", protectedApp: true },
-      { id: "d-10", title: "Google Play Console", url: "https://play.google.com/console", viewMode: "edge", iconType: "favicon", isPaid: false, price: 0, owner: "System", ownerCard: "4532 •••• •••• 1008" },
-      { id: "d-11", title: "Zozen", url: ZOZEN_URL, viewMode: "edge", iconType: "zozen_bolt", isPaid: false, price: 0, owner: "Zozen", ownerCard: "4532 •••• •••• 8819", protectedApp: true },
-      { id: "d-12", title: "Google Gmail", url: "https://mail.google.com", viewMode: "edge", iconType: "favicon", isPaid: false, price: 0, owner: "System", ownerCard: "4532 •••• •••• 1009" },
-      { id: "d-13", title: "YouTube", url: "https://www.youtube.com", viewMode: "edge", iconType: "favicon", isPaid: false, price: 0, owner: "System", ownerCard: "4532 •••• •••• 1010" },
+      { id: "d-10", title: "Google Play Console", url: "https://play.google.com/console", description: "إدارة ونشر التطبيقات", viewMode: "edge", iconType: "favicon", isPaid: false, price: 0, owner: "System", ownerCard: "4532 •••• •••• 1008" },
+      { id: "d-11", title: "Zozen", url: ZOZEN_URL, description: "منصة ذكاء ومساعد وتطبيقات", viewMode: "edge", iconType: "zozen_bolt", isPaid: false, price: 0, owner: "Zozen", ownerCard: "4532 •••• •••• 8819", protectedApp: true },
+      { id: "d-12", title: "Google Gmail", url: "https://mail.google.com", description: "بريد إلكتروني ورسائل", viewMode: "edge", iconType: "favicon", isPaid: false, price: 0, owner: "System", ownerCard: "4532 •••• •••• 1009" },
+      { id: "d-13", title: "YouTube", url: "https://www.youtube.com", description: "فيديو ودروس ومحتوى مرئي", viewMode: "edge", iconType: "favicon", isPaid: false, price: 0, owner: "System", ownerCard: "4532 •••• •••• 1010" },
       { id: "d-14", title: "Settings", appKey: "settings", iconType: "settings_svg" },
-      { id: "d-16", title: "Poki Games", url: "https://poki.com", viewMode: "edge", iconType: "favicon", isPaid: false, price: 0, owner: "Games", ownerCard: "4532 •••• •••• 2001" },
-      { id: "d-17", title: "CrazyGames", url: "https://www.crazygames.com", viewMode: "edge", iconType: "favicon", isPaid: false, price: 0, owner: "Games", ownerCard: "4532 •••• •••• 2002" },
-      { id: "d-18", title: "Chess.com", url: "https://www.chess.com", viewMode: "edge", iconType: "favicon", isPaid: false, price: 0, owner: "Games", ownerCard: "4532 •••• •••• 2003" },
-      { id: "d-19", title: "2048 Game", url: "https://play2048.co", viewMode: "edge", iconType: "favicon", isPaid: false, price: 0, owner: "Games", ownerCard: "4532 •••• •••• 2004" },
-      { id: "d-20", title: "MDN Web Docs", url: "https://developer.mozilla.org", viewMode: "edge", iconType: "favicon", isPaid: false, price: 0, owner: "System", ownerCard: "4532 •••• •••• 2005" },
-      { id: "d-21", title: "Canva", url: "https://www.canva.com", viewMode: "edge", iconType: "favicon", isPaid: false, price: 0, owner: "System", ownerCard: "4532 •••• •••• 2006" }
+      { id: "d-16", title: "Poki Games", url: "https://poki.com", description: "ألعاب متصفح فورية وممتعة", viewMode: "edge", iconType: "favicon", isPaid: false, price: 0, owner: "Games", ownerCard: "4532 •••• •••• 2001" },
+      { id: "d-17", title: "CrazyGames", url: "https://www.crazygames.com", description: "ألعاب متنوعة وتسلية", viewMode: "edge", iconType: "favicon", isPaid: false, price: 0, owner: "Games", ownerCard: "4532 •••• •••• 2002" },
+      { id: "d-18", title: "Chess.com", url: "https://www.chess.com", description: "لعبة شطرنج وتفكير وذكاء", viewMode: "edge", iconType: "favicon", isPaid: false, price: 0, owner: "Games", ownerCard: "4532 •••• •••• 2003" },
+      { id: "d-19", title: "2048 Game", url: "https://play2048.co", description: "لعبة أرقام ورياضيات وذكاء", viewMode: "edge", iconType: "favicon", isPaid: false, price: 0, owner: "Games", ownerCard: "4532 •••• •••• 2004" },
+      { id: "d-20", title: "MDN Web Docs", url: "https://developer.mozilla.org", description: "تعلم برمجة الويب ودروس جافاسكريبت", viewMode: "edge", iconType: "favicon", isPaid: false, price: 0, owner: "System", ownerCard: "4532 •••• •••• 2005" },
+      { id: "d-21", title: "Canva", url: "https://www.canva.com", description: "تصميم ورسم ومخططات بصرية", viewMode: "edge", iconType: "favicon", isPaid: false, price: 0, owner: "System", ownerCard: "4532 •••• •••• 2006" }
     ];
 
     const BACKGROUNDS = [
@@ -1274,7 +1404,7 @@
 
     function loadState() {
       try {
-        const raw = localStorage.getItem("zozen_os_state_v9");
+        const raw = localStorage.getItem("zozen_os_state_v10");
         if (!raw) {
           const fresh = cloneDefault();
           enforceProtectedApps(fresh);
@@ -1289,7 +1419,7 @@
                 return { ...def, url: "https://www.youtube.com", embedUrl: "", directEmbed: false, viewMode: "edge", isPaid: false, price: 0 };
               }
               const merged = def
-                ? { ...def, ...item, customWindow: def.customWindow ?? item.customWindow, embedUrl: item.embedUrl || def.embedUrl || "" }
+                ? { ...def, ...item, description: item.description || def.description || "", customWindow: def.customWindow ?? item.customWindow, embedUrl: item.embedUrl || def.embedUrl || "" }
                 : { ...item };
               merged.viewMode = "edge";
               merged.isPaid = false;
@@ -1342,7 +1472,7 @@
 
     function saveState() {
       enforceProtectedApps(state);
-      localStorage.setItem("zozen_os_state_v9", JSON.stringify(state));
+      localStorage.setItem("zozen_os_state_v10", JSON.stringify(state));
       refreshUI();
     }
 
@@ -1399,8 +1529,7 @@
       const customRaw = String(settings.customCursorUrl || "").trim();
       if (customRaw) {
         if (customRaw.startsWith("<svg")) {
-          const encoded = encodeURIComponent(customRaw);
-          return `url("data:image/svg+xml,${encoded}") 4 2, auto`;
+          return `url("data:image/svg+xml,${encodeURIComponent(customRaw)}") 4 2, auto`;
         }
         return `url("${escapeHtml(customRaw)}") 4 2, auto`;
       }
@@ -1545,32 +1674,7 @@
       if (!item) return "";
       const directOverride = normalizeUrl(item.launchUrl || item.playUrl || item.embedUrl || "");
       if (directOverride) return directOverride;
-
-      const rawUrl = normalizeUrl(item.url || "");
-      if (!rawUrl) return "";
-
-      try {
-        const parsed = new URL(rawUrl);
-        const host = parsed.hostname.toLowerCase();
-        const titleLower = String(item.title || "").toLowerCase();
-        const isExternalStorePage =
-          host.includes("apps.microsoft.com") ||
-          (host.includes("microsoft.com") && parsed.pathname.toLowerCase().includes("/p/")) ||
-          host.includes("play.google.com");
-
-        if (isExternalStorePage) {
-          if (titleLower.includes("minecraft") || rawUrl.toLowerCase().includes("minecraft") || rawUrl.includes("9pj8266bhfwn") || rawUrl.includes("9n57drsg4hnz")) {
-            return "https://classic.minecraft.net/";
-          }
-          if (titleLower.includes("2048")) return "https://play2048.co";
-          if (titleLower.includes("chess")) return "https://www.chess.com";
-          if (titleLower.includes("poki")) return "https://poki.com";
-          if (titleLower.includes("crazygames")) return "https://www.crazygames.com";
-        }
-        return rawUrl;
-      } catch {
-        return rawUrl;
-      }
+      return normalizeUrl(item.url || "");
     }
 
     function openUrlInEdgeWindow(rawUrl, title = "") {
@@ -1976,7 +2080,7 @@
       const content = document.getElementById("winContent");
       const modal = document.getElementById("windowModal");
       storeInnerBox = null;
-      supabaseSearchResults = null;
+      quickUploadOpen = false;
       content.classList.remove("store-bg");
       modal.classList.remove("maximized");
       modal.classList.remove("open");
@@ -2002,11 +2106,8 @@
     }
 
     function openStoreItemById(linkId) {
-      const item = state.store.links.find(l => l.id === linkId) ||
-                   (supabaseSearchResults || []).find(l => l.id === linkId);
-      if (item) {
-        handleSiteLaunch(item);
-      }
+      const item = state.store.links.find(l => l.id === linkId);
+      if (item) handleSiteLaunch(item);
     }
 
     function openZozenIframe() {
@@ -2082,7 +2183,7 @@
         videoEl.srcObject = stream;
         await videoEl.play().catch(() => {});
         showToast("تم تشغيل الكاميرا");
-      } catch (err) {
+      } catch {
         showToast("تعذر الوصول إلى الكاميرا: تحقق من الصلاحيات أو وجود كاميرا متصلة");
       }
     }
@@ -2239,68 +2340,78 @@
       showToast(target ? `تم تثبيت "${target.title}" على سطح المكتب` : "تم التثبيت");
     }
 
-    async function searchAppsZozenStoreInSupabase(rawQuery) {
-      const q = String(rawQuery ?? document.getElementById("storeSearchInput")?.value ?? "").trim();
-      storeSearchQuery = q;
+    function toggleQuickUploadBox(forceState) {
+      quickUploadOpen = typeof forceState === "boolean" ? forceState : !quickUploadOpen;
+      const panel = document.getElementById("quickUploadPanel");
+      if (panel) {
+        panel.classList.toggle("open", quickUploadOpen);
+        if (quickUploadOpen) {
+          setTimeout(() => document.getElementById("quickSiteTitle")?.focus(), 40);
+        }
+      }
+    }
 
-      if (!q) {
-        supabaseSearchResults = null;
-        renderStoreApp(false);
-        return;
+    async function submitQuickSiteUpload() {
+      const title = (document.getElementById("quickSiteTitle")?.value || "").trim();
+      const rawUrl = (document.getElementById("quickSiteUrl")?.value || "").trim();
+      const description = (document.getElementById("quickSiteDesc")?.value || "").trim();
+      const url = normalizeUrl(rawUrl);
+
+      if (!title || !url) {
+        return showToast("أدخل اسم الموقع والرابط أولاً");
+      }
+      if (isDuplicateStoreUrl(url)) {
+        blockedDuplicateAttempts.push({
+          url,
+          user: state.store.currentUser?.username || state.account.username || "Mustafa",
+          time: new Date().toLocaleTimeString("ar-IQ")
+        });
+        return showToast("هذا الموقع مرفوع مسبقاً في المتجر");
       }
 
-      isSearchingSupabase = true;
+      const ownerName = state.store.currentUser?.username || state.account.username || "Mustafa";
+      const newItem = {
+        id: "st-" + Date.now(),
+        title,
+        url,
+        description,
+        viewMode: "edge",
+        iconType: "favicon",
+        isPaid: false,
+        price: 0,
+        owner: ownerName,
+        ownerCard: "4532 •••• •••• 9000"
+      };
+
+      state.store.links.unshift(newItem);
+      quickUploadOpen = false;
+      saveState();
       renderStoreApp(false);
+      showToast(`تمت إضافة "${title}" وربطه بالبحث الدلالي`);
 
       try {
-        const pattern = encodeURIComponent(`*${q}*`);
-        const endpoint = `${SUPABASE_REST_URL}/apps_zozen_store?select=*&or=(title.ilike.${pattern},app_url.ilike.${pattern},owner.ilike.${pattern})&order=created_at.desc`;
-        const response = await fetch(endpoint, {
-          headers: {
-            "apikey": SUPABASE_ANON_KEY,
-            "Authorization": `Bearer ${SUPABASE_ANON_KEY}`
-          }
+        const createdRows = await uploadLinkToSupabase({
+          title,
+          app_url: url,
+          is_paid: false,
+          price: 0,
+          owner: ownerName,
+          owner_card: "4532 •••• •••• 9000"
         });
-
-        if (!response.ok) {
-          const errText = await response.text();
-          throw new Error(`${response.status} - ${errText}`);
+        if (Array.isArray(createdRows) && createdRows[0]?.id) {
+          newItem.supabaseId = createdRows[0].id;
+          saveState();
         }
+      } catch {}
+    }
 
-        const rows = await response.json();
-        supabaseSearchResults = (Array.isArray(rows) ? rows : []).map(row => {
-          const normUrl = normalizeUrl(row.app_url || row.url || "");
-          const matchedLocal = state.store.links.find(
-            l => (row.id && l.supabaseId === row.id) ||
-                 (normUrl && normalizeUrl(l.url).replace(/\/+$/, "").toLowerCase() === normUrl.replace(/\/+$/, "").toLowerCase())
-          );
-          return matchedLocal || {
-            id: "sb-search-" + (row.id || Date.now() + Math.random()),
-            supabaseId: row.id || null,
-            title: row.title || "تطبيق",
-            url: normUrl || ZOZEN_URL,
-            launchUrl: normalizeUrl(row.launch_url || row.play_url || ""),
-            viewMode: "edge",
-            iconType: "favicon",
-            isPaid: false,
-            price: 0,
-            owner: row.owner || "Zozen Store",
-            ownerCard: row.owner_card || "4532 •••• •••• 9000"
-          };
-        });
-        showToast(`تم البحث في apps_zozen_store: ${supabaseSearchResults.length} نتيجة`);
-      } catch (err) {
-        supabaseSearchResults = [];
-        showToast(`تعذر البحث في Supabase: ${err.message}`);
-      } finally {
-        isSearchingSupabase = false;
-        renderStoreApp(false);
-      }
+    function runMiniSemanticStoreSearch(queryVal) {
+      storeSearchQuery = String(queryVal ?? "");
+      renderStoreApp(false);
     }
 
     function clearStoreSupabaseSearch() {
       storeSearchQuery = "";
-      supabaseSearchResults = null;
       renderStoreApp(false);
     }
 
@@ -2388,6 +2499,7 @@
             title: row.title || "تطبيق",
             url: normUrl,
             launchUrl: normalizeUrl(row.launch_url || row.play_url || ""),
+            description: row.description || "",
             viewMode: "edge",
             iconType: "favicon",
             isPaid: false,
@@ -2439,8 +2551,7 @@
       );
 
       if (storeInnerBox.mode === "site_details") {
-        const item = state.store.links.find(l => l.id === storeInnerBox.itemId) ||
-                     (supabaseSearchResults || []).find(l => l.id === storeInnerBox.itemId);
+        const item = state.store.links.find(l => l.id === storeInnerBox.itemId);
         if (!item) return "";
         const isMine = curUser && String(item.owner || "").toLowerCase() === curUser.username.toLowerCase();
         const protectedItem = isProtectedApp(item);
@@ -2456,11 +2567,11 @@
             <div style="font-size:12px;color:var(--muted);line-height:1.7">
               <div>الرابط: <strong style="direction:ltr;display:inline-block">${escapeHtml(item.url || "")}</strong></div>
               <div>رابط التشغيل المباشر: <strong style="direction:ltr;display:inline-block">${escapeHtml(targetLaunch || item.url || "")}</strong></div>
+              ${item.description ? `<div>الوصف الدلالي: <strong>${escapeHtml(item.description)}</strong></div>` : ""}
               <div>طريقة الفتح: <strong>نافذة Edge مستقلة</strong></div>
               <div>الحالة في المتجر: <strong>مجاني بالكامل</strong></div>
               <div>الحساب الرافع: <strong>${escapeHtml(item.owner || "System")}</strong> ${isMine ? "(حسابك الحالي)" : ""}</div>
               <div>التثبيت: <strong>${uninstalled ? "محذوف من سطح المكتب — متاح Install" : "مثبت على سطح المكتب"}</strong></div>
-              <div>قاعدة البيانات: <strong>محفوظ في apps_zozen_store (لا يُحذف من المتجر)</strong></div>
             </div>
             <div style="display:flex;gap:8px;flex-wrap:wrap">
               ${uninstalled
@@ -2582,6 +2693,12 @@
       enforceProtectedApps(state);
       const modal = document.getElementById("windowModal");
       const content = document.getElementById("winContent");
+      const prevSearchInput = document.getElementById("storeSearchInput");
+      const wasSearchFocused = document.activeElement === prevSearchInput;
+      const prevCursorPos = wasSearchFocused && typeof prevSearchInput.selectionStart === "number"
+        ? prevSearchInput.selectionStart
+        : null;
+
       content.classList.add("store-bg");
       document.getElementById("winTitle").textContent = "Zozen Store";
 
@@ -2590,69 +2707,25 @@
         `<option value="${escapeHtml(sb.css)}" ${state.settings.storeBgCss === sb.css ? "selected" : ""}>${sb.name}</option>`
       ).join("");
 
-      const authBox = !curUser
-        ? `
-          <div class="card">
-            <div class="grid-2">
-              <label>اسم المستخدم
-                <input type="text" id="storeUserInput" />
-              </label>
-              <label>كلمة السر
-                <input type="password" id="storePassInput" />
-              </label>
-            </div>
-            <button class="btn blue" onclick="storeLoginOrRegister()">دخول / إنشاء حساب محلي</button>
-          </div>
-        `
-        : `
-          <div class="card" id="storeUploadCard">
-            <div style="display:flex;justify-content:space-between;align-items:center">
-              <strong>الحساب: ${escapeHtml(curUser.username)}</strong>
-              <button class="btn secondary" onclick="storeLogout()">خروج</button>
-            </div>
-            <div class="grid-2">
-              <label>الاسم
-                <input type="text" id="storeLinkTitle" />
-              </label>
-              <label>الرابط
-                <input type="text" id="storeLinkUrl" placeholder="https://" />
-              </label>
-              <label>بطاقة صاحب الرابط (اختياري)
-                <input type="text" id="storeOwnerCard" placeholder="4532 XXXX XXXX 1234" />
-              </label>
-            </div>
-            <div class="browser-mode-banner">
-              <span class="browser-badges-pair">
-                ${getEdgeLogoSvg(20)}
-                ${getChromeLogoSvg(20)}
-              </span>
-              <span>جميع المواقع مجانية 100% وتُفتح في نافذة Edge مستقلة.</span>
-            </div>
-            <button class="btn ok" onclick="publishStoreLink()">رفع الرابط (مجاني)</button>
-          </div>
-        `;
-
-      const sourceItems = Array.isArray(supabaseSearchResults)
-        ? supabaseSearchResults
-        : state.store.links;
-
-      const filteredLinks = sourceItems.filter(item => {
+      const filterBase = state.store.links.filter(item => {
         if (storeFilterMode === "mine") {
           return curUser && String(item.owner || "").toLowerCase() === curUser.username.toLowerCase();
         }
         return true;
       });
 
-      const listHtml = filteredLinks.length
-        ? filteredLinks.map(item => {
+      const rankedEntries = storeSearchQuery.trim()
+        ? miniSemanticSearch(filterBase, storeSearchQuery)
+        : filterBase.map(item => ({ item, score: null }));
+
+      const listHtml = rankedEntries.length
+        ? rankedEntries.map(({ item, score }) => {
             const isZozen = isZozenUrl(item.url);
             const protectedItem = isProtectedApp(item);
             const uninstalled = !protectedItem && isItemUninstalled(item);
             const iconHtml = isZozen
               ? `<span style="width:34px;height:34px;border-radius:9px;background:linear-gradient(145deg,#f97316,#ea580c);display:grid;place-items:center">${BOLT_SVG}</span>`
               : `<img src="${getSiteFaviconUrl(resolveLaunchTargetUrl(item) || item.url)}" alt="" style="width:32px;height:32px;object-fit:contain;border-radius:6px" />`;
-
-            const modeBadgeHtml = `<span style="font-size:10.5px;color:#0d9488;font-weight:700">مجاني • نافذة Edge</span>`;
 
             const actionBtn = uninstalled
               ? `<button class="btn teal" onclick="installStoreLink('${escapeHtml(item.id)}')">Install</button>`
@@ -2662,17 +2735,23 @@
               ? `<span style="font-size:11px;color:var(--muted);font-weight:700">محمي</span>`
               : (!uninstalled ? `<button class="btn danger" onclick="removeStoreLink('${escapeHtml(item.id)}')">حذف</button>` : "");
 
+            const matchPct = score !== null ? Math.min(99, Math.max(15, Math.round(score * 100))) : null;
+
             return `
               <div class="card" style="flex-direction:row;align-items:center;justify-content:space-between;gap:8px;cursor:pointer" onclick="if(!event.target.closest('button'))openStoreInnerBox('site_details','${escapeHtml(item.id)}')">
                 <div style="display:flex;align-items:center;gap:10px">
                   ${iconHtml}
                   <div>
-                    <strong>${escapeHtml(item.title)}</strong>
+                    <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+                      <strong>${escapeHtml(item.title)}</strong>
+                      ${matchPct !== null ? `<span class="semantic-badge">تطابق دلالي ${matchPct}%</span>` : ""}
+                    </div>
                     <div style="font-size:11px;color:var(--muted);direction:ltr;text-align:right">${escapeHtml(item.url || "")}</div>
+                    ${item.description ? `<div style="font-size:11px;color:#0f766e;margin-top:2px">${escapeHtml(item.description)}</div>` : ""}
                     <div style="font-size:11px;color:var(--muted);display:flex;align-items:center;gap:5px;margin-top:2px">
                       <span>الحساب: ${escapeHtml(item.owner || "System")}</span>
                       <span>•</span>
-                      ${modeBadgeHtml}
+                      <span style="font-size:10.5px;color:#0d9488;font-weight:700">مجاني • نافذة Edge</span>
                     </div>
                   </div>
                 </div>
@@ -2683,32 +2762,54 @@
               </div>
             `;
           }).join("")
-        : `<div class="card"><span style="font-size:12.5px;color:var(--muted)">${Array.isArray(supabaseSearchResults) ? "لا توجد نتائج مطابقة في جدول apps_zozen_store." : "لا توجد مواقع مطابقة لهذا الاختيار حالياً."}</span></div>`;
+        : `<div class="card"><span style="font-size:12.5px;color:var(--muted)">لا توجد نتائج دلالية مطابقة لعبارة "${escapeHtml(storeSearchQuery)}".</span></div>`;
 
       content.innerHTML = `
-        <div class="store-hero-mark" aria-label="شعار Zozen Store علامة سوق مع مثلث أبيض على خلفية مريحة للعين">
+        <div class="store-hero-mark" aria-label="شعار Zozen Store">
           <div style="display:flex;align-items:center;gap:12px">
             ${getStoreLogoSvg(58)}
             <div>
               <div style="font-size:16px;font-weight:800">Zozen Store</div>
-              <div style="font-size:12px;color:#ccfbf1">متجر التطبيقات والألعاب والروابط المجانية — نافذة Edge مستقلة</div>
+              <div style="font-size:12px;color:#ccfbf1">بحث دلالي مصغّر + رفع سريع بزر (+) + نافذة Edge مستقلة</div>
             </div>
           </div>
           <span class="status-pill on">مجاني 100% — نافذة Edge</span>
         </div>
 
         <div class="store-search-bar">
+          <button type="button" class="plus-upload-btn" onclick="toggleQuickUploadBox()" title="إضافة موقع جديد (+)" aria-label="إضافة موقع جديد">+</button>
           <input
             type="search"
             id="storeSearchInput"
             value="${escapeHtml(storeSearchQuery)}"
-            placeholder="ابحث في جدول apps_zozen_store (الاسم، الرابط، الحساب)..."
-            onkeydown="if(event.key==='Enter'){event.preventDefault();searchAppsZozenStoreInSupabase(this.value)}"
+            placeholder="بحث دلالي بالمعنى: جرّب (رياضيات، رسم، مخططات، فضاء، برمجة، ألعاب)..."
+            oninput="runMiniSemanticStoreSearch(this.value)"
           />
-          <button type="button" class="btn teal" onclick="searchAppsZozenStoreInSupabase()">${isSearchingSupabase ? "جاري البحث..." : "بحث في Supabase"}</button>
-          ${Array.isArray(supabaseSearchResults) || storeSearchQuery
-            ? `<button type="button" class="btn secondary" onclick="clearStoreSupabaseSearch()">إظهار الكل</button>`
-            : ""}
+          ${storeSearchQuery
+            ? `<button type="button" class="btn secondary" onclick="clearStoreSupabaseSearch()">مسح البحث</button>`
+            : `<span class="semantic-badge">بحث دلالي نشط</span>`}
+        </div>
+
+        <div id="quickUploadPanel" class="quick-upload-panel ${quickUploadOpen ? "open" : ""}">
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <strong>+ رفع موقع جديد إلى المتجر</strong>
+            <button type="button" class="btn secondary" onclick="toggleQuickUploadBox(false)">✕</button>
+          </div>
+          <div class="grid-2">
+            <label>اسم الموقع
+              <input type="text" id="quickSiteTitle" placeholder="مثال: Desmos Graphing" />
+            </label>
+            <label>رابط الموقع
+              <input type="text" id="quickSiteUrl" placeholder="https://www.desmos.com/calculator" />
+            </label>
+          </div>
+          <label>وصف قصير لتقوية البحث الدلالي
+            <input type="text" id="quickSiteDesc" placeholder="مثال: آلة حاسبة بيانية للرياضيات والمعادلات والرسوم" />
+          </label>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button type="button" class="btn ok" onclick="submitQuickSiteUpload()">حفظ ورفع الموقع</button>
+            <button type="button" class="btn secondary" onclick="toggleQuickUploadBox(false)">إلغاء</button>
+          </div>
         </div>
 
         <div class="store-lines-box">
@@ -2727,7 +2828,7 @@
           </div>
           <div class="store-choice-line">
             <span class="store-line-label">الخط 3:</span>
-            <button type="button" class="store-choice-btn" onclick="document.getElementById('storeUploadCard')?.scrollIntoView({behavior:'smooth'})">رفع موقع</button>
+            <button type="button" class="store-choice-btn" onclick="toggleQuickUploadBox(true)">+ رفع موقع</button>
             <button type="button" class="store-choice-btn" onclick="openStoreInnerBox('protected_info')">المحميات</button>
             <button type="button" class="store-choice-btn" onclick="exportStoreLinksJson()">تصدير JSON</button>
           </div>
@@ -2745,10 +2846,20 @@
             </label>
           </div>
         </div>
-        ${authBox}
         <div class="grid-2">${listHtml}</div>
       `;
       modal.classList.add("open");
+
+      if (wasSearchFocused) {
+        const nextSearchInput = document.getElementById("storeSearchInput");
+        if (nextSearchInput) {
+          nextSearchInput.focus();
+          if (prevCursorPos !== null) {
+            try { nextSearchInput.setSelectionRange(prevCursorPos, prevCursorPos); } catch {}
+          }
+        }
+      }
+
       if (shouldSync) syncLinksFromSupabase();
     }
 
@@ -2765,96 +2876,6 @@
       state.settings.storeBgCss = `linear-gradient(150deg, ${hexColor} 0%, #0c2230 100%)`;
       saveState();
       applyAppearance();
-    }
-
-    function storeLoginOrRegister() {
-      const username = document.getElementById("storeUserInput").value.trim();
-      const password = document.getElementById("storePassInput").value;
-      if (!username || !password) return showToast("أدخل اسم المستخدم وكلمة السر");
-
-      const ex = state.store.users.find(u => u.username.toLowerCase() === username.toLowerCase());
-      if (ex) {
-        if (ex.password !== password) return showToast("كلمة السر غير صحيحة");
-        state.store.currentUser = { username: ex.username, password: ex.password };
-        saveState();
-        renderStoreApp(false);
-        return;
-      }
-
-      const newUser = { username, password };
-      state.store.users.push(newUser);
-      state.store.currentUser = newUser;
-      saveState();
-      renderStoreApp(false);
-      showToast("تم إنشاء الحساب المحلي");
-    }
-
-    function storeLogout() {
-      state.store.currentUser = null;
-      saveState();
-      renderStoreApp(false);
-    }
-
-    async function publishStoreLink() {
-      if (!state.store.currentUser) return showToast("سجّل الدخول أولاً");
-      const title = document.getElementById("storeLinkTitle").value.trim();
-      const url = normalizeUrl(document.getElementById("storeLinkUrl").value);
-      const isPaid = false;
-      const price = 0;
-      const ownerCard = (document.getElementById("storeOwnerCard")?.value || "").trim() || "4532 •••• •••• 9000";
-      const viewMode = "edge";
-      if (!title || !url) return showToast("أدخل الاسم والرابط");
-
-      await syncLinksFromSupabase();
-      if (isDuplicateStoreUrl(url)) {
-        blockedDuplicateAttempts.push({
-          url,
-          user: state.store.currentUser.username,
-          time: new Date().toLocaleTimeString("ar-IQ")
-        });
-        return showToast("هذا الموقع مرفوع مسبقاً في المتجر ولا يمكن رفعه مرة ثانية");
-      }
-
-      showToast("جاري رفع الرابط المجاني إلى apps_zozen_store...");
-
-      try {
-        const createdRows = await uploadLinkToSupabase({
-          title,
-          app_url: url,
-          is_paid: isPaid,
-          price,
-          owner: state.store.currentUser.username,
-          owner_card: ownerCard
-        });
-
-        const createdId = Array.isArray(createdRows) && createdRows[0]?.id ? createdRows[0].id : null;
-
-        state.store.links.push({
-          id: "st-" + Date.now(),
-          supabaseId: createdId,
-          title,
-          url,
-          viewMode,
-          iconType: "favicon",
-          isPaid,
-          price,
-          owner: state.store.currentUser.username,
-          ownerCard
-        });
-        saveState();
-        renderStoreApp(false);
-        showToast("تم رفع الموقع المجاني وحفظه على حسابك بنجاح");
-      } catch (err) {
-        if (String(err.message || "").includes("23505")) {
-          blockedDuplicateAttempts.push({
-            url,
-            user: state.store.currentUser.username,
-            time: new Date().toLocaleTimeString("ar-IQ")
-          });
-          return showToast("هذا الموقع مرفوع مسبقاً في المتجر ولا يمكن رفعه مرة ثانية");
-        }
-        showToast(`تعذر الرفع إلى قاعدة البيانات: ${err.message}`);
-      }
     }
 
     function buildDoorsInstallScript() {
@@ -3114,16 +3135,6 @@
         renderSettingsApp();
       }
       showToast(dev.connected ? `تم الاتصال بـ ${dev.name}` : `تم فصل ${dev.name}`);
-    }
-
-    function saveProxyMode(mode) {
-      state.settings.proxyMode = "edge";
-      saveState();
-      if (activeConnectBoxMode === "internet") renderConnectModalContent();
-      if (document.getElementById("windowModal")?.classList.contains("open") && document.getElementById("winTitle")?.textContent.startsWith("Settings") && activeSettingsTab === "internet") {
-        renderSettingsApp();
-      }
-      showToast("تم ضبط الفتح في نافذة Edge مستقلة");
     }
 
     function openInternetConnectBox() {
