@@ -19,7 +19,6 @@
       --store-bg: linear-gradient(150deg, #0c2230 0%, #133246 55%, #194257 100%);
       --cursor-active: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E%3Cpath d='M4 2L20 11L12.5 13.5L10 21L4 2Z' fill='%23ea580c' stroke='%23ffffff' stroke-width='1.6' stroke-linejoin='round'/%3E%3C/svg%3E") 4 2, auto;
       --win-scale: 1;
-      --frame-height: 450px;
     }
 
     * {
@@ -511,21 +510,6 @@
       color: #f0fdfa;
     }
 
-    iframe.app-frame {
-      width: 100%;
-      height: var(--frame-height);
-      min-height: 180px;
-      resize: both;
-      overflow: auto;
-      border: 1px solid var(--border-strong);
-      border-radius: 14px;
-      background: #ffffff;
-    }
-    .window-modal.maximized iframe.app-frame {
-      flex: 1;
-      height: 100%;
-    }
-
     .camera-stage {
       display: flex;
       flex-direction: column;
@@ -909,7 +893,7 @@
   <div class="door-menu" id="doorMenu">
     <button class="door-menu-btn" onclick="openZozenIframe();toggleDoorMenu()">
       <span class="door-menu-btn-main"><span id="menuZozenIcon"></span><span>Zozen</span></span>
-      <span class="door-menu-tag">Alt+Z</span>
+      <span class="door-menu-tag">Edge • Alt+Z</span>
     </button>
     <button class="door-menu-btn" onclick="openApp('store');toggleDoorMenu()">
       <span class="door-menu-btn-main"><span id="menuStoreIcon"></span><span>Zozen Store</span></span>
@@ -982,9 +966,6 @@
     const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imx6dnRuZmRneW53Y3pya3dsd2hmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODkxNDIxMTEsImV4cCI6MjEwNDcxODExMX0.w2hNlJ4SszyMBkUVjr1qiWNTTPxHMHkM9YOFtVP-pVI";
 
     const ZOZEN_URL = "https://zozen.vercel.app";
-    const LOCAL_PROXY = "http://localhost:3099/?url=";
-    const FALLBACK_PROXY = "https://doors-os-2.onrender.com/?url=";
-    let activeProxyBase = FALLBACK_PROXY;
     let activeSettingsTab = "colors";
     let activeConnectBoxMode = null;
     let netLatencyText = "غير مقاس";
@@ -1173,26 +1154,26 @@
     const DEFAULT_DESKTOP_ITEMS = [
       { id: "d-15", title: "تثبيت النظام واختيار القرص", appKey: "install", iconType: "doors_install" },
       { id: "d-22", title: "Camera", appKey: "camera", iconType: "camera_app", protectedApp: true },
-      { id: "d-1", title: "Doors Code", url: "https://code.visualstudio.com", viewMode: "iframe", iconType: "favicon", isPaid: false, price: 0, owner: "System", ownerCard: "4532 •••• •••• 1001" },
-      { id: "d-2", title: "GitHub", url: "https://github.com", viewMode: "iframe", customWindow: true, embedUrl: "", iconType: "favicon", isPaid: false, price: 0, owner: "System", ownerCard: "4532 •••• •••• 1002" },
-      { id: "d-3", title: "app.js", url: "https://nodejs.org", viewMode: "iframe", iconType: "favicon", isPaid: false, price: 0, owner: "System", ownerCard: "4532 •••• •••• 1003" },
-      { id: "d-4", title: "Zeno Studio", url: "https://studio.firebase.google.com", viewMode: "iframe", iconType: "favicon", isPaid: false, price: 0, owner: "System", ownerCard: "4532 •••• •••• 1004" },
-      { id: "d-5", title: "Microsoft Bing Search", url: "https://www.bing.com", viewMode: "iframe", iconType: "favicon", isPaid: false, price: 0, owner: "System", ownerCard: "4532 •••• •••• 1005" },
+      { id: "d-1", title: "Doors Code", url: "https://code.visualstudio.com", viewMode: "edge", iconType: "favicon", isPaid: false, price: 0, owner: "System", ownerCard: "4532 •••• •••• 1001" },
+      { id: "d-2", title: "GitHub", url: "https://github.com", viewMode: "edge", customWindow: true, embedUrl: "", iconType: "favicon", isPaid: false, price: 0, owner: "System", ownerCard: "4532 •••• •••• 1002" },
+      { id: "d-3", title: "app.js", url: "https://nodejs.org", viewMode: "edge", iconType: "favicon", isPaid: false, price: 0, owner: "System", ownerCard: "4532 •••• •••• 1003" },
+      { id: "d-4", title: "Zeno Studio", url: "https://studio.firebase.google.com", viewMode: "edge", iconType: "favicon", isPaid: false, price: 0, owner: "System", ownerCard: "4532 •••• •••• 1004" },
+      { id: "d-5", title: "Microsoft Bing Search", url: "https://www.bing.com", viewMode: "edge", iconType: "favicon", isPaid: false, price: 0, owner: "System", ownerCard: "4532 •••• •••• 1005" },
       { id: "d-6", title: "NC Phone", appKey: "phone", iconType: "nc_phone", protectedApp: true },
-      { id: "d-7", title: "Google Chrome", url: "https://www.google.com", viewMode: "iframe", iconType: "favicon", isPaid: false, price: 0, owner: "System", ownerCard: "4532 •••• •••• 1006" },
-      { id: "d-8", title: "Supabase", url: "https://supabase.com", viewMode: "iframe", iconType: "favicon", isPaid: false, price: 0, owner: "System", ownerCard: "4532 •••• •••• 1007" },
+      { id: "d-7", title: "Google Chrome", url: "https://www.google.com", viewMode: "edge", iconType: "favicon", isPaid: false, price: 0, owner: "System", ownerCard: "4532 •••• •••• 1006" },
+      { id: "d-8", title: "Supabase", url: "https://supabase.com", viewMode: "edge", iconType: "favicon", isPaid: false, price: 0, owner: "System", ownerCard: "4532 •••• •••• 1007" },
       { id: "d-9", title: "Zozen Store", appKey: "store", iconType: "zozen_store", protectedApp: true },
-      { id: "d-10", title: "Google Play Console", url: "https://play.google.com/console", viewMode: "iframe", iconType: "favicon", isPaid: false, price: 0, owner: "System", ownerCard: "4532 •••• •••• 1008" },
-      { id: "d-11", title: "Zozen", url: ZOZEN_URL, viewMode: "iframe", iconType: "zozen_bolt", isPaid: false, price: 0, owner: "Zozen", ownerCard: "4532 •••• •••• 8819", protectedApp: true },
-      { id: "d-12", title: "Google Gmail", url: "https://mail.google.com", viewMode: "iframe", iconType: "favicon", isPaid: false, price: 0, owner: "System", ownerCard: "4532 •••• •••• 1009" },
-      { id: "d-13", title: "YouTube", url: "https://www.youtube.com", viewMode: "iframe", iconType: "favicon", isPaid: false, price: 0, owner: "System", ownerCard: "4532 •••• •••• 1010" },
+      { id: "d-10", title: "Google Play Console", url: "https://play.google.com/console", viewMode: "edge", iconType: "favicon", isPaid: false, price: 0, owner: "System", ownerCard: "4532 •••• •••• 1008" },
+      { id: "d-11", title: "Zozen", url: ZOZEN_URL, viewMode: "edge", iconType: "zozen_bolt", isPaid: false, price: 0, owner: "Zozen", ownerCard: "4532 •••• •••• 8819", protectedApp: true },
+      { id: "d-12", title: "Google Gmail", url: "https://mail.google.com", viewMode: "edge", iconType: "favicon", isPaid: false, price: 0, owner: "System", ownerCard: "4532 •••• •••• 1009" },
+      { id: "d-13", title: "YouTube", url: "https://www.youtube.com", viewMode: "edge", iconType: "favicon", isPaid: false, price: 0, owner: "System", ownerCard: "4532 •••• •••• 1010" },
       { id: "d-14", title: "Settings", appKey: "settings", iconType: "settings_svg" },
-      { id: "d-16", title: "Poki Games", url: "https://poki.com", viewMode: "iframe", iconType: "favicon", isPaid: false, price: 0, owner: "Games", ownerCard: "4532 •••• •••• 2001" },
-      { id: "d-17", title: "CrazyGames", url: "https://www.crazygames.com", viewMode: "iframe", iconType: "favicon", isPaid: false, price: 0, owner: "Games", ownerCard: "4532 •••• •••• 2002" },
-      { id: "d-18", title: "Chess.com", url: "https://www.chess.com", viewMode: "iframe", iconType: "favicon", isPaid: false, price: 0, owner: "Games", ownerCard: "4532 •••• •••• 2003" },
-      { id: "d-19", title: "2048 Game", url: "https://play2048.co", viewMode: "iframe", iconType: "favicon", isPaid: false, price: 0, owner: "Games", ownerCard: "4532 •••• •••• 2004" },
-      { id: "d-20", title: "MDN Web Docs", url: "https://developer.mozilla.org", viewMode: "iframe", iconType: "favicon", isPaid: false, price: 0, owner: "System", ownerCard: "4532 •••• •••• 2005" },
-      { id: "d-21", title: "Canva", url: "https://www.canva.com", viewMode: "iframe", iconType: "favicon", isPaid: false, price: 0, owner: "System", ownerCard: "4532 •••• •••• 2006" }
+      { id: "d-16", title: "Poki Games", url: "https://poki.com", viewMode: "edge", iconType: "favicon", isPaid: false, price: 0, owner: "Games", ownerCard: "4532 •••• •••• 2001" },
+      { id: "d-17", title: "CrazyGames", url: "https://www.crazygames.com", viewMode: "edge", iconType: "favicon", isPaid: false, price: 0, owner: "Games", ownerCard: "4532 •••• •••• 2002" },
+      { id: "d-18", title: "Chess.com", url: "https://www.chess.com", viewMode: "edge", iconType: "favicon", isPaid: false, price: 0, owner: "Games", ownerCard: "4532 •••• •••• 2003" },
+      { id: "d-19", title: "2048 Game", url: "https://play2048.co", viewMode: "edge", iconType: "favicon", isPaid: false, price: 0, owner: "Games", ownerCard: "4532 •••• •••• 2004" },
+      { id: "d-20", title: "MDN Web Docs", url: "https://developer.mozilla.org", viewMode: "edge", iconType: "favicon", isPaid: false, price: 0, owner: "System", ownerCard: "4532 •••• •••• 2005" },
+      { id: "d-21", title: "Canva", url: "https://www.canva.com", viewMode: "edge", iconType: "favicon", isPaid: false, price: 0, owner: "System", ownerCard: "4532 •••• •••• 2006" }
     ];
 
     const BACKGROUNDS = [
@@ -1228,7 +1209,7 @@
         cursorTemplate: "doors_arrow",
         cursorColor: "#ea580c",
         customCursorUrl: "",
-        proxyMode: "auto",
+        proxyMode: "edge",
         selectedNetwork: "Doors Fiber 5G",
         targetDrive: "D:",
         installFileName: "DoorsOS_Pro_index.html",
@@ -1245,7 +1226,7 @@
       store: {
         currentUser: null,
         users: [],
-        links: DEFAULT_DESKTOP_ITEMS.filter(x => x.url).map(x => ({ ...x, isPaid: false, price: 0 })),
+        links: DEFAULT_DESKTOP_ITEMS.filter(x => x.url).map(x => ({ ...x, viewMode: "edge", isPaid: false, price: 0 })),
         uninstalledIds: []
       },
       callLogs: []
@@ -1277,13 +1258,13 @@
       const currentLinks = Array.isArray(s.store.links) ? s.store.links : [];
       const nonProtectedLinks = currentLinks.filter(item => !isProtectedApp(item)).map(item => ({
         ...item,
-        viewMode: "iframe",
+        viewMode: "edge",
         isPaid: false,
         price: 0
       }));
       const protectedLinks = requiredDefaults
         .filter(d => d.url)
-        .map(d => ({ ...d, viewMode: "iframe", protectedApp: true, isPaid: false, price: 0 }));
+        .map(d => ({ ...d, viewMode: "edge", protectedApp: true, isPaid: false, price: 0 }));
       s.store.links = [...protectedLinks, ...nonProtectedLinks];
     }
 
@@ -1305,12 +1286,12 @@
           ? parsed.store.links.map(item => {
               const def = DEFAULT_DESKTOP_ITEMS.find(d => d.id === item.id || d.title === item.title);
               if (def && def.id === "d-13" && /\/embed\//i.test(String(item.url || ""))) {
-                return { ...def, url: "https://www.youtube.com", embedUrl: "", directEmbed: false, viewMode: "iframe", isPaid: false, price: 0 };
+                return { ...def, url: "https://www.youtube.com", embedUrl: "", directEmbed: false, viewMode: "edge", isPaid: false, price: 0 };
               }
               const merged = def
                 ? { ...def, ...item, customWindow: def.customWindow ?? item.customWindow, embedUrl: item.embedUrl || def.embedUrl || "" }
                 : { ...item };
-              merged.viewMode = "iframe";
+              merged.viewMode = "edge";
               merged.isPaid = false;
               merged.price = 0;
               return merged;
@@ -1323,7 +1304,7 @@
                  (l.url && normalizeUrl(l.url).replace(/\/+$/, "").toLowerCase() === normalizeUrl(defUrlItem.url).replace(/\/+$/, "").toLowerCase())
           );
           if (!exists) {
-            baseLinks.push({ ...defUrlItem, isPaid: false, price: 0 });
+            baseLinks.push({ ...defUrlItem, viewMode: "edge", isPaid: false, price: 0 });
           }
         });
 
@@ -1498,27 +1479,6 @@
       if (menuSettings) menuSettings.innerHTML = SETTINGS_ICON_SVG;
     }
 
-    async function detectBestProxy() {
-      const mode = state.settings.proxyMode || "auto";
-      if (mode === "local") {
-        activeProxyBase = LOCAL_PROXY;
-        return;
-      }
-      if (mode === "cloud") {
-        activeProxyBase = FALLBACK_PROXY;
-        return;
-      }
-      try {
-        const ctrl = new AbortController();
-        const timer = setTimeout(() => ctrl.abort(), 900);
-        await fetch("http://localhost:3099/health", { signal: ctrl.signal, mode: "no-cors" });
-        clearTimeout(timer);
-        activeProxyBase = LOCAL_PROXY;
-      } catch {
-        activeProxyBase = FALLBACK_PROXY;
-      }
-    }
-
     async function runNetworkDiagnostic() {
       isScanningNet = true;
       if (activeConnectBoxMode === "internet") renderConnectModalContent();
@@ -1534,7 +1494,6 @@
       } catch {
         netLatencyText = online ? "محدود / محلي" : "غير متصل";
       }
-      await detectBestProxy();
       isScanningNet = false;
       updateTopStatusBars();
       if (activeConnectBoxMode === "internet") renderConnectModalContent();
@@ -1576,28 +1535,6 @@
       }
     }
 
-    function resolveProxiedIframeSrc(rawUrl) {
-      const normalized = normalizeUrl(rawUrl);
-      if (!normalized) return "";
-      if (isZozenUrl(normalized)) return normalized;
-      const base = activeProxyBase || FALLBACK_PROXY;
-      return `${base}${encodeURIComponent(normalized)}`;
-    }
-
-    function buildIframeHtml(src, title) {
-      const proxiedUrl = resolveProxiedIframeSrc(src);
-      return `
-        <iframe
-          class="app-frame"
-          src="${escapeHtml(proxiedUrl)}"
-          title="${escapeHtml(title || "App")}"
-          referrerpolicy="strict-origin-when-cross-origin"
-          loading="eager"
-          allow="camera; microphone; clipboard-read; clipboard-write; encrypted-media; fullscreen; autoplay; payment"
-        ></iframe>
-      `;
-    }
-
     function normalizeUrl(raw) {
       const t = String(raw || "").trim();
       if (!t) return "";
@@ -1634,6 +1571,22 @@
       } catch {
         return rawUrl;
       }
+    }
+
+    function openUrlInEdgeWindow(rawUrl, title = "") {
+      const targetUrl = normalizeUrl(rawUrl);
+      if (!targetUrl) return;
+      const win = window.open(targetUrl, "_blank", "noopener,noreferrer");
+      if (!win) {
+        const a = document.createElement("a");
+        a.href = targetUrl;
+        a.target = "_blank";
+        a.rel = "noopener noreferrer";
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+      }
+      showToast(`تم فتح ${title || targetUrl} في Edge`);
     }
 
     function isZozenUrl(url) {
@@ -1769,7 +1722,7 @@
         const primaryAction = item.appKey
           ? `openApp('${escapeHtml(item.appKey)}')`
           : (targetUninstalled ? `installStoreLink('${escapeHtml(item.id)}')` : `openStoreItemById('${escapeHtml(item.id)}')`);
-        const primaryLabel = targetUninstalled ? `Install (${escapeHtml(item.title)})` : `فتح ${escapeHtml(item.title)}`;
+        const primaryLabel = targetUninstalled ? `Install (${escapeHtml(item.title)})` : `فتح ${escapeHtml(item.title)} في Edge`;
         const primarySign = targetUninstalled ? "⬇" : "▶";
 
         targetSection = `
@@ -1945,10 +1898,10 @@
       dock.innerHTML = `
         <button class="dock-chip" onclick="openDualBootInstaller()">${DOORS_INSTALL_ICON_SVG} تثبيت النظام</button>
         <button class="dock-chip" onclick="openApp('camera')">${getCameraIconSvg(16)} Camera</button>
-        <button class="dock-chip" onclick="handleSiteLaunch({ title: 'Doors Code', url: 'https://code.visualstudio.com', viewMode: 'iframe', isPaid: false })">&lt;/&gt; Doors Code</button>
-        <button class="dock-chip" onclick="handleSiteLaunch({ title: 'Zeno Studio', url: 'https://studio.firebase.google.com', viewMode: 'iframe', isPaid: false })">Zeno Studio</button>
-        <button class="dock-chip" onclick="handleSiteLaunch({ title: 'Google Chrome', url: 'https://www.google.com', viewMode: 'iframe', isPaid: false })">Google Chrome</button>
-        <button class="dock-chip" onclick="handleSiteLaunch({ title: 'Search', url: 'https://www.bing.com', viewMode: 'iframe', isPaid: false })">Search</button>
+        <button class="dock-chip" onclick="handleSiteLaunch({ title: 'Doors Code', url: 'https://code.visualstudio.com', viewMode: 'edge', isPaid: false })">&lt;/&gt; Doors Code</button>
+        <button class="dock-chip" onclick="handleSiteLaunch({ title: 'Zeno Studio', url: 'https://studio.firebase.google.com', viewMode: 'edge', isPaid: false })">Zeno Studio</button>
+        <button class="dock-chip" onclick="handleSiteLaunch({ title: 'Google Chrome', url: 'https://www.google.com', viewMode: 'edge', isPaid: false })">Google Chrome</button>
+        <button class="dock-chip" onclick="handleSiteLaunch({ title: 'Search', url: 'https://www.bing.com', viewMode: 'edge', isPaid: false })">Search</button>
         <button class="dock-chip active-store" onclick="openApp('store')">${getStoreLogoSvg(18)} Zozen Store</button>
         <button class="dock-chip" onclick="openApp('settings')">Settings</button>
       `;
@@ -1974,8 +1927,6 @@
       const modal = document.getElementById("windowModal");
       if (modal) modal.classList.remove("maximized");
       document.documentElement.style.setProperty("--win-scale", String(currentWinScale));
-      const framePx = Math.round(220 + ((clamped - 50) / 50) * 340);
-      document.documentElement.style.setProperty("--frame-height", `${framePx}px`);
       const slider = document.getElementById("winSizeSlider");
       const label = document.getElementById("winSizeLabel");
       if (slider) slider.value = String(clamped);
@@ -2021,15 +1972,9 @@
     }
 
     function openInIframeWindow(item) {
-      stopCameraStream();
       const url = resolveLaunchTargetUrl(item);
       if (!url) return;
-      const modal = document.getElementById("windowModal");
-      const content = document.getElementById("winContent");
-      content.classList.remove("store-bg");
-      document.getElementById("winTitle").textContent = `${item.title || "Zozen"} — ${url}`;
-      content.innerHTML = buildIframeHtml(url, item.title || "Zozen");
-      modal.classList.add("open");
+      openUrlInEdgeWindow(url, item.title || "Zozen");
     }
 
     function openInExternalBrowserWindow(item) {
@@ -2054,7 +1999,7 @@
     }
 
     function openZozenIframe() {
-      openInIframeWindow({ title: "Zozen", url: ZOZEN_URL, viewMode: "iframe", isPaid: false, price: 0 });
+      openUrlInEdgeWindow(ZOZEN_URL, "Zozen");
     }
 
     function openApp(appKey) {
@@ -2324,7 +2269,7 @@
             title: row.title || "تطبيق",
             url: normUrl || ZOZEN_URL,
             launchUrl: normalizeUrl(row.launch_url || row.play_url || ""),
-            viewMode: "iframe",
+            viewMode: "edge",
             iconType: "favicon",
             isPaid: false,
             price: 0,
@@ -2432,7 +2377,7 @@
             title: row.title || "تطبيق",
             url: normUrl,
             launchUrl: normalizeUrl(row.launch_url || row.play_url || ""),
-            viewMode: "iframe",
+            viewMode: "edge",
             iconType: "favicon",
             isPaid: false,
             price: 0,
@@ -2490,9 +2435,6 @@
         const protectedItem = isProtectedApp(item);
         const uninstalled = !protectedItem && isItemUninstalled(item);
         const targetLaunch = resolveLaunchTargetUrl(item);
-        const modeLabel = isZozenUrl(targetLaunch)
-          ? "داخل iframe مباشرة (Zozen)"
-          : "داخل iframe عبر البروكسي";
 
         return `
           <div class="store-inner-drawer">
@@ -2503,7 +2445,7 @@
             <div style="font-size:12px;color:var(--muted);line-height:1.7">
               <div>الرابط: <strong style="direction:ltr;display:inline-block">${escapeHtml(item.url || "")}</strong></div>
               <div>رابط التشغيل المباشر: <strong style="direction:ltr;display:inline-block">${escapeHtml(targetLaunch || item.url || "")}</strong></div>
-              <div>طريقة الفتح: <strong>${escapeHtml(modeLabel)}</strong></div>
+              <div>طريقة الفتح: <strong>عبر نافذة Edge (بدون iframe)</strong></div>
               <div>الحالة في المتجر: <strong>مجاني بالكامل</strong></div>
               <div>الحساب الرافع: <strong>${escapeHtml(item.owner || "System")}</strong> ${isMine ? "(حسابك الحالي)" : ""}</div>
               <div>التثبيت: <strong>${uninstalled ? "محذوف من سطح المكتب — متاح Install" : "مثبت على سطح المكتب"}</strong></div>
@@ -2512,7 +2454,7 @@
             <div style="display:flex;gap:8px;flex-wrap:wrap">
               ${uninstalled
                 ? `<button class="btn teal" onclick="installStoreLink('${escapeHtml(item.id)}')">Install</button>`
-                : `<button class="btn ok" onclick="openStoreItemById('${escapeHtml(item.id)}')">فتح اللعبة / الموقع</button>`}
+                : `<button class="btn ok" onclick="openStoreItemById('${escapeHtml(item.id)}')">فتح في Edge</button>`}
               ${protectedItem
                 ? `<span class="status-pill">تطبيق نظام محمي</span>`
                 : (!uninstalled ? `<button class="btn danger" onclick="removeStoreLink('${escapeHtml(item.id)}')">حذف من سطح المكتب</button>` : "")}
@@ -2536,7 +2478,7 @@
                       <div style="display:flex;gap:6px">
                         ${uninst
                           ? `<button class="btn teal" onclick="installStoreLink('${escapeHtml(s.id)}')">Install</button>`
-                          : `<button class="btn ok" onclick="openStoreItemById('${escapeHtml(s.id)}')">فتح</button>`}
+                          : `<button class="btn ok" onclick="openStoreItemById('${escapeHtml(s.id)}')">فتح في Edge</button>`}
                         ${!isProtectedApp(s) && !uninst ? `<button class="btn danger" onclick="removeStoreLink('${escapeHtml(s.id)}')">حذف</button>` : ""}
                       </div>
                     </div>
@@ -2673,7 +2615,7 @@
                 ${getEdgeLogoSvg(20)}
                 ${getChromeLogoSvg(20)}
               </span>
-              <span>جميع المواقع في المتجر مجانية بالكامل ويظهر رابطها بوضوح داخل النافذة.</span>
+              <span>جميع المواقع مجانية 100% وتُفتح مباشرة عبر نافذة Edge وليس iframe.</span>
             </div>
             <button class="btn ok" onclick="publishStoreLink()">رفع الرابط (مجاني)</button>
           </div>
@@ -2699,11 +2641,11 @@
               ? `<span style="width:34px;height:34px;border-radius:9px;background:linear-gradient(145deg,#f97316,#ea580c);display:grid;place-items:center">${BOLT_SVG}</span>`
               : `<img src="${getSiteFaviconUrl(resolveLaunchTargetUrl(item) || item.url)}" alt="" style="width:32px;height:32px;object-fit:contain;border-radius:6px" />`;
 
-            const modeBadgeHtml = `<span style="font-size:10.5px;color:#0d9488;font-weight:700">مجاني • ${isZozen ? "iframe" : "iframe + proxy"}</span>`;
+            const modeBadgeHtml = `<span style="font-size:10.5px;color:#0d9488;font-weight:700">مجاني • Edge</span>`;
 
             const actionBtn = uninstalled
               ? `<button class="btn teal" onclick="installStoreLink('${escapeHtml(item.id)}')">Install</button>`
-              : `<button class="btn ok" onclick="openStoreItemById('${escapeHtml(item.id)}')">فتح</button>`;
+              : `<button class="btn ok" onclick="openStoreItemById('${escapeHtml(item.id)}')">فتح في Edge</button>`;
 
             const deleteBtn = protectedItem
               ? `<span style="font-size:11px;color:var(--muted);font-weight:700">محمي</span>`
@@ -2738,10 +2680,10 @@
             ${getStoreLogoSvg(58)}
             <div>
               <div style="font-size:16px;font-weight:800">Zozen Store</div>
-              <div style="font-size:12px;color:#ccfbf1">متجر التطبيقات والألعاب والروابط المجانية — بحث مباشر في جدول apps_zozen_store</div>
+              <div style="font-size:12px;color:#ccfbf1">متجر التطبيقات والألعاب والروابط المجانية — فتح مباشر في Edge</div>
             </div>
           </div>
-          <span class="status-pill on">مجاني 100% — لا يُحذف من المتجر</span>
+          <span class="status-pill on">مجاني 100% — فتح عبر Edge</span>
         </div>
 
         <div class="store-search-bar">
@@ -2849,7 +2791,7 @@
       const isPaid = false;
       const price = 0;
       const ownerCard = (document.getElementById("storeOwnerCard")?.value || "").trim() || "4532 •••• •••• 9000";
-      const viewMode = "iframe";
+      const viewMode = "edge";
       if (!title || !url) return showToast("أدخل الاسم والرابط");
 
       await syncLinksFromSupabase();
@@ -3164,15 +3106,13 @@
     }
 
     function saveProxyMode(mode) {
-      state.settings.proxyMode = mode;
-      detectBestProxy().then(() => {
-        saveState();
-        if (activeConnectBoxMode === "internet") renderConnectModalContent();
-        if (document.getElementById("windowModal")?.classList.contains("open") && document.getElementById("winTitle")?.textContent.startsWith("Settings") && activeSettingsTab === "internet") {
-          renderSettingsApp();
-        }
-        showToast("تم حفظ إعدادات الإنترنت");
-      });
+      state.settings.proxyMode = "edge";
+      saveState();
+      if (activeConnectBoxMode === "internet") renderConnectModalContent();
+      if (document.getElementById("windowModal")?.classList.contains("open") && document.getElementById("winTitle")?.textContent.startsWith("Settings") && activeSettingsTab === "internet") {
+        renderSettingsApp();
+      }
+      showToast("تم ضبط الفتح المباشر في Edge");
     }
 
     function openInternetConnectBox() {
@@ -3208,10 +3148,9 @@
       if (activeConnectBoxMode === "internet") {
         const online = navigator.onLine;
         const selectedNet = state.settings.selectedNetwork || "Doors Fiber 5G";
-        const mode = state.settings.proxyMode || "auto";
         const channels = [
           { name: "Doors Fiber 5G", meta: "شبكة عالية السرعة" },
-          { name: "Zozen Cloud Relay", meta: "توجيه سحابي مباشر" },
+          { name: "Zozen Cloud Relay", meta: "اتصال مباشر عبر Edge" },
           { name: "Local Bridge :3099", meta: "جسر محلي" }
         ];
 
@@ -3243,13 +3182,7 @@
             </div>
             <button class="btn ok" onclick="runNetworkDiagnostic()">${isScanningNet ? "جاري الفحص..." : "فحص الاتصال"}</button>
           </div>
-          <label>وضع البروكسي
-            <select onchange="saveProxyMode(this.value)">
-              <option value="auto" ${mode === "auto" ? "selected" : ""}>تلقائي (المحلي ثم السحابي)</option>
-              <option value="local" ${mode === "local" ? "selected" : ""}>محلي فقط (localhost:3099)</option>
-              <option value="cloud" ${mode === "cloud" ? "selected" : ""}>سحابي فقط (Render)</option>
-            </select>
-          </label>
+          <div style="font-size:12px;color:var(--muted)">وضع الفتح: <strong>مباشر في نافذة Edge (بدون iframe)</strong></div>
           <div style="display:flex;flex-direction:column;gap:8px">${channelsHtml}</div>
         `;
         return;
@@ -3440,26 +3373,19 @@
 
     function renderSettingsInternetTab() {
       const online = navigator.onLine;
-      const mode = state.settings.proxyMode || "auto";
       return `
         <div class="grid-2">
           <div class="card">
             <strong>حالة الإنترنت والشبكة</strong>
             <span class="status-pill ${online ? "on" : "off"}">${online ? "متصل بالشبكة" : "غير متصل بالشبكة"}</span>
             <div style="font-size:12.5px;color:var(--muted)">الاستجابة المقاسة: <strong>${escapeHtml(netLatencyText)}</strong></div>
-            <div style="font-size:12.5px;color:var(--muted)">وضع التوجيه: <strong>${escapeHtml(mode)}</strong></div>
+            <div style="font-size:12.5px;color:var(--muted)">طريقة فتح المواقع: <strong>مباشر في Edge (بدون iframe)</strong></div>
             <button class="btn blue" onclick="runNetworkDiagnostic()">فحص الاتصال الآن</button>
           </div>
 
           <div class="card">
-            <strong>إعدادات توجيه الروابط والـ Proxy</strong>
-            <label>وضع تشغيل البروكسي
-              <select id="proxyModeSelect" onchange="saveProxyMode(this.value)">
-                <option value="auto" ${mode === "auto" ? "selected" : ""}>تلقائي (المحلي أولاً ثم السحابي)</option>
-                <option value="local" ${mode === "local" ? "selected" : ""}>محلي فقط (localhost:3099)</option>
-                <option value="cloud" ${mode === "cloud" ? "selected" : ""}>سحابي فقط (Render)</option>
-              </select>
-            </label>
+            <strong>تثبيت النظام والروابط</strong>
+            <div style="font-size:12.5px;color:var(--muted)">جميع الروابط والمواقع تُفتح في Edge بشكل طبيعي.</div>
             <button class="btn secondary" onclick="openDualBootInstaller()">${DOORS_INSTALL_ICON_SVG} تثبيت النظام واختيار القرص</button>
           </div>
         </div>
