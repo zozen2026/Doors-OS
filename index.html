@@ -162,7 +162,7 @@
 
     .ctx-menu {
       position: fixed;
-      width: 224px;
+      width: 248px;
       background: var(--glass-strong);
       backdrop-filter: blur(22px) saturate(170%);
       border: 1px solid var(--border-strong);
@@ -195,6 +195,16 @@
       background: var(--accent-soft);
       color: var(--door);
     }
+    .ctx-label-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+    }
+    .ctx-sign {
+      font-size: 12px;
+      line-height: 1;
+      flex-shrink: 0;
+    }
     .ctx-shortcut {
       font-size: 10px;
       font-weight: 700;
@@ -203,6 +213,7 @@
       padding: 2px 6px;
       border-radius: 6px;
       direction: ltr;
+      flex-shrink: 0;
     }
     .ctx-divider {
       height: 1px;
@@ -1082,7 +1093,13 @@
       { id: "d-11", title: "Zozen", url: ZOZEN_URL, iconType: "zozen_bolt", isPaid: false, price: 0, owner: "Zozen", ownerCard: "4532 •••• •••• 8819", protectedApp: true },
       { id: "d-12", title: "Google Gmail", url: "https://mail.google.com", iconType: "favicon", isPaid: false, price: 0, owner: "System", ownerCard: "4532 •••• •••• 1009" },
       { id: "d-13", title: "YouTube", url: "https://www.youtube.com", iconType: "favicon", isPaid: false, price: 0, owner: "System", ownerCard: "4532 •••• •••• 1010" },
-      { id: "d-14", title: "Settings", appKey: "settings", iconType: "settings_svg" }
+      { id: "d-14", title: "Settings", appKey: "settings", iconType: "settings_svg" },
+      { id: "d-16", title: "Poki Games", url: "https://poki.com", iconType: "favicon", isPaid: false, price: 0, owner: "Games", ownerCard: "4532 •••• •••• 2001" },
+      { id: "d-17", title: "CrazyGames", url: "https://www.crazygames.com", iconType: "favicon", isPaid: false, price: 0, owner: "Games", ownerCard: "4532 •••• •••• 2002" },
+      { id: "d-18", title: "Chess.com", url: "https://www.chess.com", iconType: "favicon", isPaid: false, price: 0, owner: "Games", ownerCard: "4532 •••• •••• 2003" },
+      { id: "d-19", title: "2048 Game", url: "https://play2048.co", iconType: "favicon", isPaid: false, price: 0, owner: "Games", ownerCard: "4532 •••• •••• 2004" },
+      { id: "d-20", title: "MDN Web Docs", url: "https://developer.mozilla.org", iconType: "favicon", isPaid: false, price: 0, owner: "System", ownerCard: "4532 •••• •••• 2005" },
+      { id: "d-21", title: "Canva", url: "https://www.canva.com", iconType: "favicon", isPaid: false, price: 0, owner: "System", ownerCard: "4532 •••• •••• 2006" }
     ];
 
     const BACKGROUNDS = [
@@ -1185,7 +1202,7 @@
         }
         const parsed = JSON.parse(raw);
 
-        const mergedLinks = Array.isArray(parsed.store?.links) && parsed.store.links.length
+        const baseLinks = Array.isArray(parsed.store?.links) && parsed.store.links.length
           ? parsed.store.links.map(item => {
               const def = DEFAULT_DESKTOP_ITEMS.find(d => d.id === item.id || d.title === item.title);
               if (def && def.id === "d-13" && /\/embed\//i.test(String(item.url || ""))) {
@@ -1196,6 +1213,16 @@
                 : item;
             })
           : DEFAULT_STATE.store.links;
+
+        DEFAULT_DESKTOP_ITEMS.filter(x => x.url).forEach(defUrlItem => {
+          const exists = baseLinks.some(
+            l => l.id === defUrlItem.id ||
+                 (l.url && normalizeUrl(l.url).replace(/\/+$/, "").toLowerCase() === normalizeUrl(defUrlItem.url).replace(/\/+$/, "").toLowerCase())
+          );
+          if (!exists) {
+            baseLinks.push({ ...defUrlItem });
+          }
+        });
 
         const base = cloneDefault();
         const nextState = {
@@ -1213,7 +1240,7 @@
             ...base.store,
             ...(parsed.store || {}),
             users: Array.isArray(parsed.store?.users) ? parsed.store.users : [],
-            links: mergedLinks,
+            links: baseLinks,
             uninstalledIds: Array.isArray(parsed.store?.uninstalledIds)
               ? parsed.store.uninstalledIds
               : (Array.isArray(parsed.store?.hiddenStoreIds) ? parsed.store.hiddenStoreIds : [])
@@ -1592,14 +1619,17 @@
           ? `openApp('${escapeHtml(item.appKey)}')`
           : (targetUninstalled ? `installStoreLink('${escapeHtml(item.id)}')` : `openStoreItemById('${escapeHtml(item.id)}')`);
         const primaryLabel = targetUninstalled ? `Install (${escapeHtml(item.title)})` : `فتح ${escapeHtml(item.title)}`;
+        const primarySign = targetUninstalled ? "⬇" : "▶";
 
         targetSection = `
           <button type="button" class="ctx-btn" onclick="${primaryAction};closeContextMenu()">
-            <span>${primaryLabel}</span>
+            <span class="ctx-label-wrap"><span class="ctx-sign">${primarySign}</span><span>${primaryLabel}</span></span>
+            <span class="ctx-shortcut">↵</span>
           </button>
           ${!isProtectedApp(item) && !targetUninstalled && item.url ? `
             <button type="button" class="ctx-btn" onclick="removeStoreLink('${escapeHtml(item.id)}');closeContextMenu()">
-              <span>حذف من سطح المكتب (يبقى Install في المتجر)</span>
+              <span class="ctx-label-wrap"><span class="ctx-sign">🗑</span><span>حذف من سطح المكتب (يبقى Install)</span></span>
+              <span class="ctx-shortcut">Del</span>
             </button>
           ` : ""}
           <div class="ctx-divider"></div>
@@ -1609,46 +1639,46 @@
       menu.innerHTML = `
         ${targetSection}
         <button type="button" class="ctx-btn" onclick="refreshSystemView();closeContextMenu()">
-          <span>تحديث</span>
+          <span class="ctx-label-wrap"><span class="ctx-sign">↻</span><span>تحديث</span></span>
           <span class="ctx-shortcut">F5</span>
         </button>
         <div class="ctx-divider"></div>
         <button type="button" class="ctx-btn" onclick="setDesktopSort('name_asc');closeContextMenu()">
-          <span>ترتيب الأيقونات (أ - ي)</span>
+          <span class="ctx-label-wrap"><span class="ctx-sign">🔤</span><span>ترتيب الأيقونات (أ - ي)</span></span>
           <span class="ctx-shortcut">${desktopSortMode === "name_asc" ? "✓" : "A-Z"}</span>
         </button>
         <button type="button" class="ctx-btn" onclick="setDesktopSort('name_desc');closeContextMenu()">
-          <span>ترتيب الأيقونات (ي - أ)</span>
+          <span class="ctx-label-wrap"><span class="ctx-sign">🔡</span><span>ترتيب الأيقونات (ي - أ)</span></span>
           <span class="ctx-shortcut">${desktopSortMode === "name_desc" ? "✓" : "Z-A"}</span>
         </button>
         <button type="button" class="ctx-btn" onclick="setDesktopSort('default');closeContextMenu()">
-          <span>الترتيب الافتراضي</span>
+          <span class="ctx-label-wrap"><span class="ctx-sign">⊞</span><span>الترتيب الافتراضي</span></span>
           <span class="ctx-shortcut">${desktopSortMode === "default" ? "✓" : "1-N"}</span>
         </button>
         <div class="ctx-divider"></div>
         <button type="button" class="ctx-btn" onclick="openApp('store');closeContextMenu()">
-          <span>Zozen Store</span>
+          <span class="ctx-label-wrap"><span class="ctx-sign">🛍</span><span>Zozen Store</span></span>
           <span class="ctx-shortcut">Alt+S</span>
         </button>
         <button type="button" class="ctx-btn" onclick="openApp('settings');closeContextMenu()">
-          <span>Settings</span>
+          <span class="ctx-label-wrap"><span class="ctx-sign">⚙</span><span>Settings</span></span>
           <span class="ctx-shortcut">Ctrl+,</span>
         </button>
         ${isWinOpen ? `
           <div class="ctx-divider"></div>
           <button type="button" class="ctx-btn" onclick="toggleMaximizeWindow();closeContextMenu()">
-            <span>تكبير / تصغير النافذة</span>
+            <span class="ctx-label-wrap"><span class="ctx-sign">⛶</span><span>تكبير / تصغير النافذة</span></span>
             <span class="ctx-shortcut">Alt+Enter</span>
           </button>
           <button type="button" class="ctx-btn" onclick="closeWindow();closeContextMenu()">
-            <span>إغلاق النافذة</span>
+            <span class="ctx-label-wrap"><span class="ctx-sign">✕</span><span>إغلاق النافذة</span></span>
             <span class="ctx-shortcut">Esc</span>
           </button>
         ` : ""}
       `;
 
       menu.classList.add("open");
-      const menuW = 228;
+      const menuW = 252;
       const menuH = menu.offsetHeight || 280;
       const safeX = Math.max(8, Math.min(x, window.innerWidth - menuW - 8));
       const safeY = Math.max(38, Math.min(y, window.innerHeight - menuH - 68));
@@ -2421,7 +2451,7 @@
             ${getStoreLogoSvg(58)}
             <div>
               <div style="font-size:16px;font-weight:800">Zozen Store</div>
-              <div style="font-size:12px;color:#ccfbf1">متجر التطبيقات والروابط — بحث مباشر في جدول apps_zozen_store</div>
+              <div style="font-size:12px;color:#ccfbf1">متجر التطبيقات والألعاب والروابط — بحث مباشر في جدول apps_zozen_store</div>
             </div>
           </div>
           <span class="status-pill on">لا يُحذف من المتجر — يظهر Install</span>
