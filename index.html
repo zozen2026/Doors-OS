@@ -160,6 +160,56 @@
       -webkit-box-orient: vertical;
     }
 
+    .ctx-menu {
+      position: fixed;
+      width: 224px;
+      background: var(--glass-strong);
+      backdrop-filter: blur(22px) saturate(170%);
+      border: 1px solid var(--border-strong);
+      border-radius: 15px;
+      padding: 6px;
+      box-shadow: 0 20px 46px rgba(15, 23, 42, 0.22);
+      display: none;
+      flex-direction: column;
+      gap: 2px;
+      z-index: 85;
+    }
+    .ctx-menu.open { display: flex; }
+
+    .ctx-btn {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 11px;
+      border-radius: 10px;
+      border: none;
+      background: transparent;
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 600;
+      text-align: right;
+      transition: background 0.14s ease, color 0.14s ease;
+    }
+    .ctx-btn:hover {
+      background: var(--accent-soft);
+      color: var(--door);
+    }
+    .ctx-shortcut {
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--muted);
+      background: rgba(15, 23, 42, 0.06);
+      padding: 2px 6px;
+      border-radius: 6px;
+      direction: ltr;
+    }
+    .ctx-divider {
+      height: 1px;
+      background: var(--border);
+      margin: 4px 6px;
+    }
+
     .window-modal {
       position: fixed;
       inset: 42px 32px 76px 32px;
@@ -445,7 +495,7 @@
       position: fixed;
       bottom: 72px;
       right: 18px;
-      width: 274px;
+      width: 286px;
       background: var(--glass-strong);
       backdrop-filter: blur(20px) saturate(160%);
       border: 1px solid var(--border-strong);
@@ -771,6 +821,8 @@
 
   <main class="desktop" id="desktop"></main>
 
+  <div class="ctx-menu" id="contextMenu" role="menu"></div>
+
   <section class="window-modal" id="windowModal">
     <div class="win-header">
       <span id="winTitle"></span>
@@ -779,9 +831,9 @@
         <button class="btn secondary" onclick="stepWindowSize(0.1)" title="تكبير النافذة">+</button>
         <input type="range" class="size-slider" id="winSizeSlider" min="50" max="100" step="5" value="100" oninput="setWindowScalePercent(this.value)" title="تغيير مساحة العرض" />
         <span class="size-badge" id="winSizeLabel">100%</span>
-        <button class="btn secondary" onclick="toggleMaximizeWindow()" title="توسيع أو تصغير">⛶</button>
-        <button class="btn secondary" onclick="openApp('settings')" title="الإعدادات" id="winSettingsBtn"></button>
-        <button class="btn danger" onclick="closeWindow()" title="إغلاق">✕</button>
+        <button class="btn secondary" onclick="toggleMaximizeWindow()" title="توسيع أو تصغير (Alt+Enter)">⛶</button>
+        <button class="btn secondary" onclick="openApp('settings')" title="الإعدادات (Ctrl+,)" id="winSettingsBtn"></button>
+        <button class="btn danger" onclick="closeWindow()" title="إغلاق (Esc)">✕</button>
       </div>
     </div>
     <div class="win-content" id="winContent"></div>
@@ -800,12 +852,15 @@
   <div class="door-menu" id="doorMenu">
     <button class="door-menu-btn" onclick="openZozenIframe();toggleDoorMenu()">
       <span class="door-menu-btn-main"><span id="menuZozenIcon"></span><span>Zozen</span></span>
+      <span class="door-menu-tag">Alt+Z</span>
     </button>
     <button class="door-menu-btn" onclick="openApp('store');toggleDoorMenu()">
       <span class="door-menu-btn-main"><span id="menuStoreIcon"></span><span>Zozen Store</span></span>
+      <span class="door-menu-tag">Alt+S</span>
     </button>
     <button class="door-menu-btn" onclick="openApp('phone');toggleDoorMenu()">
       <span class="door-menu-btn-main"><span id="menuPhoneIcon"></span><span>NC Phone</span></span>
+      <span class="door-menu-tag">Alt+P</span>
     </button>
     <div class="door-divider"></div>
     <button class="door-menu-btn" onclick="openInternetConnectBox();toggleDoorMenu()">
@@ -823,13 +878,14 @@
     </button>
     <button class="door-menu-btn" onclick="openApp('settings');toggleDoorMenu()">
       <span class="door-menu-btn-main"><span id="menuSettingsIcon"></span><span>Settings</span></span>
+      <span class="door-menu-tag">Ctrl+,</span>
     </button>
   </div>
 
   <div class="taskbar-wrap">
     <footer class="taskbar">
       <div class="taskbar-left">
-        <button class="door-btn" id="doorBtn" onclick="toggleDoorMenu()" aria-label="باب Doors OS البرتقالي">
+        <button class="door-btn" id="doorBtn" onclick="toggleDoorMenu()" aria-label="باب Doors OS البرتقالي (Win)" title="قائمة Doors (Win)">
           <svg width="20" height="22" viewBox="0 0 28 30" fill="none" xmlns="http://www.w3.org/2000/svg">
             <defs>
               <linearGradient id="taskDoorGrad" x1="4" y1="2" x2="24" y2="28" gradientUnits="userSpaceOnUse">
@@ -879,6 +935,8 @@
     let storeSearchQuery = "";
     let supabaseSearchResults = null;
     let isSearchingSupabase = false;
+    let desktopSortMode = "default"; // "default" | "name_asc" | "name_desc"
+    let contextTargetItem = null;
     const PROTECTED_APP_KEYS = new Set(["zozen", "store", "phone"]);
 
     const BOLT_SVG = `
@@ -917,7 +975,6 @@
       `;
     }
 
-    // سماعة الهاتف القديمة فقط (بدون قاعدة الهاتف الأرضي) بيضاء فوق خلفية خضراء فاتحة
     function getNcPhoneIconSvg(size = 28) {
       return `
         <svg width="${size}" height="${size}" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -1079,7 +1136,7 @@
         currentUser: null,
         users: [],
         links: DEFAULT_DESKTOP_ITEMS.filter(x => x.url).map(x => ({ ...x })),
-        uninstalledIds: [] // عند الحذف يظهر Install ولا يُحذف من المتجر
+        uninstalledIds: []
       },
       callLogs: []
     };
@@ -1427,6 +1484,23 @@
       return Boolean(item && (list.includes(item.id) || (item.supabaseId && list.includes(String(item.supabaseId)))));
     }
 
+    function setDesktopSort(mode) {
+      desktopSortMode = mode;
+      renderDesktop();
+      const labels = {
+        default: "الترتيب الافتراضي",
+        name_asc: "ترتيب أبجدي (أ - ي)",
+        name_desc: "ترتيب عكسي (ي - أ)"
+      };
+      showToast(`تم تطبيق: ${labels[mode] || "ترتيب الأيقونات"}`);
+    }
+
+    function refreshSystemView() {
+      refreshUI();
+      runNetworkDiagnostic();
+      showToast("تم تحديث سطح المكتب والنظام");
+    }
+
     function renderDesktop() {
       enforceProtectedApps(state);
       const desktop = document.getElementById("desktop");
@@ -1436,13 +1510,23 @@
         l => !DEFAULT_DESKTOP_ITEMS.some(d => d.url && normalizeUrl(d.url).toLowerCase() === normalizeUrl(l.url).toLowerCase())
       );
 
-      const allItems = [...DEFAULT_DESKTOP_ITEMS, ...extraStoreOnly];
+      let allItems = [...DEFAULT_DESKTOP_ITEMS, ...extraStoreOnly];
+      if (desktopSortMode === "name_asc") {
+        allItems = allItems.slice().sort((a, b) => String(a.title || "").localeCompare(String(b.title || ""), "ar"));
+      } else if (desktopSortMode === "name_desc") {
+        allItems = allItems.slice().sort((a, b) => String(b.title || "").localeCompare(String(a.title || ""), "ar"));
+      }
 
       allItems.forEach(item => {
         const uninstalled = !isProtectedApp(item) && isItemUninstalled(item);
         const btn = document.createElement("button");
         btn.type = "button";
         btn.className = "desk-item";
+        btn.oncontextmenu = (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          openContextMenu(e.clientX, e.clientY, item);
+        };
 
         const box = document.createElement("div");
         box.className = "desk-icon-box";
@@ -1493,6 +1577,188 @@
       });
     }
 
+    function openContextMenu(x, y, item = null) {
+      contextTargetItem = item;
+      const menu = document.getElementById("contextMenu");
+      if (!menu) return;
+
+      const isWinOpen = document.getElementById("windowModal")?.classList.contains("open");
+      const targetUninstalled = item && !isProtectedApp(item) && isItemUninstalled(item);
+
+      let targetSection = "";
+      if (item) {
+        const primaryAction = item.appKey
+          ? `openApp('${escapeHtml(item.appKey)}')`
+          : (targetUninstalled ? `installStoreLink('${escapeHtml(item.id)}')` : `openStoreItemById('${escapeHtml(item.id)}')`);
+        const primaryLabel = targetUninstalled ? `Install (${escapeHtml(item.title)})` : `فتح ${escapeHtml(item.title)}`;
+
+        targetSection = `
+          <button type="button" class="ctx-btn" onclick="${primaryAction};closeContextMenu()">
+            <span>${primaryLabel}</span>
+          </button>
+          ${!isProtectedApp(item) && !targetUninstalled && item.url ? `
+            <button type="button" class="ctx-btn" onclick="removeStoreLink('${escapeHtml(item.id)}');closeContextMenu()">
+              <span>إزالة (يظهر Install)</span>
+            </button>
+          ` : ""}
+          <div class="ctx-divider"></div>
+        `;
+      }
+
+      menu.innerHTML = `
+        ${targetSection}
+        <button type="button" class="ctx-btn" onclick="refreshSystemView();closeContextMenu()">
+          <span>تحديث</span>
+          <span class="ctx-shortcut">F5</span>
+        </button>
+        <div class="ctx-divider"></div>
+        <button type="button" class="ctx-btn" onclick="setDesktopSort('name_asc');closeContextMenu()">
+          <span>ترتيب الأيقونات (أ - ي)</span>
+          <span class="ctx-shortcut">${desktopSortMode === "name_asc" ? "✓" : "A-Z"}</span>
+        </button>
+        <button type="button" class="ctx-btn" onclick="setDesktopSort('name_desc');closeContextMenu()">
+          <span>ترتيب الأيقونات (ي - أ)</span>
+          <span class="ctx-shortcut">${desktopSortMode === "name_desc" ? "✓" : "Z-A"}</span>
+        </button>
+        <button type="button" class="ctx-btn" onclick="setDesktopSort('default');closeContextMenu()">
+          <span>الترتيب الافتراضي</span>
+          <span class="ctx-shortcut">${desktopSortMode === "default" ? "✓" : "1-N"}</span>
+        </button>
+        <div class="ctx-divider"></div>
+        <button type="button" class="ctx-btn" onclick="openApp('store');closeContextMenu()">
+          <span>Zozen Store</span>
+          <span class="ctx-shortcut">Alt+S</span>
+        </button>
+        <button type="button" class="ctx-btn" onclick="openApp('settings');closeContextMenu()">
+          <span>Settings</span>
+          <span class="ctx-shortcut">Ctrl+,</span>
+        </button>
+        ${isWinOpen ? `
+          <div class="ctx-divider"></div>
+          <button type="button" class="ctx-btn" onclick="toggleMaximizeWindow();closeContextMenu()">
+            <span>تكبير / تصغير النافذة</span>
+            <span class="ctx-shortcut">Alt+Enter</span>
+          </button>
+          <button type="button" class="ctx-btn" onclick="closeWindow();closeContextMenu()">
+            <span>إغلاق النافذة</span>
+            <span class="ctx-shortcut">Esc</span>
+          </button>
+        ` : ""}
+      `;
+
+      menu.classList.add("open");
+      const menuW = 228;
+      const menuH = menu.offsetHeight || 280;
+      const safeX = Math.max(8, Math.min(x, window.innerWidth - menuW - 8));
+      const safeY = Math.max(38, Math.min(y, window.innerHeight - menuH - 68));
+      menu.style.left = `${safeX}px`;
+      menu.style.top = `${safeY}px`;
+    }
+
+    function closeContextMenu() {
+      const menu = document.getElementById("contextMenu");
+      if (menu) menu.classList.remove("open");
+      contextTargetItem = null;
+    }
+
+    document.addEventListener("contextmenu", (e) => {
+      if (e.target.closest("input, textarea, select")) return;
+      e.preventDefault();
+      const deskBtn = e.target.closest(".desk-item");
+      if (deskBtn) {
+        const idx = Array.from(document.querySelectorAll("#desktop .desk-item")).indexOf(deskBtn);
+        const extraStoreOnly = state.store.links.filter(
+          l => !DEFAULT_DESKTOP_ITEMS.some(d => d.url && normalizeUrl(d.url).toLowerCase() === normalizeUrl(l.url).toLowerCase())
+        );
+        let allItems = [...DEFAULT_DESKTOP_ITEMS, ...extraStoreOnly];
+        if (desktopSortMode === "name_asc") {
+          allItems = allItems.slice().sort((a, b) => String(a.title || "").localeCompare(String(b.title || ""), "ar"));
+        } else if (desktopSortMode === "name_desc") {
+          allItems = allItems.slice().sort((a, b) => String(b.title || "").localeCompare(String(a.title || ""), "ar"));
+        }
+        return openContextMenu(e.clientX, e.clientY, allItems[idx] || null);
+      }
+      openContextMenu(e.clientX, e.clientY, null);
+    });
+
+    document.addEventListener("click", (e) => {
+      const ctx = document.getElementById("contextMenu");
+      if (ctx && ctx.classList.contains("open") && !ctx.contains(e.target)) {
+        closeContextMenu();
+      }
+      const menu = document.getElementById("doorMenu");
+      const btn = document.getElementById("doorBtn");
+      if (!menu || !menu.classList.contains("open")) return;
+      if (!menu.contains(e.target) && (!btn || !btn.contains(e.target))) {
+        menu.classList.remove("open");
+      }
+    });
+
+    document.addEventListener("keydown", (e) => {
+      const tag = (e.target && e.target.tagName || "").toLowerCase();
+      const isTyping = tag === "input" || tag === "textarea" || tag === "select";
+
+      if (e.key === "Meta" || e.key === "OS") {
+        e.preventDefault();
+        toggleDoorMenu();
+        return;
+      }
+
+      if (e.key === "Escape") {
+        closeContextMenu();
+        const doorMenu = document.getElementById("doorMenu");
+        if (doorMenu && doorMenu.classList.contains("open")) {
+          doorMenu.classList.remove("open");
+          return;
+        }
+        if (activeConnectBoxMode) {
+          closeConnectModal();
+          return;
+        }
+        if (document.getElementById("windowModal")?.classList.contains("open")) {
+          closeWindow();
+        }
+        return;
+      }
+
+      if (e.key === "F5" || ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "r")) {
+        e.preventDefault();
+        refreshSystemView();
+        return;
+      }
+
+      if ((e.ctrlKey || e.metaKey) && e.key === ",") {
+        e.preventDefault();
+        openApp("settings");
+        return;
+      }
+
+      if (e.altKey && e.key === "Enter") {
+        if (document.getElementById("windowModal")?.classList.contains("open")) {
+          e.preventDefault();
+          toggleMaximizeWindow();
+        }
+        return;
+      }
+
+      if (e.altKey && !isTyping) {
+        const k = e.key.toLowerCase();
+        if (k === "s") {
+          e.preventDefault();
+          openApp("store");
+        } else if (k === "z") {
+          e.preventDefault();
+          openZozenIframe();
+        } else if (k === "p") {
+          e.preventDefault();
+          openApp("phone");
+        } else if (k === "d") {
+          e.preventDefault();
+          toggleDoorMenu();
+        }
+      }
+    });
+
     function renderDockChips() {
       const dock = document.getElementById("dockChips");
       dock.innerHTML = `
@@ -1519,15 +1785,6 @@
     function toggleDoorMenu() {
       document.getElementById("doorMenu").classList.toggle("open");
     }
-
-    document.addEventListener("click", (e) => {
-      const menu = document.getElementById("doorMenu");
-      const btn = document.getElementById("doorBtn");
-      if (!menu || !menu.classList.contains("open")) return;
-      if (!menu.contains(e.target) && (!btn || !btn.contains(e.target))) {
-        menu.classList.remove("open");
-      }
-    });
 
     function setWindowScalePercent(pct) {
       const clamped = Math.max(50, Math.min(100, Number(pct) || 100));
@@ -1722,7 +1979,6 @@
       );
     }
 
-    // عند "الحذف" لا يُحذف من المتجر أبداً، بل يظهر زر Install
     async function removeStoreLink(linkId) {
       const target = state.store.links.find(l => l.id === linkId);
       if (!target) return;
