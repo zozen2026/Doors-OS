@@ -3,28 +3,33 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Doors OS — Zozen App Launcher</title>
+  <title>Doors OS Pro — Zozen App Launcher</title>
   <style>
     :root {
-      --bg: linear-gradient(145deg, #dbeafe 0%, #f1f5f9 52%, #e0f2fe 100%);
-      --taskbar-bg: rgba(255, 255, 255, 0.9);
-      --border: rgba(148, 163, 184, 0.34);
+      --bg: radial-gradient(circle at 15% 15%, #e0f2fe 0%, #f8fafc 48%, #ffedd5 115%);
+      --glass: rgba(255, 255, 255, 0.76);
+      --glass-strong: rgba(255, 255, 255, 0.94);
+      --border: rgba(15, 23, 42, 0.09);
+      --border-strong: rgba(15, 23, 42, 0.16);
       --text: #0f172a;
       --muted: #475569;
       --door: #ea580c;
       --door-hover: #c2410c;
+      --accent-soft: rgba(234, 88, 12, 0.12);
       --store-bg: linear-gradient(145deg, #061226 0%, #0b2545 58%, #13315c 100%);
-      --cursor-orange: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E%3Cpath d='M4 2L20 11L12.5 13.5L10 21L4 2Z' fill='%23ea580c' stroke='%23ffffff' stroke-width='1.6' stroke-linejoin='round'/%3E%3C/svg%3E") 4 2, auto;
+      --cursor-active: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E%3Cpath d='M4 2L20 11L12.5 13.5L10 21L4 2Z' fill='%23ea580c' stroke='%23ffffff' stroke-width='1.6' stroke-linejoin='round'/%3E%3C/svg%3E") 4 2, auto;
       --win-scale: 1;
-      --frame-height: 440px;
+      --frame-height: 450px;
     }
+
     * {
       box-sizing: border-box;
-      cursor: var(--cursor-orange);
+      cursor: var(--cursor-active);
     }
+
     body {
       margin: 0;
-      font-family: 'Segoe UI', system-ui, sans-serif;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
       background: var(--bg);
       color: var(--text);
       height: 100dvh;
@@ -35,55 +40,80 @@
     }
 
     .top-bar {
-      height: 28px;
-      padding: 0 14px;
+      height: 32px;
+      padding: 0 18px;
       display: flex;
       align-items: center;
-      justify-content: flex-end;
-      gap: 10px;
-      font-size: 11px;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 11.5px;
       font-weight: 600;
       color: var(--muted);
-      background: rgba(255, 255, 255, 0.72);
-      backdrop-filter: blur(8px);
+      background: var(--glass);
+      backdrop-filter: blur(14px) saturate(150%);
       border-bottom: 1px solid var(--border);
+      z-index: 20;
+    }
+    .os-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--text);
+      font-weight: 700;
+    }
+    .os-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #16a34a;
+      box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.18);
+    }
+    .top-status-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
     }
 
     .desktop {
       flex: 1;
-      padding: 16px 20px;
+      padding: 20px 24px 86px 24px;
       overflow: auto;
       display: grid;
-      grid-template-columns: repeat(3, 102px);
-      grid-auto-rows: 102px;
-      gap: 10px 16px;
+      grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
+      grid-auto-rows: 108px;
+      gap: 12px 14px;
       align-content: start;
-      justify-content: start;
     }
+
     .desk-item {
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 6px;
-      padding: 6px 4px;
-      border-radius: 12px;
+      gap: 7px;
+      padding: 8px 6px;
+      border-radius: 16px;
       background: transparent;
       border: 1px solid transparent;
-      transition: background 0.18s ease, border-color 0.18s ease, transform 0.15s ease;
+      transition: background 0.18s ease, border-color 0.18s ease, transform 0.18s ease, box-shadow 0.18s ease;
     }
     .desk-item:hover {
-      background: rgba(255, 255, 255, 0.85);
-      border-color: rgba(148, 163, 184, 0.45);
-      transform: translateY(-2px);
+      background: var(--glass-strong);
+      border-color: var(--border-strong);
+      transform: translateY(-3px);
+      box-shadow: 0 10px 24px rgba(15, 23, 42, 0.08);
     }
+    .desk-item:active {
+      transform: translateY(-1px) scale(0.98);
+    }
+
     .desk-icon-box {
-      width: 48px;
-      height: 48px;
-      border-radius: 14px;
-      background: linear-gradient(160deg, #ffffff 0%, #f1f5f9 100%);
-      border: 1px solid rgba(203, 213, 225, 0.9);
-      box-shadow: 0 8px 18px rgba(15, 23, 42, 0.09), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+      width: 52px;
+      height: 52px;
+      border-radius: 16px;
+      background: linear-gradient(165deg, #ffffff 0%, #f1f5f9 100%);
+      border: 1px solid rgba(255, 255, 255, 0.9);
+      box-shadow: 0 10px 20px rgba(15, 23, 42, 0.09), inset 0 1px 0 rgba(255, 255, 255, 0.95);
       display: grid;
       place-items: center;
       overflow: hidden;
@@ -95,26 +125,29 @@
       pointer-events: none;
     }
     .zozen-bolt-box {
-      background: linear-gradient(145deg, #f97316 0%, #ea580c 55%, #9a3412 100%) !important;
-      border-color: rgba(254, 215, 170, 0.65) !important;
-      box-shadow: 0 10px 20px rgba(234, 88, 12, 0.3) !important;
+      background: linear-gradient(145deg, #fb923c 0%, #ea580c 55%, #9a3412 100%) !important;
+      box-shadow: 0 12px 22px rgba(234, 88, 12, 0.28) !important;
     }
     .zozen-store-box {
-      background: linear-gradient(145deg, #071326 0%, #0d2849 100%) !important;
-      border-color: rgba(147, 197, 253, 0.45) !important;
-      box-shadow: 0 10px 20px rgba(7, 19, 38, 0.32) !important;
+      background: linear-gradient(145deg, #061226 0%, #0d2849 100%) !important;
+      box-shadow: 0 12px 22px rgba(7, 19, 38, 0.28) !important;
     }
     .doors-install-box {
       background: linear-gradient(145deg, #fff7ed 0%, #ffedd5 100%) !important;
-      border-color: rgba(234, 88, 12, 0.45) !important;
+      border-color: rgba(234, 88, 12, 0.35) !important;
     }
+
     .desk-label {
-      font-size: 11px;
+      font-size: 11.5px;
       font-weight: 600;
-      color: #1e293b;
+      color: var(--text);
       text-align: center;
       line-height: 1.25;
-      max-width: 96px;
+      max-width: 98px;
+      padding: 2px 6px;
+      border-radius: 6px;
+      background: rgba(255, 255, 255, 0.52);
+      backdrop-filter: blur(4px);
       overflow: hidden;
       text-overflow: ellipsis;
       display: -webkit-box;
@@ -124,29 +157,99 @@
 
     .window-modal {
       position: fixed;
-      inset: 36px 26px 56px 26px;
-      background: #ffffff;
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      box-shadow: 0 24px 60px rgba(15, 23, 42, 0.18);
+      inset: 42px 32px 76px 32px;
+      background: var(--glass-strong);
+      backdrop-filter: blur(20px) saturate(160%);
+      border: 1px solid var(--border-strong);
+      border-radius: 20px;
+      box-shadow: 0 28px 70px rgba(15, 23, 42, 0.22);
       display: none;
       flex-direction: column;
       z-index: 40;
       overflow: hidden;
       transform: scale(var(--win-scale));
       transform-origin: center center;
-      transition: transform 0.14s ease, inset 0.16s ease, border-radius 0.16s ease;
+      transition: transform 0.15s ease, inset 0.18s ease, border-radius 0.18s ease;
     }
     .window-modal.open { display: flex; }
     .window-modal.maximized {
-      inset: 28px 0 46px 0;
+      inset: 32px 0 64px 0;
       border-radius: 0;
       --win-scale: 1;
     }
+
+    .connect-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.36);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 75;
+    }
+    .connect-overlay.open { display: flex; }
+
+    .connect-box {
+      width: 100%;
+      max-width: 460px;
+      background: var(--glass-strong);
+      backdrop-filter: blur(22px) saturate(170%);
+      border: 1px solid var(--border-strong);
+      border-radius: 22px;
+      box-shadow: 0 30px 75px rgba(15, 23, 42, 0.28);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    .connect-head {
+      padding: 14px 18px;
+      background: rgba(248, 250, 252, 0.9);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .connect-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 14px;
+    }
+    .connect-badge-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 11px;
+      display: grid;
+      place-items: center;
+      color: #ffffff;
+    }
+    .connect-body {
+      padding: 16px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      max-height: 72dvh;
+      overflow: auto;
+    }
+    .net-row, .bt-row {
+      padding: 11px 13px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.88);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
     .win-header {
-      min-height: 44px;
-      padding: 6px 14px;
-      background: #f8fafc;
+      min-height: 48px;
+      padding: 8px 16px;
+      background: rgba(248, 250, 252, 0.85);
       border-bottom: 1px solid var(--border);
       display: flex;
       align-items: center;
@@ -154,14 +257,16 @@
       flex-wrap: wrap;
       gap: 8px;
       font-weight: 700;
-      font-size: 13px;
+      font-size: 13.5px;
     }
+
     .win-controls {
       display: flex;
       align-items: center;
       gap: 6px;
       flex-wrap: wrap;
     }
+
     .size-slider {
       width: 92px;
       accent-color: var(--door);
@@ -173,41 +278,91 @@
       font-size: 11px;
       font-weight: 700;
       color: var(--muted);
-      min-width: 38px;
+      min-width: 40px;
       text-align: center;
+      background: rgba(15, 23, 42, 0.05);
+      padding: 3px 6px;
+      border-radius: 6px;
     }
+
     .win-content {
       flex: 1;
-      padding: 12px;
+      padding: 16px;
       overflow: auto;
       display: flex;
       flex-direction: column;
-      gap: 12px;
-      background: #ffffff;
+      gap: 14px;
+      background: rgba(255, 255, 255, 0.72);
       position: relative;
     }
     .win-content.store-bg {
       background: var(--store-bg);
     }
+
+    .yt-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      padding: 10px 12px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.92);
+      border: 1px solid var(--border);
+    }
+    .yt-bar input {
+      flex: 1;
+      min-width: 220px;
+    }
+
+    .settings-nav {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+    .settings-tab-btn {
+      padding: 8px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.8);
+      color: var(--text);
+      font-size: 12.5px;
+      font-weight: 700;
+      transition: all 0.15s ease;
+    }
+    .settings-tab-btn:hover {
+      border-color: var(--border-strong);
+      background: #ffffff;
+    }
+    .settings-tab-btn.active {
+      background: var(--door);
+      color: #ffffff;
+      border-color: var(--door);
+      box-shadow: 0 6px 16px rgba(234, 88, 12, 0.25);
+    }
+
     .store-hero-mark {
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 14px;
-      border-radius: 16px;
+      padding: 16px;
+      border-radius: 18px;
       background: rgba(6, 18, 38, 0.65);
-      backdrop-filter: blur(8px);
+      backdrop-filter: blur(10px);
       border: 1px solid rgba(147, 197, 253, 0.25);
-      box-shadow: 0 12px 24px rgba(0, 0, 0, 0.25);
+      box-shadow: 0 14px 28px rgba(0, 0, 0, 0.25);
     }
+
     iframe.app-frame {
       width: 100%;
       height: var(--frame-height);
       min-height: 180px;
       resize: both;
       overflow: auto;
-      border: 1px solid var(--border);
-      border-radius: 12px;
+      border: 1px solid var(--border-strong);
+      border-radius: 14px;
       background: #ffffff;
     }
     .window-modal.maximized iframe.app-frame {
@@ -217,48 +372,87 @@
 
     .door-menu {
       position: fixed;
-      bottom: 54px;
-      left: 12px;
-      width: 255px;
-      background: rgba(255, 255, 255, 0.97);
-      backdrop-filter: blur(12px);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 8px;
-      box-shadow: 0 18px 40px rgba(15, 23, 42, 0.16);
+      bottom: 72px;
+      right: 18px;
+      width: 274px;
+      background: var(--glass-strong);
+      backdrop-filter: blur(20px) saturate(160%);
+      border: 1px solid var(--border-strong);
+      border-radius: 18px;
+      padding: 10px;
+      box-shadow: 0 22px 48px rgba(15, 23, 42, 0.2);
       display: none;
       flex-direction: column;
       gap: 4px;
       z-index: 60;
     }
     .door-menu.open { display: flex; }
+
+    .door-divider {
+      height: 1px;
+      background: var(--border);
+      margin: 4px 6px;
+    }
+
     .door-menu-btn {
       display: flex;
       align-items: center;
+      justify-content: space-between;
       gap: 10px;
-      padding: 8px 11px;
-      border-radius: 10px;
+      padding: 9px 12px;
+      border-radius: 12px;
       border: none;
       background: transparent;
       color: var(--text);
       font-size: 12.5px;
       font-weight: 600;
       text-align: right;
-      transition: background 0.14s ease, color 0.14s ease;
+      transition: background 0.15s ease, color 0.15s ease, transform 0.12s ease;
     }
-    .door-menu-btn:hover { background: #fff7ed; color: var(--door); }
+    .door-menu-btn-main {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .door-menu-tag {
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.06);
+      color: var(--muted);
+    }
+    .door-menu-btn:hover {
+      background: var(--accent-soft);
+      color: var(--door);
+      transform: translateX(-2px);
+    }
 
+    .taskbar-wrap {
+      position: fixed;
+      bottom: 10px;
+      left: 14px;
+      right: 14px;
+      z-index: 50;
+      display: flex;
+      justify-content: center;
+      pointer-events: none;
+    }
     .taskbar {
-      height: 46px;
-      background: var(--taskbar-bg);
-      backdrop-filter: blur(12px);
-      border-top: 1px solid var(--border);
-      padding: 0 12px;
+      width: 100%;
+      max-width: 1320px;
+      min-height: 52px;
+      background: var(--glass);
+      backdrop-filter: blur(20px) saturate(160%);
+      border: 1px solid var(--border-strong);
+      border-radius: 18px;
+      padding: 6px 12px;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      z-index: 50;
+      box-shadow: 0 14px 36px rgba(15, 23, 42, 0.14);
+      pointer-events: auto;
     }
     .taskbar-left {
       display: flex;
@@ -266,109 +460,195 @@
       gap: 8px;
       flex: 1;
       overflow-x: auto;
+      scrollbar-width: none;
     }
+    .taskbar-left::-webkit-scrollbar { display: none; }
+
     .door-btn {
-      width: 36px;
-      height: 34px;
-      border-radius: 10px;
-      border: 1px solid rgba(255, 255, 255, 0.45);
+      width: 38px;
+      height: 36px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.5);
       background: linear-gradient(145deg, #fb923c, #ea580c 60%, #c2410c);
       color: #ffffff;
       display: grid;
       place-items: center;
       flex-shrink: 0;
-      box-shadow: 0 4px 12px rgba(234, 88, 12, 0.35), inset 0 1px 1px rgba(255, 255, 255, 0.4);
-      transition: transform 0.14s ease, box-shadow 0.14s ease;
+      box-shadow: 0 6px 16px rgba(234, 88, 12, 0.34), inset 0 1px 1px rgba(255, 255, 255, 0.45);
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
     }
     .door-btn:hover {
-      background: linear-gradient(145deg, #f97316, #ea580c 60%, #9a3412);
-      transform: translateY(-1px);
-      box-shadow: 0 6px 14px rgba(234, 88, 12, 0.42);
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(234, 88, 12, 0.42);
     }
-    .door-btn:active { transform: scale(0.96); }
+    .door-btn:active { transform: scale(0.95); }
 
     .dock-chip {
-      height: 30px;
-      padding: 0 11px;
-      border-radius: 9px;
-      border: 1px solid rgba(203, 213, 225, 0.85);
-      background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
-      color: #1e293b;
+      height: 32px;
+      padding: 0 12px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.78);
+      color: var(--text);
       font-size: 11.5px;
       font-weight: 600;
       display: inline-flex;
       align-items: center;
       gap: 6px;
       white-space: nowrap;
-      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.05);
-      transition: transform 0.12s ease, border-color 0.12s ease;
+      transition: transform 0.14s ease, border-color 0.14s ease, background 0.14s ease;
     }
-    .dock-chip:hover { border-color: #94a3b8; transform: translateY(-1px); }
+    .dock-chip:hover {
+      background: #ffffff;
+      border-color: var(--border-strong);
+      transform: translateY(-2px);
+    }
     .dock-chip.active-store {
-      background: linear-gradient(145deg, #071326 0%, #0e2a4c 100%);
+      background: linear-gradient(145deg, #061226 0%, #0e2a4c 100%);
       border-color: #1e3a8a;
       color: #ffffff;
-      box-shadow: 0 3px 10px rgba(7, 19, 38, 0.32);
+      box-shadow: 0 4px 12px rgba(7, 19, 38, 0.28);
     }
 
     .taskbar-right {
       display: flex;
       align-items: center;
-      gap: 12px;
+      gap: 10px;
       flex-shrink: 0;
       font-size: 11px;
     }
+
     .user-pill {
       display: inline-flex;
       align-items: center;
-      gap: 6px;
+      gap: 7px;
       font-weight: 700;
-      color: #0f172a;
-      padding: 4px 9px;
-      border-radius: 8px;
-      transition: background 0.14s ease;
+      color: var(--text);
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.85);
+      transition: background 0.14s ease, border-color 0.14s ease;
     }
-    .user-pill:hover { background: rgba(241, 245, 249, 0.9); }
-    .clock-box {
-      text-align: left;
-      line-height: 1.2;
-      color: var(--muted);
-      font-weight: 600;
+    .user-pill:hover {
+      background: #fff7ed;
+      border-color: #fdba74;
     }
 
-    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 12px; }
+    .user-avatar-mini {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 1.5px solid #ea580c;
+      background: #ffedd5;
+      display: grid;
+      place-items: center;
+      font-size: 11px;
+      font-weight: 800;
+      color: #9a3412;
+      flex-shrink: 0;
+    }
+
+    .avatar-preview-lg {
+      width: 68px;
+      height: 68px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 2px solid #ea580c;
+      background: #ffedd5;
+      display: grid;
+      place-items: center;
+      font-size: 24px;
+      font-weight: 800;
+      color: #9a3412;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    .clock-box {
+      text-align: left;
+      line-height: 1.25;
+      color: var(--muted);
+      font-weight: 600;
+      padding: 2px 6px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+      gap: 14px;
+    }
+
     .card {
-      background: #f8fafc;
+      background: rgba(255, 255, 255, 0.88);
       border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 14px;
+      border-radius: 16px;
+      padding: 16px;
       display: flex;
       flex-direction: column;
-      gap: 10px;
-      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.03);
+      gap: 11px;
+      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.04);
     }
     .win-content.store-bg .card {
       background: rgba(255, 255, 255, 0.95);
       border-color: rgba(255, 255, 255, 0.8);
     }
-    label { font-size: 12px; color: var(--muted); display: flex; flex-direction: column; gap: 5px; }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 700;
+      background: #f1f5f9;
+      color: var(--text);
+      width: fit-content;
+    }
+    .status-pill.on {
+      background: #dcfce7;
+      color: #166534;
+    }
+    .status-pill.off {
+      background: #fee2e2;
+      color: #991b1b;
+    }
+
+    label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
     input, select, textarea {
-      padding: 8px 11px;
-      border-radius: 9px;
+      padding: 9px 12px;
+      border-radius: 10px;
       border: 1px solid #cbd5e1;
       font-family: inherit;
       font-size: 12.5px;
       background: #ffffff;
       color: var(--text);
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--door);
+      box-shadow: 0 0 0 3px var(--accent-soft);
     }
     input[type="color"] {
       padding: 3px 6px;
-      height: 36px;
+      height: 38px;
       width: 100%;
     }
+
     .btn {
-      padding: 6px 11px;
-      border-radius: 9px;
+      padding: 7px 13px;
+      border-radius: 10px;
       border: none;
       background: var(--door);
       color: #ffffff;
@@ -378,9 +658,9 @@
       align-items: center;
       justify-content: center;
       gap: 6px;
-      transition: opacity 0.14s ease, transform 0.12s ease;
+      transition: opacity 0.15s ease, transform 0.12s ease;
     }
-    .btn:hover { opacity: 0.93; transform: translateY(-1px); }
+    .btn:hover { opacity: 0.94; transform: translateY(-1px); }
     .btn.secondary { background: #e2e8f0; color: #0f172a; }
     .btn.blue { background: #0284c7; color: #ffffff; }
     .btn.ok { background: #16a34a; color: #ffffff; }
@@ -388,18 +668,19 @@
 
     .toast {
       position: fixed;
-      top: 36px;
+      top: 42px;
       left: 50%;
       transform: translateX(-50%);
-      background: #0f172a;
+      background: rgba(15, 23, 42, 0.94);
+      backdrop-filter: blur(10px);
       color: #ffffff;
-      padding: 8px 16px;
-      border-radius: 10px;
+      padding: 9px 18px;
+      border-radius: 12px;
       font-size: 12px;
       font-weight: 700;
       z-index: 90;
       display: none;
-      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.25);
+      box-shadow: 0 12px 28px rgba(15, 23, 42, 0.25);
     }
     .toast.show { display: block; }
   </style>
@@ -408,7 +689,12 @@
   <div class="toast" id="toast"></div>
 
   <div class="top-bar">
-    <span>Doors OS v5.0 — Zozen App Launcher</span>
+    <span class="os-badge"><span class="os-dot"></span> Doors OS Pro</span>
+    <div class="top-status-group">
+      <span id="topDriveBadge">القرص: D:</span>
+      <span id="topNetStatus">الإنترنت: فحص...</span>
+      <span id="topBtStatus">البلوتوث: متوقف</span>
+    </div>
   </div>
 
   <main class="desktop" id="desktop"></main>
@@ -429,65 +715,89 @@
     <div class="win-content" id="winContent"></div>
   </section>
 
+  <div class="connect-overlay" id="connectModal" onclick="if(event.target===this)closeConnectModal()">
+    <div class="connect-box">
+      <div class="connect-head">
+        <div class="connect-title-wrap" id="connectModalTitle"></div>
+        <button class="btn danger" onclick="closeConnectModal()" title="إغلاق">✕</button>
+      </div>
+      <div class="connect-body" id="connectModalBody"></div>
+    </div>
+  </div>
+
   <div class="door-menu" id="doorMenu">
     <button class="door-menu-btn" onclick="openZozenIframe();toggleDoorMenu()">
-      <span id="menuZozenIcon"></span>
-      <span>Zozen</span>
+      <span class="door-menu-btn-main"><span id="menuZozenIcon"></span><span>Zozen</span></span>
     </button>
     <button class="door-menu-btn" onclick="openApp('store');toggleDoorMenu()">
-      <span id="menuStoreIcon"></span>
-      <span>Zozen Store</span>
+      <span class="door-menu-btn-main"><span id="menuStoreIcon"></span><span>Zozen Store</span></span>
     </button>
     <button class="door-menu-btn" onclick="openApp('phone');toggleDoorMenu()">
-      <span id="menuPhoneIcon"></span>
-      <span>Phone</span>
+      <span class="door-menu-btn-main"><span id="menuPhoneIcon"></span><span>Phone</span></span>
     </button>
+    <div class="door-divider"></div>
+    <button class="door-menu-btn" onclick="openInternetConnectBox();toggleDoorMenu()">
+      <span class="door-menu-btn-main"><span id="menuInternetIcon"></span><span>الإنترنت</span></span>
+      <span class="door-menu-tag" id="doorMenuNetTag">اتصال</span>
+    </button>
+    <button class="door-menu-btn" onclick="openBluetoothConnectBox();toggleDoorMenu()">
+      <span class="door-menu-btn-main"><span id="menuBluetoothIcon"></span><span>البلوتوث</span></span>
+      <span class="door-menu-tag" id="doorMenuBtTag">متوقف</span>
+    </button>
+    <div class="door-divider"></div>
     <button class="door-menu-btn" onclick="openDualBootInstaller();toggleDoorMenu()">
-      <span id="menuInstallIcon"></span>
-      <span>تثبيت Doors بجانب Windows</span>
+      <span class="door-menu-btn-main"><span id="menuInstallIcon"></span><span>تثبيت النظام واختيار القرص</span></span>
+      <span class="door-menu-tag" id="doorMenuDriveTag">D:</span>
     </button>
     <button class="door-menu-btn" onclick="openApp('settings');toggleDoorMenu()">
-      <span id="menuSettingsIcon"></span>
-      <span>Settings</span>
+      <span class="door-menu-btn-main"><span id="menuSettingsIcon"></span><span>Settings</span></span>
     </button>
   </div>
 
-  <footer class="taskbar">
-    <div class="taskbar-left">
-      <button class="door-btn" id="doorBtn" onclick="toggleDoorMenu()" aria-label="باب Doors OS البرتقالي الواقعي">
-        <svg width="20" height="22" viewBox="0 0 28 30" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <defs>
-            <linearGradient id="taskDoorGrad" x1="4" y1="2" x2="24" y2="28" gradientUnits="userSpaceOnUse">
-              <stop offset="0%" stop-color="#fb923c"/>
-              <stop offset="60%" stop-color="#ea580c"/>
-              <stop offset="100%" stop-color="#9a3412"/>
-            </linearGradient>
-          </defs>
-          <rect x="4" y="2" width="20" height="26" rx="2.5" fill="url(#taskDoorGrad)" stroke="#fed7aa" stroke-width="1.6"/>
-          <rect x="7.5" y="5.5" width="5.5" height="8" rx="1" fill="#fdba74" stroke="#ffedd5" stroke-width="0.9"/>
-          <rect x="15" y="5.5" width="5.5" height="8" rx="1" fill="#fdba74" stroke="#ffedd5" stroke-width="0.9"/>
-          <rect x="7.5" y="16" width="13" height="8.5" rx="1.2" fill="#c2410c" stroke="#ffedd5" stroke-width="0.9"/>
-          <circle cx="20.5" cy="15" r="1.5" fill="#ffffff"/>
-          <rect x="19.8" y="15" width="1.4" height="3.2" rx="0.6" fill="#ffedd5"/>
-        </svg>
-      </button>
-      <div id="dockChips" style="display:flex;align-items:center;gap:6px"></div>
-    </div>
-
-    <div class="taskbar-right">
-      <div class="user-pill" onclick="openApp('settings')" id="userPill">
-        <span id="userDisplayName">Mustafa</span>
-        <span id="crownBadgeSlot"></span>
+  <div class="taskbar-wrap">
+    <footer class="taskbar">
+      <div class="taskbar-left">
+        <button class="door-btn" id="doorBtn" onclick="toggleDoorMenu()" aria-label="باب Doors OS البرتقالي">
+          <svg width="20" height="22" viewBox="0 0 28 30" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="taskDoorGrad" x1="4" y1="2" x2="24" y2="28" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#fb923c"/>
+                <stop offset="60%" stop-color="#ea580c"/>
+                <stop offset="100%" stop-color="#9a3412"/>
+              </linearGradient>
+            </defs>
+            <rect x="4" y="2" width="20" height="26" rx="2.5" fill="url(#taskDoorGrad)" stroke="#fed7aa" stroke-width="1.6"/>
+            <rect x="7.5" y="5.5" width="5.5" height="8" rx="1" fill="#fdba74" stroke="#ffedd5" stroke-width="0.9"/>
+            <rect x="15" y="5.5" width="5.5" height="8" rx="1" fill="#fdba74" stroke="#ffedd5" stroke-width="0.9"/>
+            <rect x="7.5" y="16" width="13" height="8.5" rx="1.2" fill="#c2410c" stroke="#ffedd5" stroke-width="0.9"/>
+            <circle cx="20.5" cy="15" r="1.5" fill="#ffffff"/>
+            <rect x="19.8" y="15" width="1.4" height="3.2" rx="0.6" fill="#ffedd5"/>
+          </svg>
+        </button>
+        <div id="dockChips" style="display:flex;align-items:center;gap:6px"></div>
       </div>
-      <div class="clock-box" id="clockBox"></div>
-    </div>
-  </footer>
+
+      <div class="taskbar-right">
+        <div class="user-pill" onclick="openApp('settings')" id="userPill" title="إعدادات الحساب والصورة الشخصية">
+          <span id="userAvatarSlot"></span>
+          <span id="userDisplayName">Mustafa</span>
+          <span id="crownBadgeSlot"></span>
+        </div>
+        <div class="clock-box" id="clockBox"></div>
+      </div>
+    </footer>
+  </div>
 
   <script>
     const ZOZEN_URL = "https://zozen.vercel.app";
     const LOCAL_PROXY = "http://localhost:3099/?url=";
     const FALLBACK_PROXY = "https://doors-os-2.onrender.com/?url=";
     let activeProxyBase = FALLBACK_PROXY;
+    let activeSettingsTab = "colors";
+    let activeConnectBoxMode = null;
+    let netLatencyText = "غير مقاس";
+    let isScanningNet = false;
+    let isScanningBt = false;
     const PROTECTED_APP_KEYS = new Set(["zozen", "store", "phone"]);
 
     const BOLT_SVG = `
@@ -502,7 +812,6 @@
       </svg>
     `;
 
-    // شعار Zozen Store: علامة سوق مع مثلث أبيض فوقها على خلفية زرقاء غامقة
     function getStoreLogoSvg(size = 34) {
       return `
         <svg width="${size}" height="${size}" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -518,11 +827,8 @@
             </linearGradient>
           </defs>
           <rect x="1" y="1" width="46" height="46" rx="11" fill="url(#storeDarkBlueBg)" stroke="#60a5fa" stroke-opacity="0.45" stroke-width="1.2"/>
-          <!-- مثلث أبيض فوق علامة السوق -->
           <polygon points="24,5.5 32.5,14.5 15.5,14.5" fill="#ffffff" stroke="#e2e8f0" stroke-width="0.7" stroke-linejoin="round"/>
-          <!-- واجهة علامة السوق -->
           <path d="M11 22.5L13.5 17H34.5L37 22.5V25.5C37 27.1 35.6 28.2 34.1 28.2C32.7 28.2 31.6 27.2 31.4 25.8C31.1 27.2 29.9 28.2 28.5 28.2C27.1 28.2 25.9 27.2 25.6 25.8C25.3 27.2 24.1 28.2 22.7 28.2C21.3 28.2 20.1 27.2 19.8 25.8C19.5 27.2 18.3 28.2 16.9 28.2C15.4 28.2 14 27.1 14 25.5V22.5H11Z" fill="url(#marketAwningGrad)" stroke="#bae6fd" stroke-width="0.9" stroke-linejoin="round"/>
-          <!-- هيكل المتجر والباب والعرض -->
           <rect x="14" y="28.2" width="20" height="12.5" rx="1.6" fill="#e2e8f0" stroke="#94a3b8" stroke-width="0.9"/>
           <rect x="17" y="32" width="6.2" height="8.7" rx="1" fill="#0f172a"/>
           <rect x="25.5" y="31.5" width="5.5" height="4.8" rx="0.9" fill="#0284c7" fill-opacity="0.35" stroke="#0369a1" stroke-width="0.8"/>
@@ -559,6 +865,20 @@
       </svg>
     `;
 
+    const INTERNET_ICON_SVG = `
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="12" cy="12" r="9" stroke="#0284c7" stroke-width="1.8"/>
+        <ellipse cx="12" cy="12" rx="4.5" ry="9" stroke="#0284c7" stroke-width="1.5"/>
+        <line x1="3" y1="12" x2="21" y2="12" stroke="#0284c7" stroke-width="1.5"/>
+      </svg>
+    `;
+
+    const BLUETOOTH_ICON_SVG = `
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M6.5 7L17.5 17L12 22V2L17.5 7L6.5 17" stroke="#2563eb" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    `;
+
     const CROWN_SVG = `
       <svg width="15" height="15" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
         <path d="M3 18L5 7L10.5 12L12 5L13.5 12L19 7L21 18H3Z" fill="#f59e0b" stroke="#b45309" stroke-width="1.4" stroke-linejoin="round"/>
@@ -579,7 +899,36 @@
       </svg>
     `;
 
+    const CURSOR_TEMPLATES = [
+      {
+        id: "doors_arrow",
+        name: "سهم Doors المائل",
+        buildSvg: (color) => `<svg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'><path d='M4 2L20 11L12.5 13.5L10 21L4 2Z' fill='${encodeURIComponent(color)}' stroke='%23ffffff' stroke-width='1.6' stroke-linejoin='round'/></svg>`
+      },
+      {
+        id: "sharp_pointer",
+        name: "مؤشر حاد كلاسيكي",
+        buildSvg: (color) => `<svg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'><path d='M5 2L19 14L12.2 14.8L15.5 21.5L12.5 22.8L9.2 16L5 20V2Z' fill='${encodeURIComponent(color)}' stroke='%23ffffff' stroke-width='1.5' stroke-linejoin='round'/></svg>`
+      },
+      {
+        id: "orb_dot",
+        name: "دائرة مؤشر حديثة",
+        buildSvg: (color) => `<svg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'><circle cx='12' cy='12' r='7' fill='${encodeURIComponent(color)}' stroke='%23ffffff' stroke-width='2.2'/><circle cx='12' cy='12' r='2.3' fill='%23ffffff'/></svg>`
+      },
+      {
+        id: "crosshair_pro",
+        name: "تقاطع دقة",
+        buildSvg: (color) => `<svg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'><circle cx='12' cy='12' r='6.5' fill='none' stroke='${encodeURIComponent(color)}' stroke-width='2'/><line x1='12' y1='2' x2='12' y2='22' stroke='${encodeURIComponent(color)}' stroke-width='1.8'/><line x1='2' y1='12' x2='22' y2='12' stroke='${encodeURIComponent(color)}' stroke-width='1.8'/></svg>`
+      },
+      {
+        id: "system_default",
+        name: "ماوس النظام الافتراضي",
+        buildSvg: null
+      }
+    ];
+
     const DEFAULT_DESKTOP_ITEMS = [
+      { id: "d-15", title: "تثبيت النظام واختيار القرص", appKey: "install", iconType: "doors_install" },
       { id: "d-1", title: "Doors Code", url: "https://code.visualstudio.com", iconType: "favicon", isPaid: false, price: 0, owner: "System", ownerCard: "4532 •••• •••• 1001" },
       { id: "d-2", title: "GitHub", url: "https://github.com", customWindow: true, embedUrl: "", iconType: "favicon", isPaid: false, price: 0, owner: "System", ownerCard: "4532 •••• •••• 1002" },
       { id: "d-3", title: "app.js", url: "https://nodejs.org", iconType: "favicon", isPaid: false, price: 0, owner: "System", ownerCard: "4532 •••• •••• 1003" },
@@ -593,15 +942,14 @@
       { id: "d-11", title: "Zozen", url: ZOZEN_URL, iconType: "zozen_bolt", isPaid: false, price: 0, owner: "Zozen", ownerCard: "4532 •••• •••• 8819", protectedApp: true },
       { id: "d-12", title: "Google Gmail", url: "https://mail.google.com", iconType: "favicon", isPaid: false, price: 0, owner: "System", ownerCard: "4532 •••• •••• 1009" },
       { id: "d-13", title: "YouTube", url: "https://www.youtube.com", iconType: "favicon", isPaid: false, price: 0, owner: "System", ownerCard: "4532 •••• •••• 1010" },
-      { id: "d-14", title: "Settings", appKey: "settings", iconType: "settings_svg" },
-      { id: "d-15", title: "تثبيت Doors بجانب Windows", appKey: "install", iconType: "doors_install" }
+      { id: "d-14", title: "Settings", appKey: "settings", iconType: "settings_svg" }
     ];
 
     const BACKGROUNDS = [
-      { name: "أزرق سماوي هادئ", css: "linear-gradient(145deg, #dbeafe 0%, #f1f5f9 52%, #e0f2fe 100%)", hex: "#dbeafe" },
+      { name: "أزرق سماوي حديث", css: "radial-gradient(circle at 15% 15%, #e0f2fe 0%, #f8fafc 48%, #ffedd5 115%)", hex: "#e0f2fe" },
       { name: "أبيض نقي", css: "#ffffff", hex: "#ffffff" },
-      { name: "رمادي فاتح", css: "#f1f5f9", hex: "#f1f5f9" },
-      { name: "برتقالي خفيف", css: "linear-gradient(135deg, #fff7ed 0%, #ffedd5 100%)", hex: "#fff7ed" }
+      { name: "رمادي عصري", css: "#f1f5f9", hex: "#f1f5f9" },
+      { name: "برتقالي دافئ", css: "linear-gradient(135deg, #fff7ed 0%, #ffedd5 100%)", hex: "#fff7ed" }
     ];
 
     const STORE_BACKGROUNDS = [
@@ -617,7 +965,8 @@
         username: "Mustafa",
         email: "",
         password: "",
-        phone: ""
+        phone: "",
+        avatarUrl: ""
       },
       settings: {
         bgIndex: 0,
@@ -625,7 +974,23 @@
         ringtone: "classic",
         wallpaperUrl: "",
         storeBgCss: STORE_BACKGROUNDS[0].css,
-        customStoreBgColor: "#0b2545"
+        customStoreBgColor: "#0b2545",
+        cursorTemplate: "doors_arrow",
+        cursorColor: "#ea580c",
+        customCursorUrl: "",
+        proxyMode: "auto",
+        selectedNetwork: "Doors Fiber 5G",
+        targetDrive: "D:",
+        installFileName: "DoorsOS_Pro_index.html",
+        targetDisk: "/dev/nvme0n1",
+        partSizeGb: 64,
+        fsType: "ext4",
+        bluetoothEnabled: false,
+        bluetoothDevices: [
+          { id: "bt-1", name: "Doors Audio Buds", type: "سماعة", connected: false },
+          { id: "bt-2", name: "Zozen GamePad", type: "يد تحكم", connected: false },
+          { id: "bt-3", name: "Mustafa Laptop", type: "حاسوب", connected: false }
+        ]
       },
       store: {
         currentUser: null,
@@ -634,34 +999,6 @@
       },
       callLogs: []
     };
-
-    let state = loadState();
-    let currentWinScale = 1;
-
-    async function detectBestProxy() {
-      try {
-        const ctrl = new AbortController();
-        const timer = setTimeout(() => ctrl.abort(), 900);
-        await fetch("http://localhost:3099/health", { signal: ctrl.signal, mode: "no-cors" });
-        clearTimeout(timer);
-        activeProxyBase = LOCAL_PROXY;
-      } catch {
-        activeProxyBase = FALLBACK_PROXY;
-      }
-    }
-
-    function buildIframeHtml(src, title) {
-      return `
-        <iframe
-          class="app-frame"
-          src="${escapeHtml(src)}"
-          title="${escapeHtml(title || "App")}"
-          referrerpolicy="no-referrer"
-          loading="eager"
-          allow="camera; microphone; clipboard-read; clipboard-write; encrypted-media; fullscreen; autoplay; payment"
-        ></iframe>
-      `;
-    }
 
     function isProtectedApp(item) {
       if (!item) return false;
@@ -689,43 +1026,15 @@
       s.store.links = [...protectedLinks, ...nonProtectedLinks];
     }
 
-    function setWindowScalePercent(pct) {
-      const clamped = Math.max(50, Math.min(100, Number(pct) || 100));
-      currentWinScale = clamped / 100;
-      const modal = document.getElementById("windowModal");
-      if (modal) modal.classList.remove("maximized");
-      document.documentElement.style.setProperty("--win-scale", String(currentWinScale));
-      const framePx = Math.round(220 + ((clamped - 50) / 50) * 340);
-      document.documentElement.style.setProperty("--frame-height", `${framePx}px`);
-      const slider = document.getElementById("winSizeSlider");
-      const label = document.getElementById("winSizeLabel");
-      if (slider) slider.value = String(clamped);
-      if (label) label.textContent = `${clamped}%`;
-    }
-
-    function stepWindowSize(delta) {
-      const nextPct = Math.round((currentWinScale + delta) * 100);
-      setWindowScalePercent(nextPct);
-    }
-
-    function toggleMaximizeWindow() {
-      const modal = document.getElementById("windowModal");
-      if (!modal) return;
-      modal.classList.toggle("maximized");
-      if (!modal.classList.contains("maximized")) {
-        setWindowScalePercent(Math.round(currentWinScale * 100));
-      } else {
-        document.documentElement.style.setProperty("--win-scale", "1");
-        const label = document.getElementById("winSizeLabel");
-        if (label) label.textContent = "MAX";
-      }
+    function cloneDefault() {
+      return JSON.parse(JSON.stringify(DEFAULT_STATE));
     }
 
     function loadState() {
       try {
         const raw = localStorage.getItem("zozen_os_state_v9");
         if (!raw) {
-          const fresh = structuredClone(DEFAULT_STATE);
+          const fresh = cloneDefault();
           enforceProtectedApps(fresh);
           return fresh;
         }
@@ -743,13 +1052,20 @@
             })
           : DEFAULT_STATE.store.links;
 
+        const base = cloneDefault();
         const nextState = {
-          ...structuredClone(DEFAULT_STATE),
+          ...base,
           ...parsed,
-          account: { ...DEFAULT_STATE.account, ...(parsed.account || {}) },
-          settings: { ...DEFAULT_STATE.settings, ...(parsed.settings || {}) },
+          account: { ...base.account, ...(parsed.account || {}) },
+          settings: {
+            ...base.settings,
+            ...(parsed.settings || {}),
+            bluetoothDevices: Array.isArray(parsed.settings?.bluetoothDevices) && parsed.settings.bluetoothDevices.length
+              ? parsed.settings.bluetoothDevices
+              : base.settings.bluetoothDevices
+          },
           store: {
-            ...DEFAULT_STATE.store,
+            ...base.store,
             ...(parsed.store || {}),
             users: Array.isArray(parsed.store?.users) ? parsed.store.users : [],
             links: mergedLinks
@@ -759,7 +1075,7 @@
         enforceProtectedApps(nextState);
         return nextState;
       } catch {
-        const fallback = structuredClone(DEFAULT_STATE);
+        const fallback = cloneDefault();
         enforceProtectedApps(fallback);
         return fallback;
       }
@@ -771,8 +1087,18 @@
       refreshUI();
     }
 
+    let state = loadState();
+    let currentWinScale = 1;
+
+    function escapeHtml(s) {
+      return String(s ?? "").replace(/[&<>"']/g, c => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[c]));
+    }
+
     function showToast(msg) {
       const el = document.getElementById("toast");
+      if (!el) return;
       el.textContent = msg;
       el.classList.add("show");
       clearTimeout(showToast._t);
@@ -790,7 +1116,8 @@
 
     function playRingtone(type = state.settings.ringtone) {
       try {
-        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        const ctx = new AudioCtx();
         const osc = ctx.createOscillator();
         const gain = ctx.createGain();
         osc.connect(gain);
@@ -803,7 +1130,46 @@
         gain.gain.setValueAtTime(0.12, ctx.currentTime);
         osc.start();
         osc.stop(ctx.currentTime + 0.36);
+        setTimeout(() => {
+          try { ctx.close(); } catch {}
+        }, 500);
       } catch {}
+    }
+
+    function computeCursorCssValue(settings = state.settings) {
+      const customRaw = String(settings.customCursorUrl || "").trim();
+      if (customRaw) {
+        if (customRaw.startsWith("<svg")) {
+          const encoded = encodeURIComponent(customRaw);
+          return `url("data:image/svg+xml,${encoded}") 4 2, auto`;
+        }
+        return `url("${escapeHtml(customRaw)}") 4 2, auto`;
+      }
+
+      const tplId = settings.cursorTemplate || "doors_arrow";
+      if (tplId === "system_default") {
+        return "auto";
+      }
+
+      const color = /^#[0-9a-fA-F]{6}$/.test(settings.cursorColor || "")
+        ? settings.cursorColor
+        : "#ea580c";
+      const tpl = CURSOR_TEMPLATES.find(t => t.id === tplId) || CURSOR_TEMPLATES[0];
+      if (!tpl.buildSvg) return "auto";
+      return `url("data:image/svg+xml,${tpl.buildSvg(color)}") 4 2, auto`;
+    }
+
+    function applyCursor() {
+      document.documentElement.style.setProperty("--cursor-active", computeCursorCssValue(state.settings));
+    }
+
+    function renderAvatarHtml(sizeClass = "user-avatar-mini") {
+      const avatarUrl = String(state.account.avatarUrl || "").trim();
+      const initial = (state.account.username || "M").trim().charAt(0).toUpperCase() || "M";
+      if (avatarUrl) {
+        return `<img src="${escapeHtml(avatarUrl)}" alt="صورة الحساب" class="${sizeClass}" onerror="this.style.display='none';this.nextElementSibling.style.display='grid'" /><span class="${sizeClass}" style="display:none">${escapeHtml(initial)}</span>`;
+      }
+      return `<span class="${sizeClass}">${escapeHtml(initial)}</span>`;
     }
 
     function applyAppearance() {
@@ -816,6 +1182,7 @@
         document.body.style.background = bg.css;
       }
       document.documentElement.style.setProperty("--store-bg", state.settings.storeBgCss || STORE_BACKGROUNDS[0].css);
+      applyCursor();
     }
 
     function renderStaticIcons() {
@@ -824,6 +1191,9 @@
 
       const crownSlot = document.getElementById("crownBadgeSlot");
       if (crownSlot) crownSlot.innerHTML = CROWN_SVG;
+
+      const userAvatarSlot = document.getElementById("userAvatarSlot");
+      if (userAvatarSlot) userAvatarSlot.innerHTML = renderAvatarHtml("user-avatar-mini");
 
       const menuZozen = document.getElementById("menuZozenIcon");
       if (menuZozen) menuZozen.innerHTML = `<span style="width:22px;height:22px;border-radius:7px;background:linear-gradient(145deg,#f97316,#ea580c);display:grid;place-items:center">${BOLT_SVG}</span>`;
@@ -834,11 +1204,108 @@
       const menuPhone = document.getElementById("menuPhoneIcon");
       if (menuPhone) menuPhone.innerHTML = PHONE_ICON_SVG;
 
+      const menuInternet = document.getElementById("menuInternetIcon");
+      if (menuInternet) menuInternet.innerHTML = INTERNET_ICON_SVG;
+
+      const menuBluetooth = document.getElementById("menuBluetoothIcon");
+      if (menuBluetooth) menuBluetooth.innerHTML = BLUETOOTH_ICON_SVG;
+
       const menuInstall = document.getElementById("menuInstallIcon");
       if (menuInstall) menuInstall.innerHTML = DOORS_INSTALL_ICON_SVG;
 
       const menuSettings = document.getElementById("menuSettingsIcon");
       if (menuSettings) menuSettings.innerHTML = SETTINGS_ICON_SVG;
+    }
+
+    async function detectBestProxy() {
+      const mode = state.settings.proxyMode || "auto";
+      if (mode === "local") {
+        activeProxyBase = LOCAL_PROXY;
+        return;
+      }
+      if (mode === "cloud") {
+        activeProxyBase = FALLBACK_PROXY;
+        return;
+      }
+      try {
+        const ctrl = new AbortController();
+        const timer = setTimeout(() => ctrl.abort(), 900);
+        await fetch("http://localhost:3099/health", { signal: ctrl.signal, mode: "no-cors" });
+        clearTimeout(timer);
+        activeProxyBase = LOCAL_PROXY;
+      } catch {
+        activeProxyBase = FALLBACK_PROXY;
+      }
+    }
+
+    async function runNetworkDiagnostic() {
+      isScanningNet = true;
+      if (activeConnectBoxMode === "internet") renderConnectModalContent();
+      const online = navigator.onLine;
+      const start = performance.now();
+      try {
+        const ctrl = new AbortController();
+        const t = setTimeout(() => ctrl.abort(), 2200);
+        await fetch("https://www.google.com/favicon.ico", { signal: ctrl.signal, mode: "no-cors" });
+        clearTimeout(t);
+        const ms = Math.round(performance.now() - start);
+        netLatencyText = `${ms} ms`;
+      } catch {
+        netLatencyText = online ? "محدود / محلي" : "غير متصل";
+      }
+      await detectBestProxy();
+      isScanningNet = false;
+      updateTopStatusBars();
+      if (activeConnectBoxMode === "internet") renderConnectModalContent();
+      if (document.getElementById("windowModal")?.classList.contains("open") && document.getElementById("winTitle")?.textContent === "Settings" && activeSettingsTab === "internet") {
+        renderSettingsApp();
+      }
+    }
+
+    function updateTopStatusBars() {
+      const netEl = document.getElementById("topNetStatus");
+      const btEl = document.getElementById("topBtStatus");
+      const driveBadge = document.getElementById("topDriveBadge");
+      const netTag = document.getElementById("doorMenuNetTag");
+      const btTag = document.getElementById("doorMenuBtTag");
+      const driveTag = document.getElementById("doorMenuDriveTag");
+
+      if (driveBadge) driveBadge.textContent = `القرص: ${state.settings.targetDrive || "D:"}`;
+      if (driveTag) driveTag.textContent = state.settings.targetDrive || "D:";
+
+      if (netEl) {
+        netEl.textContent = navigator.onLine
+          ? `الإنترنت: متصل (${netLatencyText})`
+          : "الإنترنت: غير متصل";
+      }
+      if (netTag) {
+        netTag.textContent = navigator.onLine ? "متصل" : "غير متصل";
+      }
+
+      const connectedCount = (state.settings.bluetoothDevices || []).filter(d => d.connected).length;
+      if (btEl) {
+        btEl.textContent = state.settings.bluetoothEnabled
+          ? `البلوتوث: مفعل (${connectedCount} متصل)`
+          : "البلوتوث: متوقف";
+      }
+      if (btTag) {
+        btTag.textContent = state.settings.bluetoothEnabled
+          ? (connectedCount ? `${connectedCount} متصل` : "مفعل")
+          : "متوقف";
+      }
+    }
+
+    function buildIframeHtml(src, title) {
+      return `
+        <iframe
+          class="app-frame"
+          src="${escapeHtml(src)}"
+          title="${escapeHtml(title || "App")}"
+          referrerpolicy="no-referrer"
+          loading="eager"
+          allow="camera; microphone; clipboard-read; clipboard-write; encrypted-media; fullscreen; autoplay; payment"
+        ></iframe>
+      `;
     }
 
     function normalizeUrl(raw) {
@@ -847,9 +1314,18 @@
       return /^https?:\/\//i.test(t) ? t : "https://" + t;
     }
 
+    function isYouTubeUrl(url) {
+      try {
+        const host = new URL(normalizeUrl(url)).hostname.replace(/^www\./i, "").toLowerCase();
+        return host === "youtube.com" || host === "m.youtube.com" || host === "youtu.be";
+      } catch {
+        return false;
+      }
+    }
+
     function getYouTubeEmbedUrl(url) {
       try {
-        const u = new URL(url);
+        const u = new URL(normalizeUrl(url));
         const host = u.hostname.replace(/^www\./i, "").toLowerCase();
         let videoId = "";
         if (host === "youtu.be") {
@@ -864,6 +1340,43 @@
         return videoId ? `https://www.youtube.com/embed/${encodeURIComponent(videoId)}` : "";
       } catch {
         return "";
+      }
+    }
+
+    function openYouTubePlayerWindow(rawInput = "") {
+      const modal = document.getElementById("windowModal");
+      const content = document.getElementById("winContent");
+      content.classList.remove("store-bg");
+      document.getElementById("winTitle").textContent = "YouTube";
+
+      const directEmbed = getYouTubeEmbedUrl(rawInput);
+      const defaultFeaturedEmbed = "https://www.youtube.com/embed/dQw4w9WgXcQ";
+      const embedSrc = directEmbed || defaultFeaturedEmbed;
+
+      content.innerHTML = `
+        <div class="yt-bar">
+          <input type="text" id="ytVideoInput" value="${escapeHtml(rawInput)}" placeholder="الصق رابط فيديو YouTube أو معرّف الفيديو (ID) هنا..." />
+          <button class="btn ok" onclick="loadYouTubeFromInput()">تشغيل الفيديو</button>
+          <a class="btn blue" href="${escapeHtml(normalizeUrl(rawInput) || "https://www.youtube.com")}" target="_blank" rel="noopener noreferrer">فتح YouTube الكامل</a>
+        </div>
+        <div id="ytPlayerContainer">
+          ${buildIframeHtml(embedSrc, "YouTube Player")}
+        </div>
+      `;
+      modal.classList.add("open");
+    }
+
+    function loadYouTubeFromInput() {
+      const raw = document.getElementById("ytVideoInput")?.value.trim() || "";
+      const idMatch = raw.match(/^[a-zA-Z0-9_-]{6,15}$/);
+      const candidate = idMatch ? `https://youtu.be/${idMatch[0]}` : raw;
+      const embedUrl = getYouTubeEmbedUrl(candidate);
+      if (!embedUrl) {
+        return showToast("أدخل رابط فيديو صحيح أو استخدم زر فتح YouTube الكامل");
+      }
+      const container = document.getElementById("ytPlayerContainer");
+      if (container) {
+        container.innerHTML = buildIframeHtml(embedUrl, "YouTube Video");
       }
     }
 
@@ -906,7 +1419,7 @@
         if (item.iconType === "zozen_bolt" || (item.url && isZozenUrl(item.url))) {
           box.classList.add("zozen-bolt-box");
           box.innerHTML = BOLT_SVG;
-          btn.onclick = () => openZozenIframe();
+          btn.onclick = () => handleSiteLaunch(item);
         } else if (item.iconType === "zozen_store") {
           box.classList.add("zozen-store-box");
           box.innerHTML = getStoreLogoSvg(44);
@@ -945,12 +1458,12 @@
     function renderDockChips() {
       const dock = document.getElementById("dockChips");
       dock.innerHTML = `
-        <button class="dock-chip" onclick="openSiteInIframe('https://code.visualstudio.com', 'Doors Code')">&lt;/&gt; Doors Code</button>
-        <button class="dock-chip" onclick="openSiteInIframe('https://studio.firebase.google.com', 'Zeno Studio')">Zeno Studio</button>
-        <button class="dock-chip" onclick="openSiteInIframe('https://www.google.com', 'Google Chrome')">Google Chrome</button>
-        <button class="dock-chip" onclick="openSiteInIframe('https://www.bing.com', 'Search')">Search</button>
+        <button class="dock-chip" onclick="openDualBootInstaller()">${DOORS_INSTALL_ICON_SVG} تثبيت النظام</button>
+        <button class="dock-chip" onclick="handleSiteLaunch({ title: 'Doors Code', url: 'https://code.visualstudio.com', isPaid: false })">&lt;/&gt; Doors Code</button>
+        <button class="dock-chip" onclick="handleSiteLaunch({ title: 'Zeno Studio', url: 'https://studio.firebase.google.com', isPaid: false })">Zeno Studio</button>
+        <button class="dock-chip" onclick="handleSiteLaunch({ title: 'Google Chrome', url: 'https://www.google.com', isPaid: false })">Google Chrome</button>
+        <button class="dock-chip" onclick="handleSiteLaunch({ title: 'Search', url: 'https://www.bing.com', isPaid: false })">Search</button>
         <button class="dock-chip active-store" onclick="openApp('store')">${getStoreLogoSvg(18)} Zozen Store</button>
-        <button class="dock-chip" onclick="openDualBootInstaller()">تثبيت Doors</button>
         <button class="dock-chip" onclick="openApp('settings')">Settings</button>
       `;
     }
@@ -959,6 +1472,7 @@
       applyAppearance();
       renderStaticIcons();
       ensurePhoneNumber();
+      updateTopStatusBars();
       document.getElementById("userDisplayName").textContent = state.account.username || "Mustafa";
       renderDesktop();
       renderDockChips();
@@ -966,6 +1480,47 @@
 
     function toggleDoorMenu() {
       document.getElementById("doorMenu").classList.toggle("open");
+    }
+
+    document.addEventListener("click", (e) => {
+      const menu = document.getElementById("doorMenu");
+      const btn = document.getElementById("doorBtn");
+      if (!menu || !menu.classList.contains("open")) return;
+      if (!menu.contains(e.target) && (!btn || !btn.contains(e.target))) {
+        menu.classList.remove("open");
+      }
+    });
+
+    function setWindowScalePercent(pct) {
+      const clamped = Math.max(50, Math.min(100, Number(pct) || 100));
+      currentWinScale = clamped / 100;
+      const modal = document.getElementById("windowModal");
+      if (modal) modal.classList.remove("maximized");
+      document.documentElement.style.setProperty("--win-scale", String(currentWinScale));
+      const framePx = Math.round(220 + ((clamped - 50) / 50) * 340);
+      document.documentElement.style.setProperty("--frame-height", `${framePx}px`);
+      const slider = document.getElementById("winSizeSlider");
+      const label = document.getElementById("winSizeLabel");
+      if (slider) slider.value = String(clamped);
+      if (label) label.textContent = `${clamped}%`;
+    }
+
+    function stepWindowSize(delta) {
+      const nextPct = Math.round((currentWinScale + delta) * 100);
+      setWindowScalePercent(nextPct);
+    }
+
+    function toggleMaximizeWindow() {
+      const modal = document.getElementById("windowModal");
+      if (!modal) return;
+      modal.classList.toggle("maximized");
+      if (!modal.classList.contains("maximized")) {
+        setWindowScalePercent(Math.round(currentWinScale * 100));
+      } else {
+        document.documentElement.style.setProperty("--win-scale", "1");
+        const label = document.getElementById("winSizeLabel");
+        if (label) label.textContent = "MAX";
+      }
     }
 
     function closeWindow() {
@@ -976,29 +1531,65 @@
       modal.classList.remove("open");
     }
 
-    function handleSiteLaunch(item) {
-      if (!item) return;
-      if (item.isPaid) return openCheckoutFlow(item.id);
-      if (isZozenUrl(item.url)) return openZozenIframe();
-      if (item.customWindow) {
-        return openCustomOsWindow(item);
+    function openFreeAppWindow(item) {
+      const url = normalizeUrl(item.embedUrl || item.url || "");
+      if (!url) return;
+
+      const features = [
+        "popup=yes",
+        "location=no",
+        "toolbar=no",
+        "menubar=no",
+        "status=no",
+        "scrollbars=yes",
+        "resizable=yes",
+        "width=1120",
+        "height=740"
+      ].join(",");
+
+      const popupWin = window.open(url, "_blank", features);
+
+      if (!popupWin) {
+        const modal = document.getElementById("windowModal");
+        const content = document.getElementById("winContent");
+        if (modal && content) {
+          content.classList.remove("store-bg");
+          document.getElementById("winTitle").textContent = item.title || "App";
+          content.innerHTML = buildIframeHtml(url, item.title || "App");
+          modal.classList.add("open");
+        }
+        showToast("تم فتح التطبيق داخل نافذة النظام (إذا حجب المتصفح النافذة المنبثقة)");
+        return;
       }
-      openSiteInIframe(item.url, item.title, Boolean(item.directEmbed));
+
+      try {
+        popupWin.focus();
+      } catch {}
     }
 
-    function openCustomOsWindow(item) {
+    function openPaidAppIframe(item) {
+      const url = normalizeUrl(item.embedUrl || item.url || "");
+      if (!url) return;
       const modal = document.getElementById("windowModal");
       const content = document.getElementById("winContent");
       content.classList.remove("store-bg");
       document.getElementById("winTitle").textContent = item.title || "App";
-
-      const normalized = normalizeUrl(item.embedUrl || item.url || "");
-      const isHomePage = /^https?:\/\/(www\.|m\.)?youtube\.com\/?$/i.test(normalized);
-      const ytEmbedUrl = isHomePage ? "" : getYouTubeEmbedUrl(normalized);
-      const frameSrc = ytEmbedUrl || (item.directEmbed ? normalized : `${activeProxyBase}${encodeURIComponent(normalized)}`);
-
-      content.innerHTML = buildIframeHtml(frameSrc, item.title || "App");
+      content.innerHTML = buildIframeHtml(url, item.title || "App");
       modal.classList.add("open");
+    }
+
+    function handleSiteLaunch(item) {
+      if (!item) return;
+      if (item.isPaid) {
+        return openCheckoutFlow(item.id);
+      }
+      openFreeAppWindow(item);
+    }
+
+    function openCustomOsWindow(item) {
+      if (!item) return;
+      if (item.isPaid) return openCheckoutFlow(item.id);
+      openFreeAppWindow(item);
     }
 
     function openStoreItemById(linkId) {
@@ -1011,32 +1602,18 @@
     async function openSiteInIframe(rawUrl, title = "App", directEmbed = false) {
       const url = normalizeUrl(rawUrl);
       if (!url) return;
-      if (isZozenUrl(url)) return openZozenIframe();
-
       await detectBestProxy();
-
       const modal = document.getElementById("windowModal");
       const content = document.getElementById("winContent");
       content.classList.remove("store-bg");
       document.getElementById("winTitle").textContent = title;
-
-      const isHomePage = /^https?:\/\/(www\.|m\.)?youtube\.com\/?$/i.test(url);
-      const ytEmbedUrl = isHomePage ? "" : getYouTubeEmbedUrl(url);
-      const frameSrc = directEmbed
-        ? url
-        : (ytEmbedUrl || `${activeProxyBase}${encodeURIComponent(url)}`);
-
+      const frameSrc = directEmbed ? url : `${activeProxyBase}${encodeURIComponent(url)}`;
       content.innerHTML = buildIframeHtml(frameSrc, title);
       modal.classList.add("open");
     }
 
     function openZozenIframe() {
-      const modal = document.getElementById("windowModal");
-      const content = document.getElementById("winContent");
-      content.classList.remove("store-bg");
-      document.getElementById("winTitle").textContent = "Zozen";
-      content.innerHTML = buildIframeHtml(ZOZEN_URL, "Zozen");
-      modal.classList.add("open");
+      openFreeAppWindow({ title: "Zozen", url: ZOZEN_URL, isPaid: false });
     }
 
     function openApp(appKey) {
@@ -1044,12 +1621,6 @@
       if (appKey === "store") return renderStoreApp();
       if (appKey === "settings") return renderSettingsApp();
       if (appKey === "install") return openDualBootInstaller();
-    }
-
-    function escapeHtml(s) {
-      return String(s ?? "").replace(/[&<>"']/g, c => ({
-        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
-      }[c]));
     }
 
     function renderPhoneApp() {
@@ -1061,7 +1632,7 @@
 
       const logsHtml = state.callLogs.length
         ? state.callLogs.slice().reverse().map(c => `
-            <div style="padding:8px 10px;border-radius:8px;background:#ffffff;border:1px solid var(--border);font-size:12px;display:flex;justify-content:space-between">
+            <div style="padding:8px 10px;border-radius:10px;background:#ffffff;border:1px solid var(--border);font-size:12px;display:flex;justify-content:space-between">
               <strong>${escapeHtml(c.target)}</strong>
               <span style="color:var(--muted)">${escapeHtml(c.time)}</span>
             </div>
@@ -1075,7 +1646,7 @@
             <label>الرقم
               <input type="text" id="customPhoneInput" value="${escapeHtml(phone)}" />
             </label>
-            <div style="display:flex;gap:8px">
+            <div style="display:flex;gap:8px;flex-wrap:wrap">
               <button class="btn" onclick="savePhoneManual()">حفظ</button>
               <button class="btn secondary" onclick="generateNewPhone()">توليد</button>
               <button class="btn ok" onclick="playRingtone()">${BELL_SVG} نغمة</button>
@@ -1264,10 +1835,13 @@
         renderStoreApp();
         return;
       }
-      state.store.users.push({ username, password, balance: 0 });
-      state.store.currentUser = { username, password };
+
+      const newUser = { username, password };
+      state.store.users.push(newUser);
+      state.store.currentUser = newUser;
       saveState();
       renderStoreApp();
+      showToast("تم إنشاء الحساب المحلي");
     }
 
     function storeLogout() {
@@ -1277,28 +1851,27 @@
     }
 
     function publishStoreLink() {
-      if (!state.store.currentUser) return showToast("سجل الدخول أولاً");
+      if (!state.store.currentUser) return showToast("سجّل الدخول أولاً");
       const title = document.getElementById("storeLinkTitle").value.trim();
-      const cleanUrl = normalizeUrl(document.getElementById("storeLinkUrl").value.trim());
+      const url = normalizeUrl(document.getElementById("storeLinkUrl").value);
       const isPaid = document.getElementById("storeLinkPaid").value === "paid";
-      const price = isPaid ? Math.max(1, Number(document.getElementById("storeLinkPrice").value || 1)) : 0;
-      const ownerCard = document.getElementById("storeOwnerCard").value.trim() || "4532 •••• •••• 1234";
+      const price = isPaid ? Math.max(1, Number(document.getElementById("storeLinkPrice").value) || 10) : 0;
+      const ownerCard = (document.getElementById("storeOwnerCard")?.value || "").trim() || "4532 •••• •••• 9000";
+      if (!title || !url) return showToast("أدخل الاسم والرابط");
 
-      if (!title || !cleanUrl) return;
-      const dup = state.store.links.some(l => normalizeUrl(l.url).toLowerCase() === cleanUrl.toLowerCase());
-      if (dup) return showToast("الرابط مرفوع مسبقاً");
-
-      state.store.links.unshift({
-        id: "lnk-" + Date.now(),
+      state.store.links.push({
+        id: "st-" + Date.now(),
         title,
-        url: cleanUrl,
-        owner: state.store.currentUser.username,
-        ownerCard,
+        url,
+        iconType: "favicon",
+        isPaid,
         price,
-        isPaid
+        owner: state.store.currentUser.username,
+        ownerCard
       });
       saveState();
       renderStoreApp();
+      showToast("تم نشر التطبيق");
     }
 
     function openCheckoutFlow(linkId) {
@@ -1306,111 +1879,42 @@
       if (!item) return;
       const modal = document.getElementById("windowModal");
       const content = document.getElementById("winContent");
-      content.classList.add("store-bg");
-      document.getElementById("winTitle").textContent = `${item.title} ($${item.price})`;
-
+      content.classList.remove("store-bg");
+      document.getElementById("winTitle").textContent = `شراء: ${item.title}`;
       content.innerHTML = `
-        <div class="store-hero-mark">${getStoreLogoSvg(76)}</div>
-        <div class="card" style="max-width:450px;margin:0 auto;width:100%">
-          <label>بطاقة الدفع
-            <input type="text" id="buyerCardNum" placeholder="1234 5678 9012 3456" />
+        <div class="card" style="max-width:520px">
+          <strong>${escapeHtml(item.title)} — $${Number(item.price) || 0}</strong>
+          <div style="font-size:12px;color:var(--muted)">المالك: ${escapeHtml(item.owner || "System")} (${escapeHtml(item.ownerCard || "")})</div>
+          <label>رقم البطاقة
+            <input type="text" id="checkoutCardInput" placeholder="4532 0000 0000 0000" />
           </label>
-          <div class="grid-2">
-            <label>MM/YY
-              <input type="text" id="buyerCardExp" placeholder="12/29" />
-            </label>
-            <label>CVV
-              <input type="password" id="buyerCardCvv" placeholder="123" />
-            </label>
-          </div>
-          <button class="btn blue" onclick="connectAndShowConfirm()">إدخال والاتصال للتأكيد</button>
-          <div id="confirmBox" style="display:none;padding:12px;border-radius:10px;background:#fff7ed;border:1px solid #fdba74;flex-direction:column;gap:8px">
-            <div>تأكيد خصم <strong>$${item.price}</strong> وتحويله إلى <strong>${escapeHtml(item.ownerCard)}</strong></div>
-            <div style="display:flex;gap:8px">
-              <button class="btn ok" onclick="finalizePurchase('${escapeHtml(item.id)}')">تأكيد الخصم</button>
-              <button class="btn secondary" onclick="renderStoreApp()">إلغاء</button>
-            </div>
-          </div>
+          <button class="btn ok" onclick="completePurchase('${escapeHtml(item.id)}')">إتمام الشراء وفتح التطبيق داخل Iframe</button>
         </div>
       `;
       modal.classList.add("open");
     }
 
-    function connectAndShowConfirm() {
-      const card = document.getElementById("buyerCardNum").value.trim();
-      const exp = document.getElementById("buyerCardExp").value.trim();
-      const cvv = document.getElementById("buyerCardCvv").value.trim();
-      if (card.length < 8 || !exp || cvv.length < 3) return;
-      playRingtone();
-      showToast("جاري الاتصال...");
-      setTimeout(() => {
-        const box = document.getElementById("confirmBox");
-        if (box) box.style.display = "flex";
-      }, 700);
-    }
-
-    function finalizePurchase(linkId) {
+    function completePurchase(linkId) {
+      const card = (document.getElementById("checkoutCardInput")?.value || "").trim();
+      if (!card) return showToast("أدخل رقم البطاقة");
       const item = state.store.links.find(l => l.id === linkId);
       if (!item) return;
-      const ownerAcc = state.store.users.find(u => u.username === item.owner);
-      if (ownerAcc) ownerAcc.balance = (Number(ownerAcc.balance) || 0) + Number(item.price || 0);
+      item.isPaid = false;
+      item.price = 0;
       saveState();
-      showToast("تم الخصم والتحويل لصاحب الرابط");
-      if (isZozenUrl(item.url)) openZozenIframe();
-      else if (item.customWindow) openCustomOsWindow(item);
-      else openSiteInIframe(item.url, item.title, Boolean(item.directEmbed));
-    }
-
-    function openDualBootInstaller() {
-      const modal = document.getElementById("windowModal");
-      const content = document.getElementById("winContent");
-      content.classList.remove("store-bg");
-      document.getElementById("winTitle").textContent = "تثبيت Doors بجانب Windows";
-
-      content.innerHTML = `
-        <div class="grid-2">
-          <div class="card">
-            <strong>إعداد تثبيت Doors بجانب Windows</strong>
-            <label>مساحة القسم المخصص لـ Doors (بالغيغابايت)
-              <input type="number" id="doorsPartSize" min="16" max="512" step="4" value="64" />
-            </label>
-            <label>نظام الملفات للقسم الجديد
-              <select id="doorsFsType">
-                <option value="ext4">ext4 (مناسب لنظام مستقل)</option>
-                <option value="exfat">exFAT (مشترك مع Windows)</option>
-              </select>
-            </label>
-            <label>القرص المستهدف (مثال: /dev/nvme0n1 أو Disk 0)
-              <input type="text" id="doorsTargetDisk" value="/dev/nvme0n1" />
-            </label>
-            <div style="display:flex;gap:8px;flex-wrap:wrap">
-              <button class="btn ok" onclick="generateDoorsInstallPlan()">توليد خطة وسكربت التثبيت</button>
-              <button class="btn secondary" onclick="downloadDoorsInstallScript()">تحميل سكربت التثبيت (.sh)</button>
-            </div>
-          </div>
-
-          <div class="card">
-            <strong>معاينة خطة تثبيت Doors بجانب Windows</strong>
-            <div id="doorsInstallSummary" style="font-size:12.5px;color:var(--muted);line-height:1.65">
-              حدّد المساحة والقرص ثم اضغط «توليد خطة وسكربت التثبيت» لتجهيز خطوات إنشاء قسم مستقل لـ Doors مع الإبقاء على قسم Windows كما هو.
-            </div>
-            <textarea id="doorsInstallScriptBox" rows="8" readonly style="width:100%;font-family:monospace;font-size:11.5px;background:#0f172a;color:#e2e8f0;resize:vertical"></textarea>
-          </div>
-        </div>
-      `;
-      modal.classList.add("open");
-      generateDoorsInstallPlan();
+      showToast("تمت العملية بنجاح وتم فتح التطبيق داخل Iframe");
+      openPaidAppIframe(item);
     }
 
     function buildDoorsInstallScript() {
-      const sizeGb = Math.max(16, Number(document.getElementById("doorsPartSize")?.value || 64));
-      const fsType = document.getElementById("doorsFsType")?.value || "ext4";
-      const disk = (document.getElementById("doorsTargetDisk")?.value || "/dev/nvme0n1").trim();
+      const sizeGb = Math.max(16, Number(document.getElementById("doorsPartSize")?.value || state.settings.partSizeGb || 64));
+      const fsType = document.getElementById("doorsFsType")?.value || state.settings.fsType || "ext4";
+      const disk = (document.getElementById("doorsTargetDisk")?.value || state.settings.targetDisk || "/dev/nvme0n1").trim();
 
       return [
         "#!/usr/bin/env bash",
         "set -e",
-        `# Doors Dual-Boot Installer (Alongside Windows)`,
+        "# Doors Dual-Boot Installer (Alongside Windows)",
         `# Target Disk: ${disk} | Allocated Space: ${sizeGb}G | Filesystem: ${fsType}`,
         "",
         'echo "1. تأكد من توفر مساحة غير مخصصة بجانب قسم Windows."',
@@ -1424,17 +1928,25 @@
       const sizeGb = Math.max(16, Number(document.getElementById("doorsPartSize")?.value || 64));
       const fsType = document.getElementById("doorsFsType")?.value || "ext4";
       const disk = (document.getElementById("doorsTargetDisk")?.value || "/dev/nvme0n1").trim();
+      const drive = document.getElementById("doorsTargetDriveSelect")?.value || state.settings.targetDrive || "D:";
+
+      state.settings.partSizeGb = sizeGb;
+      state.settings.fsType = fsType;
+      state.settings.targetDisk = disk;
+      state.settings.targetDrive = drive;
+      saveState();
 
       const summary = document.getElementById("doorsInstallSummary");
       const box = document.getElementById("doorsInstallScriptBox");
       if (summary) {
         summary.innerHTML = `
-          سيتم تجهيز قسم مستقل لـ <strong>Doors</strong> بمساحة <strong>${sizeGb} GB</strong> بنظام <strong>${escapeHtml(fsType)}</strong> على القرص <strong>${escapeHtml(disk)}</strong> مع الإبقاء على نظام <strong>Windows</strong> دون تعديل أو حذف.
+          القرص/الوجهة المحددة: <strong>${escapeHtml(drive)}</strong> — وسيتم تجهيز قسم مستقل لـ <strong>Doors</strong> بمساحة <strong>${sizeGb} GB</strong> بنظام <strong>${escapeHtml(fsType)}</strong> على القرص <strong>${escapeHtml(disk)}</strong> مع الإبقاء على نظام <strong>Windows</strong> دون تعديل أو حذف.
         `;
       }
       if (box) {
         box.value = buildDoorsInstallScript();
       }
+      showToast("تم تحديث خطة التثبيت واختيار القرص");
     }
 
     function downloadDoorsInstallScript() {
@@ -1449,12 +1961,341 @@
       showToast("تم تحميل سكربت التثبيت");
     }
 
-    function renderSettingsApp() {
+    function downloadSystemHtmlFile() {
+      const drive = document.getElementById("doorsTargetDriveSelect")?.value || state.settings.targetDrive || "D:";
+      let fileName = (document.getElementById("doorsInstallFileName")?.value || state.settings.installFileName || "DoorsOS_Pro_index.html").trim();
+      if (!fileName.endsWith(".html")) fileName += ".html";
+
+      state.settings.targetDrive = drive;
+      state.settings.installFileName = fileName;
+      saveState();
+
+      const fullHtml = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
+      const blob = new Blob([fullHtml], { type: "text/html;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = fileName;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast(`تم تنزيل ${fileName} للقرص ${drive}`);
+    }
+
+    function exportSystemBundleFile() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "DoorsOS_Pro_Bundle.json";
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast("تم تصدير حزمة النظام JSON");
+    }
+
+    function openDualBootInstaller() {
       const modal = document.getElementById("windowModal");
       const content = document.getElementById("winContent");
       content.classList.remove("store-bg");
-      document.getElementById("winTitle").textContent = "Settings";
+      document.getElementById("winTitle").textContent = "تثبيت النظام واختيار القرص — Doors OS Pro";
 
+      const curDrive = state.settings.targetDrive || "D:";
+      const curFile = state.settings.installFileName || "DoorsOS_Pro_index.html";
+      const curDisk = state.settings.targetDisk || "/dev/nvme0n1";
+      const curSize = state.settings.partSizeGb || 64;
+      const curFs = state.settings.fsType || "ext4";
+
+      content.innerHTML = `
+        <div class="grid-2">
+          <div class="card">
+            <strong>1. اختيار القرص وتثبيت / تنزيل ملف النظام (index.html)</strong>
+            <label>اختيار القرص الوجهة
+              <select id="doorsTargetDriveSelect" onchange="generateDoorsInstallPlan()">
+                <option value="C:" ${curDrive === "C:" ? "selected" : ""}>القرص C:</option>
+                <option value="D:" ${curDrive === "D:" ? "selected" : ""}>القرص D:</option>
+                <option value="E:" ${curDrive === "E:" ? "selected" : ""}>القرص E:</option>
+                <option value="VHD / VirtualBox" ${curDrive === "VHD / VirtualBox" ? "selected" : ""}>قرص وهمي (VHD / VirtualBox)</option>
+              </select>
+            </label>
+            <label>اسم ملف التثبيت
+              <input type="text" id="doorsInstallFileName" value="${escapeHtml(curFile)}" />
+            </label>
+            <div style="display:flex;gap:8px;flex-wrap:wrap">
+              <button class="btn ok" onclick="downloadSystemHtmlFile()">تثبيت وتنزيل ملف النظام</button>
+              <button class="btn secondary" onclick="exportSystemBundleFile()">تصدير حزمة (JSON)</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <strong>2. إعداد قسم الإقلاع الثنائي بجانب Windows</strong>
+            <label>القرص الفيزيائي / الوهمي
+              <input type="text" id="doorsTargetDisk" value="${escapeHtml(curDisk)}" onchange="generateDoorsInstallPlan()" />
+            </label>
+            <label>مساحة القسم (GB)
+              <input type="number" id="doorsPartSize" min="16" step="8" value="${escapeHtml(curSize)}" onchange="generateDoorsInstallPlan()" />
+            </label>
+            <label>نظام الملفات
+              <select id="doorsFsType" onchange="generateDoorsInstallPlan()">
+                <option value="ext4" ${curFs === "ext4" ? "selected" : ""}>ext4</option>
+                <option value="btrfs" ${curFs === "btrfs" ? "selected" : ""}>btrfs</option>
+                <option value="ntfs" ${curFs === "ntfs" ? "selected" : ""}>ntfs</option>
+              </select>
+            </label>
+            <div style="display:flex;gap:8px;flex-wrap:wrap">
+              <button class="btn blue" onclick="generateDoorsInstallPlan()">تحديث الخطة</button>
+              <button class="btn" onclick="downloadDoorsInstallScript()">تحميل سكربت التثبيت (.sh)</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div id="doorsInstallSummary" style="font-size:12.5px;line-height:1.6">
+            القرص/الوجهة المحددة: <strong>${escapeHtml(curDrive)}</strong> — وسيتم تجهيز قسم مستقل لـ <strong>Doors</strong> بمساحة <strong>${escapeHtml(curSize)} GB</strong> بنظام <strong>${escapeHtml(curFs)}</strong> على القرص <strong>${escapeHtml(curDisk)}</strong> مع الإبقاء على نظام <strong>Windows</strong> دون تعديل أو حذف.
+          </div>
+          <label>سكربت خطة التثبيت
+            <textarea id="doorsInstallScriptBox" rows="7" readonly>${escapeHtml(buildDoorsInstallScript())}</textarea>
+          </label>
+        </div>
+      `;
+      modal.classList.add("open");
+    }
+
+    function previewCursorLive() {
+      const tplEl = document.getElementById("cursorTemplateSelect");
+      const colorEl = document.getElementById("cursorColorInput");
+      const customEl = document.getElementById("customCursorUrlInput");
+      if (!tplEl || !colorEl || !customEl) return;
+
+      const draftSettings = {
+        ...state.settings,
+        cursorTemplate: tplEl.value,
+        cursorColor: colorEl.value,
+        customCursorUrl: customEl.value.trim()
+      };
+      document.documentElement.style.setProperty("--cursor-active", computeCursorCssValue(draftSettings));
+    }
+
+    function handleAvatarFileUpload(inputEl) {
+      const file = inputEl?.files?.[0];
+      if (!file) return;
+      if (file.size > 2 * 1024 * 1024) {
+        return showToast("اختر صورة أقل من 2MB أو استخدم رابطاً");
+      }
+      const reader = new FileReader();
+      reader.onload = () => {
+        const result = String(reader.result || "");
+        state.account.avatarUrl = result;
+        const avatarUrlInput = document.getElementById("accAvatarUrlInput");
+        if (avatarUrlInput) avatarUrlInput.value = result;
+        const previewSlot = document.getElementById("settingsAvatarPreview");
+        if (previewSlot) previewSlot.innerHTML = renderAvatarHtml("avatar-preview-lg");
+        saveState();
+        showToast("تم تحديث الصورة الشخصية");
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function clearAccountAvatar() {
+      state.account.avatarUrl = "";
+      const avatarUrlInput = document.getElementById("accAvatarUrlInput");
+      if (avatarUrlInput) avatarUrlInput.value = "";
+      const fileInput = document.getElementById("accAvatarFileInput");
+      if (fileInput) fileInput.value = "";
+      saveState();
+      renderSettingsApp();
+      showToast("تمت إزالة الصورة الشخصية");
+    }
+
+    function setSettingsTab(tabKey) {
+      activeSettingsTab = tabKey;
+      renderSettingsApp();
+    }
+
+    function toggleBluetoothPower() {
+      state.settings.bluetoothEnabled = !state.settings.bluetoothEnabled;
+      if (!state.settings.bluetoothEnabled) {
+        state.settings.bluetoothDevices.forEach(d => { d.connected = false; });
+      }
+      saveState();
+      if (activeConnectBoxMode === "bluetooth") renderConnectModalContent();
+      if (document.getElementById("windowModal")?.classList.contains("open") && document.getElementById("winTitle")?.textContent === "Settings" && activeSettingsTab === "bluetooth") {
+        renderSettingsApp();
+      }
+      showToast(state.settings.bluetoothEnabled ? "تم تشغيل البلوتوث" : "تم إيقاف البلوتوث");
+    }
+
+    function scanBluetoothDevices() {
+      if (!state.settings.bluetoothEnabled) {
+        return showToast("شغّل البلوتوث أولاً");
+      }
+      isScanningBt = true;
+      if (activeConnectBoxMode === "bluetooth") renderConnectModalContent();
+      const pool = [
+        { id: "bt-1", name: "Doors Audio Buds", type: "سماعة", connected: false },
+        { id: "bt-2", name: "Zozen GamePad", type: "يد تحكم", connected: false },
+        { id: "bt-3", name: "Mustafa Laptop", type: "حاسوب", connected: false },
+        { id: "bt-4", name: "Smart Watch X", type: "ساعة", connected: false }
+      ];
+      const existingIds = new Set(state.settings.bluetoothDevices.map(d => d.id));
+      pool.forEach(p => {
+        if (!existingIds.has(p.id)) state.settings.bluetoothDevices.push(p);
+      });
+      setTimeout(() => {
+        isScanningBt = false;
+        saveState();
+        if (activeConnectBoxMode === "bluetooth") renderConnectModalContent();
+        if (document.getElementById("windowModal")?.classList.contains("open") && document.getElementById("winTitle")?.textContent === "Settings" && activeSettingsTab === "bluetooth") {
+          renderSettingsApp();
+        }
+        showToast("اكتمل البحث عن الأجهزة");
+      }, 450);
+    }
+
+    function toggleBluetoothDevice(devId) {
+      if (!state.settings.bluetoothEnabled) {
+        return showToast("شغّل البلوتوث أولاً");
+      }
+      const dev = state.settings.bluetoothDevices.find(d => d.id === devId);
+      if (!dev) return;
+      dev.connected = !dev.connected;
+      saveState();
+      if (activeConnectBoxMode === "bluetooth") renderConnectModalContent();
+      if (document.getElementById("windowModal")?.classList.contains("open") && document.getElementById("winTitle")?.textContent === "Settings" && activeSettingsTab === "bluetooth") {
+        renderSettingsApp();
+      }
+      showToast(dev.connected ? `تم الاتصال بـ ${dev.name}` : `تم فصل ${dev.name}`);
+    }
+
+    function saveProxyMode(mode) {
+      state.settings.proxyMode = mode;
+      detectBestProxy().then(() => {
+        saveState();
+        if (activeConnectBoxMode === "internet") renderConnectModalContent();
+        if (document.getElementById("windowModal")?.classList.contains("open") && document.getElementById("winTitle")?.textContent === "Settings" && activeSettingsTab === "internet") {
+          renderSettingsApp();
+        }
+        showToast("تم حفظ إعدادات الإنترنت");
+      });
+    }
+
+    function openInternetConnectBox() {
+      activeConnectBoxMode = "internet";
+      document.getElementById("connectModal").classList.add("open");
+      renderConnectModalContent();
+      runNetworkDiagnostic();
+    }
+
+    function openBluetoothConnectBox() {
+      activeConnectBoxMode = "bluetooth";
+      document.getElementById("connectModal").classList.add("open");
+      renderConnectModalContent();
+    }
+
+    function closeConnectModal() {
+      activeConnectBoxMode = null;
+      document.getElementById("connectModal").classList.remove("open");
+    }
+
+    function selectNetworkChannel(name) {
+      state.settings.selectedNetwork = name;
+      saveState();
+      showToast(`تم الاتصال بشبكة ${name}`);
+      renderConnectModalContent();
+    }
+
+    function renderConnectModalContent() {
+      const titleEl = document.getElementById("connectModalTitle");
+      const bodyEl = document.getElementById("connectModalBody");
+      if (!titleEl || !bodyEl) return;
+
+      if (activeConnectBoxMode === "internet") {
+        const online = navigator.onLine;
+        const selectedNet = state.settings.selectedNetwork || "Doors Fiber 5G";
+        const mode = state.settings.proxyMode || "auto";
+        const channels = [
+          { name: "Doors Fiber 5G", meta: "شبكة عالية السرعة" },
+          { name: "Zozen Cloud Relay", meta: "توجيه سحابي مباشر" },
+          { name: "Local Bridge :3099", meta: "جسر محلي" }
+        ];
+
+        titleEl.innerHTML = `
+          <span class="connect-badge-icon" style="background:linear-gradient(145deg,#38bdf8,#0284c7)">${INTERNET_ICON_SVG}</span>
+          <span>اتصال الإنترنت والشبكة</span>
+        `;
+
+        const channelsHtml = channels.map(ch => {
+          const active = selectedNet === ch.name && online;
+          return `
+            <div class="net-row">
+              <div>
+                <strong>${escapeHtml(ch.name)}</strong>
+                <div style="font-size:11px;color:var(--muted)">${escapeHtml(ch.meta)}</div>
+              </div>
+              <button class="btn ${active ? "secondary" : "blue"}" onclick="selectNetworkChannel('${escapeHtml(ch.name)}')">
+                ${active ? "متصل" : "اتصال"}
+              </button>
+            </div>
+          `;
+        }).join("");
+
+        bodyEl.innerHTML = `
+          <div class="net-row">
+            <div>
+              <span class="status-pill ${online ? "on" : "off"}">${online ? "متصل بالإنترنت" : "غير متصل"}</span>
+              <div style="font-size:11.5px;color:var(--muted);margin-top:5px">الاستجابة: <strong>${escapeHtml(netLatencyText)}</strong></div>
+            </div>
+            <button class="btn ok" onclick="runNetworkDiagnostic()">${isScanningNet ? "جاري الفحص..." : "فحص الاتصال"}</button>
+          </div>
+          <label>وضع البروكسي
+            <select onchange="saveProxyMode(this.value)">
+              <option value="auto" ${mode === "auto" ? "selected" : ""}>تلقائي (المحلي ثم السحابي)</option>
+              <option value="local" ${mode === "local" ? "selected" : ""}>محلي فقط (localhost:3099)</option>
+              <option value="cloud" ${mode === "cloud" ? "selected" : ""}>سحابي فقط (Render)</option>
+            </select>
+          </label>
+          <div style="display:flex;flex-direction:column;gap:8px">${channelsHtml}</div>
+        `;
+        return;
+      }
+
+      if (activeConnectBoxMode === "bluetooth") {
+        const enabled = Boolean(state.settings.bluetoothEnabled);
+        const devices = state.settings.bluetoothDevices || [];
+
+        titleEl.innerHTML = `
+          <span class="connect-badge-icon" style="background:linear-gradient(145deg,#60a5fa,#2563eb)">${BLUETOOTH_ICON_SVG}</span>
+          <span>اتصال البلوتوث والأجهزة</span>
+        `;
+
+        const devHtml = devices.map(d => `
+          <div class="bt-row">
+            <div>
+              <strong>${escapeHtml(d.name)}</strong>
+              <div style="font-size:11px;color:var(--muted)">${escapeHtml(d.type)} — ${d.connected ? "متصل" : "جاهز للاقتران"}</div>
+            </div>
+            <button class="btn ${d.connected ? "danger" : "ok"}" onclick="toggleBluetoothDevice('${escapeHtml(d.id)}')">
+              ${d.connected ? "قطع الاتصال" : "اتصال"}
+            </button>
+          </div>
+        `).join("");
+
+        bodyEl.innerHTML = `
+          <div class="bt-row">
+            <div style="display:flex;align-items:center;gap:8px">
+              <span class="status-pill ${enabled ? "on" : "off"}">${enabled ? "البلوتوث مفعل" : "البلوتوث متوقف"}</span>
+            </div>
+            <div style="display:flex;gap:6px">
+              <button class="btn ${enabled ? "danger" : "ok"}" onclick="toggleBluetoothPower()">
+                ${enabled ? "إيقاف" : "تشغيل"}
+              </button>
+              <button class="btn blue" onclick="scanBluetoothDevices()">${isScanningBt ? "يبحث..." : "بحث"}</button>
+            </div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:8px">${devHtml}</div>
+        `;
+      }
+    }
+
+    function renderSettingsColorsTab() {
       const bgOpts = BACKGROUNDS.map((b, i) =>
         `<option value="${i}" ${state.settings.bgIndex === i ? "selected" : ""}>${b.name}</option>`
       ).join("");
@@ -1463,13 +2304,22 @@
         `<option value="${escapeHtml(sb.css)}" ${state.settings.storeBgCss === sb.css ? "selected" : ""}>${sb.name}</option>`
       ).join("");
 
+      const cursorOpts = CURSOR_TEMPLATES.map(ct =>
+        `<option value="${escapeHtml(ct.id)}" ${(state.settings.cursorTemplate || "doors_arrow") === ct.id ? "selected" : ""}>${escapeHtml(ct.name)}</option>`
+      ).join("");
+
       const currentDesktopHex = /^#[0-9a-fA-F]{6}$/.test(state.settings.customBgColor || "")
         ? state.settings.customBgColor
-        : (BACKGROUNDS[state.settings.bgIndex]?.hex || "#dbeafe");
+        : (BACKGROUNDS[state.settings.bgIndex]?.hex || "#e0f2fe");
 
-      content.innerHTML = `
+      const currentCursorHex = /^#[0-9a-fA-F]{6}$/.test(state.settings.cursorColor || "")
+        ? state.settings.cursorColor
+        : "#ea580c";
+
+      return `
         <div class="grid-2">
           <div class="card">
+            <strong>ألوان وخلفيات النظام والمتجر</strong>
             <label>خلفية النظام الجاهزة
               <select id="bgSelect" onchange="previewPresetDesktopBg(this.value)">${bgOpts}</select>
             </label>
@@ -1485,6 +2335,79 @@
             <label>رابط خلفية مخصصة
               <input type="text" id="wallpaperUrlInput" value="${escapeHtml(state.settings.wallpaperUrl || "")}" />
             </label>
+            <div style="display:flex;gap:8px;flex-wrap:wrap">
+              <button class="btn" onclick="saveVisualOnly()">حفظ الألوان والخلفيات</button>
+              <button class="btn secondary" onclick="resetDesktopColorToPreset()">إعادة اللون الافتراضي</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <strong>لون وشكل مؤشر الماوس</strong>
+            <label>قالب شكل الماوس
+              <select id="cursorTemplateSelect" onchange="previewCursorLive()">${cursorOpts}</select>
+            </label>
+            <label>لون الماوس فقط (تغيير فوري)
+              <input type="color" id="cursorColorInput" value="${escapeHtml(currentCursorHex)}" oninput="previewCursorLive()" />
+            </label>
+            <label>شكل ماوس مخصص بالكامل (رابط صورة أو كود &lt;svg&gt;)
+              <input type="text" id="customCursorUrlInput" placeholder="https://... أو <svg>...</svg>" value="${escapeHtml(state.settings.customCursorUrl || "")}" oninput="previewCursorLive()" />
+            </label>
+            <div style="display:flex;gap:8px;flex-wrap:wrap">
+              <button class="btn ok" onclick="saveCursorSettings()">حفظ الماوس</button>
+              <button class="btn secondary" onclick="resetCursorSettings()">إعادة الماوس الافتراضي</button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderSettingsAccountTab() {
+      return `
+        <div class="card" style="max-width:620px">
+          <strong>الحساب والصورة الشخصية</strong>
+          <div style="display:flex;align-items:center;gap:12px">
+            <div id="settingsAvatarPreview">${renderAvatarHtml("avatar-preview-lg")}</div>
+            <div style="display:flex;flex-direction:column;gap:6px;flex:1">
+              <label style="margin:0">رفع صورة شخصية من الجهاز
+                <input type="file" id="accAvatarFileInput" accept="image/*" onchange="handleAvatarFileUpload(this)" />
+              </label>
+              <div style="display:flex;gap:6px;flex-wrap:wrap">
+                <button type="button" class="btn secondary" onclick="clearAccountAvatar()">إزالة الصورة</button>
+              </div>
+            </div>
+          </div>
+          <label>رابط الصورة الشخصية (اختياري)
+            <input type="text" id="accAvatarUrlInput" placeholder="https://..." value="${escapeHtml(state.account.avatarUrl || "")}" />
+          </label>
+          <label>اسم المستخدم
+            <input type="text" id="accUsernameInput" value="${escapeHtml(state.account.username || "")}" />
+          </label>
+          <label>البريد الإلكتروني
+            <input type="email" id="accEmailInput" value="${escapeHtml(state.account.email || "")}" />
+          </label>
+          <label>كلمة المرور
+            <input type="password" id="accPasswordInput" value="${escapeHtml(state.account.password || "")}" />
+          </label>
+          <button class="btn ok" onclick="saveAccountSettings()">حفظ الحساب والصورة</button>
+        </div>
+      `;
+    }
+
+    function renderSettingsCallsTab() {
+      const phone = ensurePhoneNumber();
+      const logsHtml = state.callLogs.length
+        ? state.callLogs.slice().reverse().map(c => `
+            <div style="padding:8px 10px;border-radius:10px;background:#ffffff;border:1px solid var(--border);font-size:12px;display:flex;justify-content:space-between">
+              <strong>${escapeHtml(c.target)}</strong>
+              <span style="color:var(--muted)">${escapeHtml(c.time)}</span>
+            </div>
+          `).join("")
+        : `<div style="font-size:12px;color:var(--muted)">لا توجد مكالمات مسجلة</div>`;
+
+      return `
+        <div class="grid-2">
+          <div class="card">
+            <strong>النغمات والرقم</strong>
             <label>نغمة الرنين
               <select id="ringtoneSelect">
                 <option value="classic" ${state.settings.ringtone === "classic" ? "selected" : ""}>كلاسيكية</option>
@@ -1493,28 +2416,192 @@
               </select>
             </label>
             <div style="display:flex;gap:8px;flex-wrap:wrap">
-              <button class="btn" onclick="saveVisualAndRingtone()">حفظ</button>
-              <button class="btn secondary" onclick="resetDesktopColorToPreset()">إعادة اللون الافتراضي</button>
+              <button class="btn" onclick="saveRingtoneOnly()">حفظ النغمة</button>
               <button class="btn secondary" onclick="playRingtone(document.getElementById('ringtoneSelect').value)">${BELL_SVG} تجربة النغمة</button>
-              <button class="btn blue" onclick="openDualBootInstaller()">${DOORS_INSTALL_ICON_SVG} تثبيت Doors بجانب Windows</button>
+            </div>
+            <label>رقم الهاتف الحالي
+              <input type="text" id="settingsPhoneInput" value="${escapeHtml(phone)}" />
+            </label>
+            <div style="display:flex;gap:8px;flex-wrap:wrap">
+              <button class="btn ok" onclick="savePhoneFromSettings()">حفظ الرقم</button>
+              <button class="btn secondary" onclick="generateNewPhoneFromSettings()">توليد رقم جديد</button>
             </div>
           </div>
 
           <div class="card">
-            <label>اسم المستخدم
-              <input type="text" id="accUsernameInput" value="${escapeHtml(state.account.username || "")}" />
+            <strong>الاتصالات وسجل المكالمات</strong>
+            <label>رقم أو اسم للاتصال
+              <input type="text" id="settingsCallTarget" placeholder="+964..." />
             </label>
-            <label>البريد الإلكتروني
-              <input type="email" id="accEmailInput" value="${escapeHtml(state.account.email || "")}" />
-            </label>
-            <label>كلمة المرور
-              <input type="password" id="accPasswordInput" value="${escapeHtml(state.account.password || "")}" />
-            </label>
-            <button class="btn ok" onclick="saveAccountSettings()">حفظ الحساب</button>
+            <button class="btn ok" onclick="startCallFromSettings()">${CALL_SVG} بدء اتصال</button>
+            <div style="display:flex;flex-direction:column;gap:6px;max-height:170px;overflow:auto">${logsHtml}</div>
           </div>
         </div>
       `;
+    }
+
+    function renderSettingsInternetTab() {
+      const online = navigator.onLine;
+      const mode = state.settings.proxyMode || "auto";
+      return `
+        <div class="grid-2">
+          <div class="card">
+            <strong>حالة الإنترنت والشبكة</strong>
+            <span class="status-pill ${online ? "on" : "off"}">${online ? "متصل بالشبكة" : "غير متصل بالشبكة"}</span>
+            <div style="font-size:12.5px;color:var(--muted)">الاستجابة المقاسة: <strong>${escapeHtml(netLatencyText)}</strong></div>
+            <div style="font-size:12.5px;color:var(--muted)">البروكسي النشط حالياً: <strong>${escapeHtml(activeProxyBase)}</strong></div>
+            <button class="btn blue" onclick="runNetworkDiagnostic()">فحص الاتصال الآن</button>
+          </div>
+
+          <div class="card">
+            <strong>إعدادات توجيه الروابط والـ Proxy</strong>
+            <label>وضع تشغيل البروكسي
+              <select id="proxyModeSelect" onchange="saveProxyMode(this.value)">
+                <option value="auto" ${mode === "auto" ? "selected" : ""}>تلقائي (المحلي أولاً ثم السحابي)</option>
+                <option value="local" ${mode === "local" ? "selected" : ""}>محلي فقط (localhost:3099)</option>
+                <option value="cloud" ${mode === "cloud" ? "selected" : ""}>سحابي فقط (Render)</option>
+              </select>
+            </label>
+            <button class="btn secondary" onclick="openDualBootInstaller()">${DOORS_INSTALL_ICON_SVG} تثبيت النظام واختيار القرص</button>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderSettingsBluetoothTab() {
+      const enabled = Boolean(state.settings.bluetoothEnabled);
+      const devices = state.settings.bluetoothDevices || [];
+      const devHtml = devices.map(d => `
+        <div class="card" style="flex-direction:row;align-items:center;justify-content:space-between;padding:12px">
+          <div>
+            <strong>${escapeHtml(d.name)}</strong>
+            <div style="font-size:11.5px;color:var(--muted)">${escapeHtml(d.type)} — ${d.connected ? "متصل" : "غير متصل"}</div>
+          </div>
+          <button class="btn ${d.connected ? "danger" : "ok"}" onclick="toggleBluetoothDevice('${escapeHtml(d.id)}')">
+            ${d.connected ? "قطع الاتصال" : "اتصال"}
+          </button>
+        </div>
+      `).join("");
+
+      return `
+        <div class="card">
+          <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px">
+            <div style="display:flex;align-items:center;gap:10px">
+              <strong>البلوتوث</strong>
+              <span class="status-pill ${enabled ? "on" : "off"}">${enabled ? "مفعل" : "متوقف"}</span>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap">
+              <button class="btn ${enabled ? "danger" : "ok"}" onclick="toggleBluetoothPower()">
+                ${enabled ? "إيقاف البلوتوث" : "تشغيل البلوتوث"}
+              </button>
+              <button class="btn blue" onclick="scanBluetoothDevices()">بحث عن أجهزة</button>
+            </div>
+          </div>
+          <div class="grid-2">${devHtml}</div>
+        </div>
+      `;
+    }
+
+    function renderSettingsApp() {
+      const modal = document.getElementById("windowModal");
+      const content = document.getElementById("winContent");
+      content.classList.remove("store-bg");
+      document.getElementById("winTitle").textContent = "Settings";
+
+      const tabs = [
+        { id: "colors", label: "الألوان" },
+        { id: "account", label: "الحساب" },
+        { id: "calls", label: "النغمات والاتصالات" },
+        { id: "internet", label: "الإنترنت" },
+        { id: "bluetooth", label: "البلوتوث" }
+      ];
+
+      const navHtml = tabs.map(t =>
+        `<button type="button" class="settings-tab-btn ${activeSettingsTab === t.id ? "active" : ""}" onclick="setSettingsTab('${t.id}')">${t.label}</button>`
+      ).join("");
+
+      let bodyHtml = "";
+      if (activeSettingsTab === "account") bodyHtml = renderSettingsAccountTab();
+      else if (activeSettingsTab === "calls") bodyHtml = renderSettingsCallsTab();
+      else if (activeSettingsTab === "internet") bodyHtml = renderSettingsInternetTab();
+      else if (activeSettingsTab === "bluetooth") bodyHtml = renderSettingsBluetoothTab();
+      else bodyHtml = renderSettingsColorsTab();
+
+      content.innerHTML = `
+        <div class="settings-nav" role="tablist">${navHtml}</div>
+        <div>${bodyHtml}</div>
+      `;
       modal.classList.add("open");
+    }
+
+    function saveVisualOnly() {
+      state.settings.bgIndex = Number(document.getElementById("bgSelect").value || 0);
+      const customBg = document.getElementById("customBgColorInput")?.value;
+      if (customBg && state.settings.customBgColor) {
+        state.settings.customBgColor = customBg;
+      }
+      const sBg = document.getElementById("settingsStoreBgSelect");
+      const customStoreBg = document.getElementById("customStoreColorInput")?.value;
+      if (customStoreBg && customStoreBg !== (STORE_BACKGROUNDS.find(x => x.css === sBg?.value)?.hex)) {
+        state.settings.customStoreBgColor = customStoreBg;
+        state.settings.storeBgCss = `linear-gradient(145deg, ${customStoreBg} 0%, #061226 100%)`;
+      } else if (sBg) {
+        state.settings.storeBgCss = sBg.value;
+      }
+      state.settings.wallpaperUrl = document.getElementById("wallpaperUrlInput").value.trim();
+      saveState();
+      showToast("تم حفظ الألوان والخلفيات");
+    }
+
+    function saveRingtoneOnly() {
+      state.settings.ringtone = document.getElementById("ringtoneSelect").value;
+      saveState();
+      showToast("تم حفظ نغمة الرنين");
+    }
+
+    function savePhoneFromSettings() {
+      const val = document.getElementById("settingsPhoneInput")?.value.trim();
+      if (!val) return;
+      state.account.phone = val;
+      saveState();
+      renderSettingsApp();
+      showToast("تم حفظ رقم الهاتف");
+    }
+
+    function generateNewPhoneFromSettings() {
+      state.account.phone = "";
+      ensurePhoneNumber();
+      renderSettingsApp();
+      showToast("تم توليد رقم جديد");
+    }
+
+    function startCallFromSettings() {
+      const target = document.getElementById("settingsCallTarget")?.value.trim();
+      if (!target) return;
+      playRingtone();
+      state.callLogs.push({ target, time: new Date().toLocaleTimeString("ar-IQ") });
+      saveState();
+      renderSettingsApp();
+    }
+
+    function saveCursorSettings() {
+      const tplEl = document.getElementById("cursorTemplateSelect");
+      const colorEl = document.getElementById("cursorColorInput");
+      const customEl = document.getElementById("customCursorUrlInput");
+      if (tplEl) state.settings.cursorTemplate = tplEl.value;
+      if (colorEl) state.settings.cursorColor = colorEl.value;
+      if (customEl) state.settings.customCursorUrl = customEl.value.trim();
+      saveState();
+      showToast("تم حفظ إعدادات الماوس");
+    }
+
+    function resetCursorSettings() {
+      state.settings.cursorTemplate = "doors_arrow";
+      state.settings.cursorColor = "#ea580c";
+      state.settings.customCursorUrl = "";
+      saveState();
+      renderSettingsApp();
+      showToast("تمت إعادة الماوس الافتراضي");
     }
 
     function applyLiveDesktopColor(hexColor) {
@@ -1548,38 +2635,20 @@
       document.documentElement.style.setProperty("--store-bg", state.settings.storeBgCss);
     }
 
-    function saveVisualAndRingtone() {
-      state.settings.bgIndex = Number(document.getElementById("bgSelect").value || 0);
-      const customBg = document.getElementById("customBgColorInput")?.value;
-      if (customBg && state.settings.customBgColor) {
-        state.settings.customBgColor = customBg;
-      }
-      const sBg = document.getElementById("settingsStoreBgSelect");
-      const customStoreBg = document.getElementById("customStoreColorInput")?.value;
-      if (customStoreBg && customStoreBg !== (STORE_BACKGROUNDS.find(x => x.css === sBg?.value)?.hex)) {
-        state.settings.customStoreBgColor = customStoreBg;
-        state.settings.storeBgCss = `linear-gradient(145deg, ${customStoreBg} 0%, #061226 100%)`;
-      } else if (sBg) {
-        state.settings.storeBgCss = sBg.value;
-      }
-      state.settings.wallpaperUrl = document.getElementById("wallpaperUrlInput").value.trim();
-      state.settings.ringtone = document.getElementById("ringtoneSelect").value;
-      saveState();
-      showToast("تم حفظ الإعدادات");
-    }
-
     function saveAccountSettings() {
       const username = document.getElementById("accUsernameInput").value.trim();
       const email = document.getElementById("accEmailInput").value.trim();
       const password = document.getElementById("accPasswordInput").value;
+      const avatarUrl = document.getElementById("accAvatarUrlInput")?.value.trim() ?? state.account.avatarUrl;
       if (!username) return;
       state.account.hasAccount = true;
       state.account.username = username;
       state.account.email = email;
       state.account.password = password;
+      state.account.avatarUrl = avatarUrl;
       ensurePhoneNumber();
       saveState();
-      showToast("تم تحديث الحساب");
+      showToast("تم تحديث الحساب والصورة الشخصية");
       renderSettingsApp();
     }
 
@@ -1590,10 +2659,13 @@
       document.getElementById("clockBox").innerHTML = `${timeStr}<br/>${dateStr}`;
     }
 
+    window.addEventListener("online", () => runNetworkDiagnostic());
+    window.addEventListener("offline", () => updateTopStatusBars());
+
     setInterval(updateClock, 1000);
     updateClock();
     refreshUI();
-    detectBestProxy();
+    runNetworkDiagnostic();
   </script>
 </body>
 </html>
