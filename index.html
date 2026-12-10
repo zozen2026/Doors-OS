@@ -132,6 +132,11 @@
       background: linear-gradient(145deg, #0c2230 0%, #194257 100%) !important;
       box-shadow: 0 12px 22px rgba(12, 34, 48, 0.28) !important;
     }
+    .nc-phone-box {
+      background: linear-gradient(145deg, #86efac 0%, #4ade80 100%) !important;
+      border-color: #bbf7d0 !important;
+      box-shadow: 0 10px 20px rgba(74, 222, 128, 0.32) !important;
+    }
     .doors-install-box {
       background: linear-gradient(145deg, #fff7ed 0%, #ffedd5 100%) !important;
       border-color: rgba(234, 88, 12, 0.35) !important;
@@ -800,7 +805,7 @@
       <span class="door-menu-btn-main"><span id="menuStoreIcon"></span><span>Zozen Store</span></span>
     </button>
     <button class="door-menu-btn" onclick="openApp('phone');toggleDoorMenu()">
-      <span class="door-menu-btn-main"><span id="menuPhoneIcon"></span><span>Phone</span></span>
+      <span class="door-menu-btn-main"><span id="menuPhoneIcon"></span><span>NC Phone</span></span>
     </button>
     <div class="door-divider"></div>
     <button class="door-menu-btn" onclick="openInternetConnectBox();toggleDoorMenu()">
@@ -872,7 +877,7 @@
     let storeInnerBox = null; // { mode, itemId }
     let blockedDuplicateAttempts = [];
     let storeSearchQuery = "";
-    let supabaseSearchResults = null; // null = عرض قائمة المتجر، array = نتائج البحث المباشر في Supabase
+    let supabaseSearchResults = null;
     let isSearchingSupabase = false;
     const PROTECTED_APP_KEYS = new Set(["zozen", "store", "phone"]);
 
@@ -912,13 +917,15 @@
       `;
     }
 
-    const PHONE_ICON_SVG = `
-      <svg width="26" height="26" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
-        <rect x="7" y="2.5" width="14" height="23" rx="3" fill="#0f172a" stroke="#334155" stroke-width="1.4"/>
-        <rect x="9" y="5" width="10" height="15.5" rx="1.2" fill="#38bdf8"/>
-        <circle cx="14" cy="23" r="1.2" fill="#e2e8f0"/>
-      </svg>
-    `;
+    // سماعة الهاتف القديمة فقط (بدون قاعدة الهاتف الأرضي) بيضاء فوق خلفية خضراء فاتحة
+    function getNcPhoneIconSvg(size = 28) {
+      return `
+        <svg width="${size}" height="${size}" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect x="1" y="1" width="30" height="30" rx="9" fill="#4ade80" stroke="#bbf7d0" stroke-width="1.2"/>
+          <path d="M9.2 9.6C8.1 10.7 8.1 12.6 9.3 14.3C10.5 16 12.4 18.1 14.7 20.4C17 22.7 19.1 24.6 20.8 25.8C22.5 27 24.4 27 25.5 25.9L27 24.4C27.5 23.9 27.5 23.1 27 22.6L23.9 19.7C23.4 19.2 22.6 19.2 22.1 19.7L20.5 21.3C19.1 20.4 17.5 19.1 15.8 17.4C14.1 15.7 12.8 14.1 11.9 12.7L13.5 11.1C14 10.6 14 9.8 13.5 9.3L10.6 6.4C10.1 5.9 9.3 5.9 8.8 6.4L7.3 7.9C6.8 8.4 6.8 9.2 7.3 9.7L9.2 9.6Z" transform="translate(-1.3, -1.3)" fill="#ffffff" stroke="#ffffff" stroke-width="0.6" stroke-linejoin="round"/>
+        </svg>
+      `;
+    }
 
     const SETTINGS_ICON_SVG = `
       <svg width="26" height="26" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -1010,7 +1017,7 @@
       { id: "d-3", title: "app.js", url: "https://nodejs.org", iconType: "favicon", isPaid: false, price: 0, owner: "System", ownerCard: "4532 •••• •••• 1003" },
       { id: "d-4", title: "Zeno Studio", url: "https://studio.firebase.google.com", iconType: "favicon", isPaid: false, price: 0, owner: "System", ownerCard: "4532 •••• •••• 1004" },
       { id: "d-5", title: "Microsoft Bing Search", url: "https://www.bing.com", iconType: "favicon", isPaid: false, price: 0, owner: "System", ownerCard: "4532 •••• •••• 1005" },
-      { id: "d-6", title: "Phone", appKey: "phone", iconType: "phone_svg", protectedApp: true },
+      { id: "d-6", title: "NC Phone", appKey: "phone", iconType: "nc_phone", protectedApp: true },
       { id: "d-7", title: "Google Chrome", url: "https://www.google.com", iconType: "favicon", isPaid: false, price: 0, owner: "System", ownerCard: "4532 •••• •••• 1006" },
       { id: "d-8", title: "Supabase", url: "https://supabase.com", iconType: "favicon", isPaid: false, price: 0, owner: "System", ownerCard: "4532 •••• •••• 1007" },
       { id: "d-9", title: "Zozen Store", appKey: "store", iconType: "zozen_store", protectedApp: true },
@@ -1072,7 +1079,7 @@
         currentUser: null,
         users: [],
         links: DEFAULT_DESKTOP_ITEMS.filter(x => x.url).map(x => ({ ...x })),
-        hiddenStoreIds: []
+        uninstalledIds: [] // عند الحذف يظهر Install ولا يُحذف من المتجر
       },
       callLogs: []
     };
@@ -1087,14 +1094,17 @@
         title === "zozen" ||
         title === "zozen store" ||
         title === "phone" ||
+        title === "nc phone" ||
         url.includes("zozen.vercel.app")
       );
     }
 
     function enforceProtectedApps(targetState) {
       const s = targetState || state;
-      if (!s.store) s.store = { currentUser: null, users: [], links: [], hiddenStoreIds: [] };
-      if (!Array.isArray(s.store.hiddenStoreIds)) s.store.hiddenStoreIds = [];
+      if (!s.store) s.store = { currentUser: null, users: [], links: [], uninstalledIds: [] };
+      if (!Array.isArray(s.store.uninstalledIds)) {
+        s.store.uninstalledIds = Array.isArray(s.store.hiddenStoreIds) ? [...s.store.hiddenStoreIds] : [];
+      }
       const requiredDefaults = DEFAULT_DESKTOP_ITEMS.filter(isProtectedApp);
       const currentLinks = Array.isArray(s.store.links) ? s.store.links : [];
       const nonProtectedLinks = currentLinks.filter(item => !isProtectedApp(item));
@@ -1147,7 +1157,9 @@
             ...(parsed.store || {}),
             users: Array.isArray(parsed.store?.users) ? parsed.store.users : [],
             links: mergedLinks,
-            hiddenStoreIds: Array.isArray(parsed.store?.hiddenStoreIds) ? parsed.store.hiddenStoreIds : []
+            uninstalledIds: Array.isArray(parsed.store?.uninstalledIds)
+              ? parsed.store.uninstalledIds
+              : (Array.isArray(parsed.store?.hiddenStoreIds) ? parsed.store.hiddenStoreIds : [])
           },
           callLogs: Array.isArray(parsed.callLogs) ? parsed.callLogs : []
         };
@@ -1281,7 +1293,7 @@
       if (menuStore) menuStore.innerHTML = getStoreLogoSvg(22);
 
       const menuPhone = document.getElementById("menuPhoneIcon");
-      if (menuPhone) menuPhone.innerHTML = PHONE_ICON_SVG;
+      if (menuPhone) menuPhone.innerHTML = getNcPhoneIconSvg(22);
 
       const menuInternet = document.getElementById("menuInternetIcon");
       if (menuInternet) menuInternet.innerHTML = INTERNET_ICON_SVG;
@@ -1410,20 +1422,24 @@
       }
     }
 
+    function isItemUninstalled(item) {
+      const list = state.store.uninstalledIds || [];
+      return Boolean(item && (list.includes(item.id) || (item.supabaseId && list.includes(String(item.supabaseId)))));
+    }
+
     function renderDesktop() {
       enforceProtectedApps(state);
       const desktop = document.getElementById("desktop");
       desktop.innerHTML = "";
 
-      const hiddenSet = new Set(state.store.hiddenStoreIds || []);
       const extraStoreOnly = state.store.links.filter(
-        l => !hiddenSet.has(l.id) &&
-             !DEFAULT_DESKTOP_ITEMS.some(d => d.url && normalizeUrl(d.url).toLowerCase() === normalizeUrl(l.url).toLowerCase())
+        l => !DEFAULT_DESKTOP_ITEMS.some(d => d.url && normalizeUrl(d.url).toLowerCase() === normalizeUrl(l.url).toLowerCase())
       );
 
       const allItems = [...DEFAULT_DESKTOP_ITEMS, ...extraStoreOnly];
 
       allItems.forEach(item => {
+        const uninstalled = !isProtectedApp(item) && isItemUninstalled(item);
         const btn = document.createElement("button");
         btn.type = "button";
         btn.className = "desk-item";
@@ -1439,8 +1455,9 @@
           box.classList.add("zozen-store-box");
           box.innerHTML = getStoreLogoSvg(44);
           btn.onclick = () => openApp("store");
-        } else if (item.iconType === "phone_svg") {
-          box.innerHTML = PHONE_ICON_SVG;
+        } else if (item.iconType === "nc_phone" || item.iconType === "phone_svg") {
+          box.classList.add("nc-phone-box");
+          box.innerHTML = getNcPhoneIconSvg(44);
           btn.onclick = () => openApp("phone");
         } else if (item.iconType === "settings_svg") {
           box.innerHTML = SETTINGS_ICON_SVG;
@@ -1458,12 +1475,18 @@
             box.innerHTML = `<svg width="24" height="24" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="#0284c7" stroke-width="2"/><ellipse cx="12" cy="12" rx="4.5" ry="9" stroke="#0284c7" stroke-width="1.5"/><line x1="3" y1="12" x2="21" y2="12" stroke="#0284c7" stroke-width="1.5"/></svg>`;
           };
           box.appendChild(img);
-          btn.onclick = () => handleSiteLaunch(item);
+          btn.onclick = () => {
+            if (uninstalled) {
+              installStoreLink(item.id);
+            } else {
+              handleSiteLaunch(item);
+            }
+          };
         }
 
         const lbl = document.createElement("span");
         lbl.className = "desk-label";
-        lbl.textContent = item.title;
+        lbl.textContent = uninstalled ? `Install — ${item.title}` : item.title;
 
         btn.append(box, lbl);
         desktop.appendChild(btn);
@@ -1626,7 +1649,7 @@
       const modal = document.getElementById("windowModal");
       const content = document.getElementById("winContent");
       content.classList.remove("store-bg");
-      document.getElementById("winTitle").textContent = "Phone";
+      document.getElementById("winTitle").textContent = "NC Phone";
 
       const logsHtml = state.callLogs.length
         ? state.callLogs.slice().reverse().map(c => `
@@ -1640,7 +1663,13 @@
       content.innerHTML = `
         <div class="grid-2">
           <div class="card">
-            <div style="font-size:18px;font-weight:800;color:#ea580c;direction:ltr;text-align:right">${escapeHtml(phone)}</div>
+            <div style="display:flex;align-items:center;gap:10px">
+              ${getNcPhoneIconSvg(40)}
+              <div>
+                <div style="font-weight:800;color:#15803d">NC Phone</div>
+                <div style="font-size:16px;font-weight:800;color:#0f172a;direction:ltr;text-align:right">${escapeHtml(phone)}</div>
+              </div>
+            </div>
             <label>الرقم
               <input type="text" id="customPhoneInput" value="${escapeHtml(phone)}" />
             </label>
@@ -1693,39 +1722,39 @@
       );
     }
 
-    // لن يتم الحذف من المتجر أو قاعدة البيانات — يتم فقط إخفاؤه محلياً بعد التأكيد
+    // عند "الحذف" لا يُحذف من المتجر أبداً، بل يظهر زر Install
     async function removeStoreLink(linkId) {
       const target = state.store.links.find(l => l.id === linkId);
       if (!target) return;
       if (isProtectedApp(target)) {
-        return showToast("لا يمكن حذف Zozen أو Zozen Store أو Phone من النظام");
+        return showToast("لا يمكن حذف Zozen أو Zozen Store أو NC Phone من النظام");
       }
 
       const confirmed = window.confirm(
-        `هل أنت متأكد من إخفاء "${target.title}"؟ لن يتم حذفه نهائياً من المتجر أو قاعدة البيانات.`
+        `هل أنت متأكد من إزالة "${target.title}"؟ لن يتم حذفه من المتجر وسيظهر زر Install لإعادة تثبيته.`
       );
       if (!confirmed) return;
 
-      if (!Array.isArray(state.store.hiddenStoreIds)) {
-        state.store.hiddenStoreIds = [];
+      if (!Array.isArray(state.store.uninstalledIds)) {
+        state.store.uninstalledIds = [];
       }
-      if (!state.store.hiddenStoreIds.includes(linkId)) {
-        state.store.hiddenStoreIds.push(linkId);
-      }
-      if (storeInnerBox?.itemId === linkId) {
-        storeInnerBox = null;
+      if (!state.store.uninstalledIds.includes(linkId)) {
+        state.store.uninstalledIds.push(linkId);
       }
 
       saveState();
       renderStoreApp(false);
-      showToast(`تم إبقاء "${target.title}" محفوظاً في المتجر وإخفاؤه من العرض الحالي`);
+      showToast(`تم إبقاء "${target.title}" في المتجر — يظهر الآن خيار Install`);
     }
 
-    function restoreHiddenStoreLink(linkId) {
-      state.store.hiddenStoreIds = (state.store.hiddenStoreIds || []).filter(id => id !== linkId);
+    function installStoreLink(linkId) {
+      const target = state.store.links.find(l => l.id === linkId);
+      state.store.uninstalledIds = (state.store.uninstalledIds || []).filter(
+        id => id !== linkId && (!target?.supabaseId || id !== String(target.supabaseId))
+      );
       saveState();
       renderStoreApp(false);
-      showToast("تمت استعادة الموقع في المتجر");
+      showToast(target ? `تم تثبيت "${target.title}"` : "تم التثبيت");
     }
 
     async function searchAppsZozenStoreInSupabase(rawQuery) {
@@ -1902,6 +1931,7 @@
         if (!item) return "";
         const isMine = curUser && String(item.owner || "").toLowerCase() === curUser.username.toLowerCase();
         const protectedItem = isProtectedApp(item);
+        const uninstalled = !protectedItem && isItemUninstalled(item);
 
         return `
           <div class="store-inner-drawer">
@@ -1912,16 +1942,18 @@
             <div style="font-size:12px;color:var(--muted);line-height:1.7">
               <div>الرابط: <strong style="direction:ltr;display:inline-block">${escapeHtml(item.url)}</strong></div>
               <div>الحساب الرافع: <strong>${escapeHtml(item.owner || "System")}</strong> ${isMine ? "(حسابك الحالي)" : ""}</div>
-              <div>النوع: <strong>${item.isPaid ? `مدفوع ($${Number(item.price) || 0})` : "مجاني"}</strong></div>
+              <div>الحالة: <strong>${uninstalled ? "غير مثبت (Install)" : "مثبت"}</strong></div>
               <div>قاعدة البيانات: <strong>محفوظ في apps_zozen_store (لا يُحذف من المتجر)</strong></div>
             </div>
             <div style="display:flex;gap:8px;flex-wrap:wrap">
-              ${item.isPaid
-                ? `<button class="btn blue" onclick="openCheckoutFlow('${escapeHtml(item.id)}')">شراء ($${Number(item.price) || 0})</button>`
-                : `<button class="btn ok" onclick="openStoreItemById('${escapeHtml(item.id)}')">فتح الموقع</button>`}
+              ${uninstalled
+                ? `<button class="btn teal" onclick="installStoreLink('${escapeHtml(item.id)}')">Install</button>`
+                : (item.isPaid
+                    ? `<button class="btn blue" onclick="openCheckoutFlow('${escapeHtml(item.id)}')">شراء ($${Number(item.price) || 0})</button>`
+                    : `<button class="btn ok" onclick="openStoreItemById('${escapeHtml(item.id)}')">فتح الموقع</button>`)}
               ${protectedItem
                 ? `<span class="status-pill">تطبيق نظام محمي</span>`
-                : `<button class="btn danger" onclick="removeStoreLink('${escapeHtml(item.id)}')">إخفاء (مع بقائه في المتجر)</button>`}
+                : (!uninstalled ? `<button class="btn danger" onclick="removeStoreLink('${escapeHtml(item.id)}')">حذف (يظهر Install)</button>` : "")}
             </div>
           </div>
         `;
@@ -1931,18 +1963,23 @@
         const rowsHtml = !curUser
           ? `<div style="font-size:12px;color:var(--muted)">سجّل الدخول في المتجر أولاً لعرض المواقع المرفوعة على حسابك.</div>`
           : (mySites.length
-              ? mySites.map(s => `
-                  <div class="net-row">
-                    <div>
-                      <strong>${escapeHtml(s.title)}</strong>
-                      <div style="font-size:11px;color:var(--muted)">${escapeHtml(s.url)}</div>
+              ? mySites.map(s => {
+                  const uninst = !isProtectedApp(s) && isItemUninstalled(s);
+                  return `
+                    <div class="net-row">
+                      <div>
+                        <strong>${escapeHtml(s.title)}</strong>
+                        <div style="font-size:11px;color:var(--muted)">${escapeHtml(s.url)}</div>
+                      </div>
+                      <div style="display:flex;gap:6px">
+                        ${uninst
+                          ? `<button class="btn teal" onclick="installStoreLink('${escapeHtml(s.id)}')">Install</button>`
+                          : `<button class="btn ok" onclick="openStoreItemById('${escapeHtml(s.id)}')">فتح</button>`}
+                        ${!isProtectedApp(s) && !uninst ? `<button class="btn danger" onclick="removeStoreLink('${escapeHtml(s.id)}')">حذف</button>` : ""}
+                      </div>
                     </div>
-                    <div style="display:flex;gap:6px">
-                      <button class="btn ok" onclick="openStoreItemById('${escapeHtml(s.id)}')">فتح</button>
-                      ${!isProtectedApp(s) ? `<button class="btn danger" onclick="removeStoreLink('${escapeHtml(s.id)}')">إخفاء</button>` : ""}
-                    </div>
-                  </div>
-                `).join("")
+                  `;
+                }).join("")
               : `<div style="font-size:12px;color:var(--muted)">لم تقم برفع أي مواقع على حساب <strong>${escapeHtml(curUser.username)}</strong> بعد.</div>`);
 
         return `
@@ -1999,24 +2036,24 @@
         `;
       }
 
-      const hiddenItems = state.store.links.filter(l => (state.store.hiddenStoreIds || []).includes(l.id));
+      const uninstItems = state.store.links.filter(l => !isProtectedApp(l) && isItemUninstalled(l));
       return `
         <div class="store-inner-drawer">
           <div style="display:flex;justify-content:space-between;align-items:center">
-            <strong>المواقع المخفية مؤقتاً (محفوظة في المتجر)</strong>
+            <strong>المواقع بحالة Install (محفوظة في المتجر)</strong>
             <button class="btn secondary" onclick="closeStoreInnerBox()">إغلاق</button>
           </div>
-          ${hiddenItems.length
-            ? hiddenItems.map(h => `
+          ${uninstItems.length
+            ? uninstItems.map(h => `
                 <div class="net-row">
                   <div>
                     <strong>${escapeHtml(h.title)}</strong>
                     <div style="font-size:11px;color:var(--muted)">${escapeHtml(h.url)}</div>
                   </div>
-                  <button class="btn teal" onclick="restoreHiddenStoreLink('${escapeHtml(h.id)}')">استعادة</button>
+                  <button class="btn teal" onclick="installStoreLink('${escapeHtml(h.id)}')">Install</button>
                 </div>
               `).join("")
-            : `<div style="font-size:12px;color:var(--muted)">جميع مواقع المتجر ظاهرة حالياً ولم يتم حذف أي موقع من المتجر.</div>`}
+            : `<div style="font-size:12px;color:var(--muted)">لا توجد تطبيقات بحالة Install حالياً.</div>`}
         </div>
       `;
     }
@@ -2029,7 +2066,6 @@
       document.getElementById("winTitle").textContent = "Zozen Store";
 
       const curUser = state.store.currentUser;
-      const hiddenSet = new Set(state.store.hiddenStoreIds || []);
       const storeBgOptions = STORE_BACKGROUNDS.map(sb =>
         `<option value="${escapeHtml(sb.css)}" ${state.settings.storeBgCss === sb.css ? "selected" : ""}>${sb.name}</option>`
       ).join("");
@@ -2080,7 +2116,7 @@
 
       const sourceItems = Array.isArray(supabaseSearchResults)
         ? supabaseSearchResults
-        : state.store.links.filter(item => !hiddenSet.has(item.id));
+        : state.store.links;
 
       const filteredLinks = sourceItems.filter(item => {
         if (storeFilterMode === "mine") {
@@ -2095,17 +2131,20 @@
         ? filteredLinks.map(item => {
             const isZozen = isZozenUrl(item.url);
             const protectedItem = isProtectedApp(item);
+            const uninstalled = !protectedItem && isItemUninstalled(item);
             const iconHtml = isZozen
               ? `<span style="width:34px;height:34px;border-radius:9px;background:linear-gradient(145deg,#f97316,#ea580c);display:grid;place-items:center">${BOLT_SVG}</span>`
               : `<img src="${getSiteFaviconUrl(item.url)}" alt="" style="width:32px;height:32px;object-fit:contain;border-radius:6px" />`;
 
-            const actionBtn = item.isPaid
-              ? `<button class="btn blue" onclick="openCheckoutFlow('${escapeHtml(item.id)}')">شراء ($${Number(item.price) || 0})</button>`
-              : `<button class="btn ok" onclick="openStoreItemById('${escapeHtml(item.id)}')">فتح</button>`;
+            const actionBtn = uninstalled
+              ? `<button class="btn teal" onclick="installStoreLink('${escapeHtml(item.id)}')">Install</button>`
+              : (item.isPaid
+                  ? `<button class="btn blue" onclick="openCheckoutFlow('${escapeHtml(item.id)}')">شراء ($${Number(item.price) || 0})</button>`
+                  : `<button class="btn ok" onclick="openStoreItemById('${escapeHtml(item.id)}')">فتح</button>`);
 
             const deleteBtn = protectedItem
               ? `<span style="font-size:11px;color:var(--muted);font-weight:700">محمي</span>`
-              : `<button class="btn danger" onclick="removeStoreLink('${escapeHtml(item.id)}')">حذف</button>`;
+              : (!uninstalled ? `<button class="btn danger" onclick="removeStoreLink('${escapeHtml(item.id)}')">حذف</button>` : "");
 
             return `
               <div class="card" style="flex-direction:row;align-items:center;justify-content:space-between;gap:8px;cursor:pointer" onclick="if(!event.target.closest('button'))openStoreInnerBox('site_details','${escapeHtml(item.id)}')">
@@ -2134,7 +2173,7 @@
               <div style="font-size:12px;color:#ccfbf1">متجر التطبيقات والروابط — بحث مباشر في جدول apps_zozen_store</div>
             </div>
           </div>
-          <span class="status-pill on">محفوظ دون حذف من المتجر</span>
+          <span class="status-pill on">لا يُحذف من المتجر — يظهر Install</span>
         </div>
 
         <div class="store-search-bar">
@@ -2163,7 +2202,7 @@
             <span class="store-line-label">الخط 2:</span>
             <button type="button" class="store-choice-btn" onclick="openStoreInnerBox('my_uploads')">مواقع الحساب</button>
             <button type="button" class="store-choice-btn" onclick="openStoreInnerBox('duplicates')">منع التكرار</button>
-            <button type="button" class="store-choice-btn" onclick="openStoreInnerBox('hidden_archive')">المواقع المخفية</button>
+            <button type="button" class="store-choice-btn" onclick="openStoreInnerBox('install_list')">قائمة Install</button>
             <button type="button" class="store-choice-btn" onclick="syncLinksFromSupabase().then(()=>showToast('تم تحديث القائمة من السحابة'))">مزامنة السحابة</button>
           </div>
           <div class="store-choice-line">
