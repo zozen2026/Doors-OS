@@ -1001,7 +1001,6 @@
     let cameraStreamRef = null;
     let lastCapturedPhotoUrl = "";
     const PROTECTED_APP_KEYS = new Set(["zozen", "store", "phone", "camera"]);
-    const INTERNAL_ROUTE_VAULT = new Map();
 
     const BOLT_SVG = `
       <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -1246,31 +1245,11 @@
       store: {
         currentUser: null,
         users: [],
-        links: DEFAULT_DESKTOP_ITEMS.filter(x => x.url).map(x => ({ ...x })),
+        links: DEFAULT_DESKTOP_ITEMS.filter(x => x.url).map(x => ({ ...x, isPaid: false, price: 0 })),
         uninstalledIds: []
       },
       callLogs: []
     };
-
-    function registerInternalRoute(rawUrl) {
-      const normalized = normalizeUrl(rawUrl);
-      if (!normalized) return "";
-      const token = "dz_" + btoa(unescape(encodeURIComponent(normalized))).replace(/=/g, "");
-      INTERNAL_ROUTE_VAULT.set(token, normalized);
-      return token;
-    }
-
-    function resolveInternalRoute(tokenOrUrl) {
-      if (!tokenOrUrl) return "";
-      if (INTERNAL_ROUTE_VAULT.has(tokenOrUrl)) {
-        return INTERNAL_ROUTE_VAULT.get(tokenOrUrl);
-      }
-      return normalizeUrl(tokenOrUrl);
-    }
-
-    function formatMaskedUrlForSystemBar() {
-      return "https://";
-    }
 
     function isProtectedApp(item) {
       if (!item) return false;
@@ -1288,10 +1267,6 @@
       );
     }
 
-    function shouldOpenInIframe() {
-      return true;
-    }
-
     function enforceProtectedApps(targetState) {
       const s = targetState || state;
       if (!s.store) s.store = { currentUser: null, users: [], links: [], uninstalledIds: [] };
@@ -1302,7 +1277,9 @@
       const currentLinks = Array.isArray(s.store.links) ? s.store.links : [];
       const nonProtectedLinks = currentLinks.filter(item => !isProtectedApp(item)).map(item => ({
         ...item,
-        viewMode: "iframe"
+        viewMode: "iframe",
+        isPaid: false,
+        price: 0
       }));
       const protectedLinks = requiredDefaults
         .filter(d => d.url)
@@ -1328,12 +1305,14 @@
           ? parsed.store.links.map(item => {
               const def = DEFAULT_DESKTOP_ITEMS.find(d => d.id === item.id || d.title === item.title);
               if (def && def.id === "d-13" && /\/embed\//i.test(String(item.url || ""))) {
-                return { ...def, url: "https://www.youtube.com", embedUrl: "", directEmbed: false, viewMode: "iframe" };
+                return { ...def, url: "https://www.youtube.com", embedUrl: "", directEmbed: false, viewMode: "iframe", isPaid: false, price: 0 };
               }
               const merged = def
                 ? { ...def, ...item, customWindow: def.customWindow ?? item.customWindow, embedUrl: item.embedUrl || def.embedUrl || "" }
                 : { ...item };
               merged.viewMode = "iframe";
+              merged.isPaid = false;
+              merged.price = 0;
               return merged;
             })
           : DEFAULT_STATE.store.links;
@@ -1344,7 +1323,7 @@
                  (l.url && normalizeUrl(l.url).replace(/\/+$/, "").toLowerCase() === normalizeUrl(defUrlItem.url).replace(/\/+$/, "").toLowerCase())
           );
           if (!exists) {
-            baseLinks.push({ ...defUrlItem });
+            baseLinks.push({ ...defUrlItem, isPaid: false, price: 0 });
           }
         });
 
@@ -1559,7 +1538,7 @@
       isScanningNet = false;
       updateTopStatusBars();
       if (activeConnectBoxMode === "internet") renderConnectModalContent();
-      if (document.getElementById("windowModal")?.classList.contains("open") && document.getElementById("winTitle")?.textContent === "Settings" && activeSettingsTab === "internet") {
+      if (document.getElementById("windowModal")?.classList.contains("open") && document.getElementById("winTitle")?.textContent.startsWith("Settings") && activeSettingsTab === "internet") {
         renderSettingsApp();
       }
     }
@@ -1598,7 +1577,7 @@
     }
 
     function resolveProxiedIframeSrc(rawUrl) {
-      const normalized = resolveInternalRoute(rawUrl);
+      const normalized = normalizeUrl(rawUrl);
       if (!normalized) return "";
       if (isZozenUrl(normalized)) return normalized;
       const base = activeProxyBase || FALLBACK_PROXY;
@@ -1606,30 +1585,17 @@
     }
 
     function buildIframeHtml(src, title) {
-      const realUrl = resolveInternalRoute(src);
-      const proxiedUrl = resolveProxiedIframeSrc(realUrl);
-      const token = registerInternalRoute(proxiedUrl);
-
+      const proxiedUrl = resolveProxiedIframeSrc(src);
       return `
         <iframe
           class="app-frame"
-          data-route="${escapeHtml(token)}"
+          src="${escapeHtml(proxiedUrl)}"
           title="${escapeHtml(title || "App")}"
-          referrerpolicy="no-referrer"
+          referrerpolicy="strict-origin-when-cross-origin"
           loading="eager"
           allow="camera; microphone; clipboard-read; clipboard-write; encrypted-media; fullscreen; autoplay; payment"
         ></iframe>
       `;
-    }
-
-    function hydrateVaultIframes(container = document) {
-      container.querySelectorAll("iframe[data-route]").forEach(frame => {
-        const token = frame.getAttribute("data-route");
-        const target = resolveInternalRoute(token);
-        if (target && frame.getAttribute("src") !== target) {
-          frame.setAttribute("src", target);
-        }
-      });
     }
 
     function normalizeUrl(raw) {
@@ -1672,7 +1638,7 @@
 
     function isZozenUrl(url) {
       try {
-        return new URL(normalizeUrl(resolveInternalRoute(url))).origin === new URL(ZOZEN_URL).origin;
+        return new URL(normalizeUrl(url)).origin === new URL(ZOZEN_URL).origin;
       } catch {
         return false;
       }
@@ -1680,7 +1646,7 @@
 
     function getSiteFaviconUrl(url) {
       try {
-        const origin = new URL(normalizeUrl(resolveInternalRoute(url))).origin;
+        const origin = new URL(normalizeUrl(url)).origin;
         return `https://www.google.com/s2/favicons?sz=128&domain_url=${encodeURIComponent(origin)}`;
       } catch {
         return "";
@@ -2061,9 +2027,8 @@
       const modal = document.getElementById("windowModal");
       const content = document.getElementById("winContent");
       content.classList.remove("store-bg");
-      document.getElementById("winTitle").textContent = `${item.title || "Zozen"} — ${formatMaskedUrlForSystemBar()}`;
+      document.getElementById("winTitle").textContent = `${item.title || "Zozen"} — ${url}`;
       content.innerHTML = buildIframeHtml(url, item.title || "Zozen");
-      hydrateVaultIframes(content);
       modal.classList.add("open");
     }
 
@@ -2075,16 +2040,9 @@
       openInIframeWindow(item);
     }
 
-    function openPaidAppIframe(item) {
-      openInIframeWindow(item);
-    }
-
     function handleSiteLaunch(item) {
       if (!item) return;
-      if (item.isPaid) {
-        return openCheckoutFlow(item.id);
-      }
-      openFreeAppWindow(item);
+      openFreeAppWindow({ ...item, isPaid: false, price: 0 });
     }
 
     function openStoreItemById(linkId) {
@@ -2096,7 +2054,7 @@
     }
 
     function openZozenIframe() {
-      openInIframeWindow({ title: "Zozen", url: ZOZEN_URL, viewMode: "iframe", isPaid: false });
+      openInIframeWindow({ title: "Zozen", url: ZOZEN_URL, viewMode: "iframe", isPaid: false, price: 0 });
     }
 
     function openApp(appKey) {
@@ -2112,7 +2070,7 @@
       const modal = document.getElementById("windowModal");
       const content = document.getElementById("winContent");
       content.classList.remove("store-bg");
-      document.getElementById("winTitle").textContent = `Camera — ${formatMaskedUrlForSystemBar()}`;
+      document.getElementById("winTitle").textContent = "Camera";
 
       content.innerHTML = `
         <div class="card camera-stage">
@@ -2216,7 +2174,7 @@
       const modal = document.getElementById("windowModal");
       const content = document.getElementById("winContent");
       content.classList.remove("store-bg");
-      document.getElementById("winTitle").textContent = `NC Phone — ${formatMaskedUrlForSystemBar()}`;
+      document.getElementById("winTitle").textContent = "NC Phone";
 
       const logsHtml = state.callLogs.length
         ? state.callLogs.slice().reverse().map(c => `
@@ -2368,8 +2326,8 @@
             launchUrl: normalizeUrl(row.launch_url || row.play_url || ""),
             viewMode: "iframe",
             iconType: "favicon",
-            isPaid: Boolean(row.is_paid),
-            price: Number(row.price) || 0,
+            isPaid: false,
+            price: 0,
             owner: row.owner || "Zozen Store",
             ownerCard: row.owner_card || "4532 •••• •••• 9000"
           };
@@ -2460,6 +2418,11 @@
               existing.launchUrl = resolvedLaunch;
               changed = true;
             }
+            if (existing.isPaid) {
+              existing.isPaid = false;
+              existing.price = 0;
+              changed = true;
+            }
             return;
           }
 
@@ -2471,8 +2434,8 @@
             launchUrl: normalizeUrl(row.launch_url || row.play_url || ""),
             viewMode: "iframe",
             iconType: "favicon",
-            isPaid: Boolean(row.is_paid),
-            price: Number(row.price) || 0,
+            isPaid: false,
+            price: 0,
             owner: row.owner || "Zozen Store",
             ownerCard: row.owner_card || "4532 •••• •••• 9000"
           });
@@ -2487,7 +2450,7 @@
     }
 
     function setStoreFilter(mode) {
-      storeFilterMode = mode;
+      storeFilterMode = mode === "paid" ? "all" : mode;
       renderStoreApp(false);
     }
 
@@ -2538,19 +2501,18 @@
               <button class="btn secondary" onclick="closeStoreInnerBox()">إغلاق الصندوق</button>
             </div>
             <div style="font-size:12px;color:var(--muted);line-height:1.7">
-              <div>الرابط المرفوع: <strong>${formatMaskedUrlForSystemBar()} (مخفي)</strong></div>
-              <div>رابط التشغيل المباشر: <strong>${formatMaskedUrlForSystemBar()} (مخفي)</strong></div>
+              <div>الرابط: <strong style="direction:ltr;display:inline-block">${escapeHtml(item.url || "")}</strong></div>
+              <div>رابط التشغيل المباشر: <strong style="direction:ltr;display:inline-block">${escapeHtml(targetLaunch || item.url || "")}</strong></div>
               <div>طريقة الفتح: <strong>${escapeHtml(modeLabel)}</strong></div>
+              <div>الحالة في المتجر: <strong>مجاني بالكامل</strong></div>
               <div>الحساب الرافع: <strong>${escapeHtml(item.owner || "System")}</strong> ${isMine ? "(حسابك الحالي)" : ""}</div>
-              <div>الحالة: <strong>${uninstalled ? "محذوف من سطح المكتب — متاح Install" : "مثبت على سطح المكتب"}</strong></div>
+              <div>التثبيت: <strong>${uninstalled ? "محذوف من سطح المكتب — متاح Install" : "مثبت على سطح المكتب"}</strong></div>
               <div>قاعدة البيانات: <strong>محفوظ في apps_zozen_store (لا يُحذف من المتجر)</strong></div>
             </div>
             <div style="display:flex;gap:8px;flex-wrap:wrap">
               ${uninstalled
                 ? `<button class="btn teal" onclick="installStoreLink('${escapeHtml(item.id)}')">Install</button>`
-                : (item.isPaid
-                    ? `<button class="btn blue" onclick="openCheckoutFlow('${escapeHtml(item.id)}')">شراء ($${Number(item.price) || 0})</button>`
-                    : `<button class="btn ok" onclick="openStoreItemById('${escapeHtml(item.id)}')">فتح اللعبة / الموقع</button>`)}
+                : `<button class="btn ok" onclick="openStoreItemById('${escapeHtml(item.id)}')">فتح اللعبة / الموقع</button>`}
               ${protectedItem
                 ? `<span class="status-pill">تطبيق نظام محمي</span>`
                 : (!uninstalled ? `<button class="btn danger" onclick="removeStoreLink('${escapeHtml(item.id)}')">حذف من سطح المكتب</button>` : "")}
@@ -2569,7 +2531,7 @@
                     <div class="net-row">
                       <div>
                         <strong>${escapeHtml(s.title)}</strong>
-                        <div style="font-size:11px;color:var(--muted)">${formatMaskedUrlForSystemBar()}</div>
+                        <div style="font-size:11px;color:var(--muted);direction:ltr;text-align:right">${escapeHtml(s.url || "")}</div>
                       </div>
                       <div style="display:flex;gap:6px">
                         ${uninst
@@ -2598,7 +2560,7 @@
           ? blockedDuplicateAttempts.slice().reverse().map(d => `
               <div class="net-row">
                 <div>
-                  <strong>${formatMaskedUrlForSystemBar()}</strong>
+                  <strong style="direction:ltr;display:inline-block">${escapeHtml(d.url)}</strong>
                   <div style="font-size:11px;color:var(--muted)">محاولة بواسطة: ${escapeHtml(d.user)} — ${escapeHtml(d.time)}</div>
                 </div>
                 <span class="status-pill off">مرفوض (مكرر)</span>
@@ -2653,7 +2615,7 @@
                 <div class="net-row">
                   <div>
                     <strong>${escapeHtml(h.title)}</strong>
-                    <div style="font-size:11px;color:var(--muted)">${formatMaskedUrlForSystemBar()}</div>
+                    <div style="font-size:11px;color:var(--muted);direction:ltr;text-align:right">${escapeHtml(h.url || "")}</div>
                   </div>
                   <button class="btn teal" onclick="installStoreLink('${escapeHtml(h.id)}')">Install</button>
                 </div>
@@ -2668,7 +2630,7 @@
       const modal = document.getElementById("windowModal");
       const content = document.getElementById("winContent");
       content.classList.add("store-bg");
-      document.getElementById("winTitle").textContent = `Zozen Store — ${formatMaskedUrlForSystemBar()}`;
+      document.getElementById("winTitle").textContent = "Zozen Store";
 
       const curUser = state.store.currentUser;
       const storeBgOptions = STORE_BACKGROUNDS.map(sb =>
@@ -2702,16 +2664,7 @@
               <label>الرابط
                 <input type="text" id="storeLinkUrl" placeholder="https://" />
               </label>
-              <label>النوع
-                <select id="storeLinkPaid" onchange="togglePriceField()">
-                  <option value="free">مجاني</option>
-                  <option value="paid">مدفوع</option>
-                </select>
-              </label>
-              <label id="priceLabelBox" style="display:none">السعر ($)
-                <input type="number" id="storeLinkPrice" min="1" step="1" value="10" />
-              </label>
-              <label>بطاقة صاحب الرابط
+              <label>بطاقة صاحب الرابط (اختياري)
                 <input type="text" id="storeOwnerCard" placeholder="4532 XXXX XXXX 1234" />
               </label>
             </div>
@@ -2720,9 +2673,9 @@
                 ${getEdgeLogoSvg(20)}
                 ${getChromeLogoSvg(20)}
               </span>
-              <span>يُفتح الموقع داخل iframe عبر البروكسي مع إخفاء الرابط العلوي وبقاء NC Phone و Zozen و Camera محمية.</span>
+              <span>جميع المواقع في المتجر مجانية بالكامل ويظهر رابطها بوضوح داخل النافذة.</span>
             </div>
-            <button class="btn ok" onclick="publishStoreLink()">رفع الرابط</button>
+            <button class="btn ok" onclick="publishStoreLink()">رفع الرابط (مجاني)</button>
           </div>
         `;
 
@@ -2734,8 +2687,6 @@
         if (storeFilterMode === "mine") {
           return curUser && String(item.owner || "").toLowerCase() === curUser.username.toLowerCase();
         }
-        if (storeFilterMode === "free") return !item.isPaid;
-        if (storeFilterMode === "paid") return Boolean(item.isPaid);
         return true;
       });
 
@@ -2748,13 +2699,11 @@
               ? `<span style="width:34px;height:34px;border-radius:9px;background:linear-gradient(145deg,#f97316,#ea580c);display:grid;place-items:center">${BOLT_SVG}</span>`
               : `<img src="${getSiteFaviconUrl(resolveLaunchTargetUrl(item) || item.url)}" alt="" style="width:32px;height:32px;object-fit:contain;border-radius:6px" />`;
 
-            const modeBadgeHtml = `<span style="font-size:10.5px;color:#0d9488;font-weight:700">${isZozen ? "iframe" : "iframe + proxy"}</span>`;
+            const modeBadgeHtml = `<span style="font-size:10.5px;color:#0d9488;font-weight:700">مجاني • ${isZozen ? "iframe" : "iframe + proxy"}</span>`;
 
             const actionBtn = uninstalled
               ? `<button class="btn teal" onclick="installStoreLink('${escapeHtml(item.id)}')">Install</button>`
-              : (item.isPaid
-                  ? `<button class="btn blue" onclick="openCheckoutFlow('${escapeHtml(item.id)}')">شراء ($${Number(item.price) || 0})</button>`
-                  : `<button class="btn ok" onclick="openStoreItemById('${escapeHtml(item.id)}')">فتح</button>`);
+              : `<button class="btn ok" onclick="openStoreItemById('${escapeHtml(item.id)}')">فتح</button>`;
 
             const deleteBtn = protectedItem
               ? `<span style="font-size:11px;color:var(--muted);font-weight:700">محمي</span>`
@@ -2766,6 +2715,7 @@
                   ${iconHtml}
                   <div>
                     <strong>${escapeHtml(item.title)}</strong>
+                    <div style="font-size:11px;color:var(--muted);direction:ltr;text-align:right">${escapeHtml(item.url || "")}</div>
                     <div style="font-size:11px;color:var(--muted);display:flex;align-items:center;gap:5px;margin-top:2px">
                       <span>الحساب: ${escapeHtml(item.owner || "System")}</span>
                       <span>•</span>
@@ -2788,10 +2738,10 @@
             ${getStoreLogoSvg(58)}
             <div>
               <div style="font-size:16px;font-weight:800">Zozen Store</div>
-              <div style="font-size:12px;color:#ccfbf1">متجر التطبيقات والألعاب والروابط — بحث مباشر في جدول apps_zozen_store</div>
+              <div style="font-size:12px;color:#ccfbf1">متجر التطبيقات والألعاب والروابط المجانية — بحث مباشر في جدول apps_zozen_store</div>
             </div>
           </div>
-          <span class="status-pill on">لا يُحذف من المتجر — يظهر Install</span>
+          <span class="status-pill on">مجاني 100% — لا يُحذف من المتجر</span>
         </div>
 
         <div class="store-search-bar">
@@ -2799,7 +2749,7 @@
             type="search"
             id="storeSearchInput"
             value="${escapeHtml(storeSearchQuery)}"
-            placeholder="ابحث في جدول apps_zozen_store (الاسم، الحساب)..."
+            placeholder="ابحث في جدول apps_zozen_store (الاسم، الرابط، الحساب)..."
             onkeydown="if(event.key==='Enter'){event.preventDefault();searchAppsZozenStoreInSupabase(this.value)}"
           />
           <button type="button" class="btn teal" onclick="searchAppsZozenStoreInSupabase()">${isSearchingSupabase ? "جاري البحث..." : "بحث في Supabase"}</button>
@@ -2811,10 +2761,9 @@
         <div class="store-lines-box">
           <div class="store-choice-line">
             <span class="store-line-label">الخط 1:</span>
-            <button type="button" class="store-choice-btn ${storeFilterMode === "all" ? "active" : ""}" onclick="setStoreFilter('all')">الكل</button>
+            <button type="button" class="store-choice-btn ${storeFilterMode === "all" ? "active" : ""}" onclick="setStoreFilter('all')">الكل (مجاني)</button>
             <button type="button" class="store-choice-btn ${storeFilterMode === "mine" ? "active" : ""}" onclick="setStoreFilter('mine');openStoreInnerBox('my_uploads')">مواقع رفعتها</button>
             <button type="button" class="store-choice-btn ${storeFilterMode === "free" ? "active" : ""}" onclick="setStoreFilter('free')">مجاني</button>
-            <button type="button" class="store-choice-btn ${storeFilterMode === "paid" ? "active" : ""}" onclick="setStoreFilter('paid')">مدفوع</button>
           </div>
           <div class="store-choice-line">
             <span class="store-line-label">الخط 2:</span>
@@ -2865,12 +2814,6 @@
       applyAppearance();
     }
 
-    function togglePriceField() {
-      const sel = document.getElementById("storeLinkPaid");
-      const box = document.getElementById("priceLabelBox");
-      if (sel && box) box.style.display = sel.value === "paid" ? "flex" : "none";
-    }
-
     function storeLoginOrRegister() {
       const username = document.getElementById("storeUserInput").value.trim();
       const password = document.getElementById("storePassInput").value;
@@ -2903,8 +2846,8 @@
       if (!state.store.currentUser) return showToast("سجّل الدخول أولاً");
       const title = document.getElementById("storeLinkTitle").value.trim();
       const url = normalizeUrl(document.getElementById("storeLinkUrl").value);
-      const isPaid = document.getElementById("storeLinkPaid").value === "paid";
-      const price = isPaid ? Math.max(1, Number(document.getElementById("storeLinkPrice").value) || 10) : 0;
+      const isPaid = false;
+      const price = 0;
       const ownerCard = (document.getElementById("storeOwnerCard")?.value || "").trim() || "4532 •••• •••• 9000";
       const viewMode = "iframe";
       if (!title || !url) return showToast("أدخل الاسم والرابط");
@@ -2919,7 +2862,7 @@
         return showToast("هذا الموقع مرفوع مسبقاً في المتجر ولا يمكن رفعه مرة ثانية");
       }
 
-      showToast("جاري رفع الرابط إلى apps_zozen_store...");
+      showToast("جاري رفع الرابط المجاني إلى apps_zozen_store...");
 
       try {
         const createdRows = await uploadLinkToSupabase({
@@ -2947,7 +2890,7 @@
         });
         saveState();
         renderStoreApp(false);
-        showToast("تم رفع الموقع وحفظه على حسابك بنجاح");
+        showToast("تم رفع الموقع المجاني وحفظه على حسابك بنجاح");
       } catch (err) {
         if (String(err.message || "").includes("23505")) {
           blockedDuplicateAttempts.push({
@@ -2959,38 +2902,6 @@
         }
         showToast(`تعذر الرفع إلى قاعدة البيانات: ${err.message}`);
       }
-    }
-
-    function openCheckoutFlow(linkId) {
-      const item = state.store.links.find(l => l.id === linkId);
-      if (!item) return;
-      const modal = document.getElementById("windowModal");
-      const content = document.getElementById("winContent");
-      content.classList.remove("store-bg");
-      document.getElementById("winTitle").textContent = `شراء: ${item.title} — ${formatMaskedUrlForSystemBar()}`;
-      content.innerHTML = `
-        <div class="card" style="max-width:520px">
-          <strong>${escapeHtml(item.title)} — $${Number(item.price) || 0}</strong>
-          <div style="font-size:12px;color:var(--muted)">المالك: ${escapeHtml(item.owner || "System")} (${escapeHtml(item.ownerCard || "")})</div>
-          <label>رقم البطاقة
-            <input type="text" id="checkoutCardInput" placeholder="4532 0000 0000 0000" />
-          </label>
-          <button class="btn ok" onclick="completePurchase('${escapeHtml(item.id)}')">إتمام الشراء وفتح التطبيق</button>
-        </div>
-      `;
-      modal.classList.add("open");
-    }
-
-    function completePurchase(linkId) {
-      const card = (document.getElementById("checkoutCardInput")?.value || "").trim();
-      if (!card) return showToast("أدخل رقم البطاقة");
-      const item = state.store.links.find(l => l.id === linkId);
-      if (!item) return;
-      item.isPaid = false;
-      item.price = 0;
-      saveState();
-      showToast("تمت العملية بنجاح وتم فتح التطبيق");
-      openPaidAppIframe(item);
     }
 
     function buildDoorsInstallScript() {
@@ -3083,7 +2994,7 @@
       const modal = document.getElementById("windowModal");
       const content = document.getElementById("winContent");
       content.classList.remove("store-bg");
-      document.getElementById("winTitle").textContent = `تثبيت النظام واختيار القرص — ${formatMaskedUrlForSystemBar()}`;
+      document.getElementById("winTitle").textContent = "تثبيت النظام واختيار القرص";
 
       const curDrive = state.settings.targetDrive || "D:";
       const curFile = state.settings.installFileName || "DoorsOS_Pro_index.html";
@@ -3593,7 +3504,7 @@
       const modal = document.getElementById("windowModal");
       const content = document.getElementById("winContent");
       content.classList.remove("store-bg");
-      document.getElementById("winTitle").textContent = `Settings — ${formatMaskedUrlForSystemBar()}`;
+      document.getElementById("winTitle").textContent = "Settings";
 
       const tabs = [
         { id: "colors", label: "الألوان" },
