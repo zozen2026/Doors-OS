@@ -1489,6 +1489,38 @@
       return /^https?:\/\//i.test(t) ? t : "https://" + t;
     }
 
+    function resolveLaunchTargetUrl(item) {
+      if (!item) return "";
+      const directOverride = normalizeUrl(item.launchUrl || item.playUrl || item.embedUrl || "");
+      if (directOverride) return directOverride;
+
+      const rawUrl = normalizeUrl(item.url || "");
+      if (!rawUrl) return "";
+
+      try {
+        const parsed = new URL(rawUrl);
+        const host = parsed.hostname.toLowerCase();
+        const titleLower = String(item.title || "").toLowerCase();
+        const isExternalStorePage =
+          host.includes("apps.microsoft.com") ||
+          host.includes("microsoft.com") && parsed.pathname.toLowerCase().includes("/p/") ||
+          host.includes("play.google.com");
+
+        if (isExternalStorePage) {
+          if (titleLower.includes("minecraft") || rawUrl.toLowerCase().includes("minecraft") || rawUrl.includes("9pj8266bhfwn") || rawUrl.includes("9n57drsg4hnz")) {
+            return "https://classic.minecraft.net/";
+          }
+          if (titleLower.includes("2048")) return "https://play2048.co";
+          if (titleLower.includes("chess")) return "https://www.chess.com";
+          if (titleLower.includes("poki")) return "https://poki.com";
+          if (titleLower.includes("crazygames")) return "https://www.crazygames.com";
+        }
+        return rawUrl;
+      } catch {
+        return rawUrl;
+      }
+    }
+
     function isZozenUrl(url) {
       try {
         return new URL(url).origin === new URL(ZOZEN_URL).origin;
@@ -1586,7 +1618,7 @@
           btn.onclick = () => openDualBootInstaller();
         } else {
           const img = document.createElement("img");
-          img.src = getSiteFaviconUrl(item.url);
+          img.src = getSiteFaviconUrl(resolveLaunchTargetUrl(item) || item.url);
           img.alt = "";
           img.onerror = () => {
             img.style.display = "none";
@@ -1852,7 +1884,7 @@
     }
 
     function openFreeAppWindow(item) {
-      const url = normalizeUrl(item.embedUrl || item.url || "");
+      const url = resolveLaunchTargetUrl(item);
       if (!url) return;
 
       const features = [
@@ -1888,7 +1920,7 @@
     }
 
     function openPaidAppIframe(item) {
-      const url = normalizeUrl(item.embedUrl || item.url || "");
+      const url = resolveLaunchTargetUrl(item);
       if (!url) return;
       const modal = document.getElementById("windowModal");
       const content = document.getElementById("winContent");
@@ -2078,6 +2110,7 @@
             supabaseId: row.id || null,
             title: row.title || "تطبيق",
             url: normUrl || ZOZEN_URL,
+            launchUrl: normalizeUrl(row.launch_url || row.play_url || ""),
             iconType: "favicon",
             isPaid: Boolean(row.is_paid),
             price: Number(row.price) || 0,
@@ -2133,9 +2166,26 @@
         );
         if (!response.ok) return;
         const rows = await response.json();
-        if (!Array.isArray(rows) || !rows.length) return;
+        if (!Array.isArray(rows)) return;
 
         let changed = false;
+        const remoteIds = new Set(rows.map(r => String(r.id ?? "")).filter(Boolean));
+        const remoteUrls = new Set(
+          rows.map(r => normalizeUrl(r.app_url || r.url || "").replace(/\/+$/, "").toLowerCase()).filter(Boolean)
+        );
+
+        const beforeCount = state.store.links.length;
+        state.store.links = state.store.links.filter(item => {
+          if (isProtectedApp(item)) return true;
+          if (!item.supabaseId) return true;
+          const idMatch = remoteIds.has(String(item.supabaseId));
+          const urlMatch = remoteUrls.has(normalizeUrl(item.url).replace(/\/+$/, "").toLowerCase());
+          return idMatch || urlMatch;
+        });
+        if (state.store.links.length !== beforeCount) {
+          changed = true;
+        }
+
         rows.forEach(row => {
           const normUrl = normalizeUrl(row.app_url || row.url || "");
           if (!normUrl) return;
@@ -2149,6 +2199,11 @@
               existing.supabaseId = row.id;
               changed = true;
             }
+            const resolvedLaunch = normalizeUrl(row.launch_url || row.play_url || "");
+            if (resolvedLaunch && existing.launchUrl !== resolvedLaunch) {
+              existing.launchUrl = resolvedLaunch;
+              changed = true;
+            }
             return;
           }
 
@@ -2157,6 +2212,7 @@
             supabaseId: row.id || null,
             title: row.title || "تطبيق",
             url: normUrl,
+            launchUrl: normalizeUrl(row.launch_url || row.play_url || ""),
             iconType: "favicon",
             isPaid: Boolean(row.is_paid),
             price: Number(row.price) || 0,
@@ -2213,6 +2269,7 @@
         const isMine = curUser && String(item.owner || "").toLowerCase() === curUser.username.toLowerCase();
         const protectedItem = isProtectedApp(item);
         const uninstalled = !protectedItem && isItemUninstalled(item);
+        const targetLaunch = resolveLaunchTargetUrl(item);
 
         return `
           <div class="store-inner-drawer">
@@ -2221,7 +2278,8 @@
               <button class="btn secondary" onclick="closeStoreInnerBox()">إغلاق الصندوق</button>
             </div>
             <div style="font-size:12px;color:var(--muted);line-height:1.7">
-              <div>الرابط: <strong style="direction:ltr;display:inline-block">${escapeHtml(item.url)}</strong></div>
+              <div>الرابط المرفوع: <strong style="direction:ltr;display:inline-block">${escapeHtml(item.url)}</strong></div>
+              <div>رابط التشغيل المباشر: <strong style="direction:ltr;display:inline-block">${escapeHtml(targetLaunch)}</strong></div>
               <div>الحساب الرافع: <strong>${escapeHtml(item.owner || "System")}</strong> ${isMine ? "(حسابك الحالي)" : ""}</div>
               <div>الحالة: <strong>${uninstalled ? "محذوف من سطح المكتب — متاح Install" : "مثبت على سطح المكتب"}</strong></div>
               <div>قاعدة البيانات: <strong>محفوظ في apps_zozen_store (لا يُحذف من المتجر)</strong></div>
@@ -2231,7 +2289,7 @@
                 ? `<button class="btn teal" onclick="installStoreLink('${escapeHtml(item.id)}')">Install</button>`
                 : (item.isPaid
                     ? `<button class="btn blue" onclick="openCheckoutFlow('${escapeHtml(item.id)}')">شراء ($${Number(item.price) || 0})</button>`
-                    : `<button class="btn ok" onclick="openStoreItemById('${escapeHtml(item.id)}')">فتح الموقع</button>`)}
+                    : `<button class="btn ok" onclick="openStoreItemById('${escapeHtml(item.id)}')">فتح اللعبة / الموقع</button>`)}
               ${protectedItem
                 ? `<span class="status-pill">تطبيق نظام محمي</span>`
                 : (!uninstalled ? `<button class="btn danger" onclick="removeStoreLink('${escapeHtml(item.id)}')">حذف من سطح المكتب</button>` : "")}
@@ -2415,7 +2473,7 @@
             const uninstalled = !protectedItem && isItemUninstalled(item);
             const iconHtml = isZozen
               ? `<span style="width:34px;height:34px;border-radius:9px;background:linear-gradient(145deg,#f97316,#ea580c);display:grid;place-items:center">${BOLT_SVG}</span>`
-              : `<img src="${getSiteFaviconUrl(item.url)}" alt="" style="width:32px;height:32px;object-fit:contain;border-radius:6px" />`;
+              : `<img src="${getSiteFaviconUrl(resolveLaunchTargetUrl(item) || item.url)}" alt="" style="width:32px;height:32px;object-fit:contain;border-radius:6px" />`;
 
             const actionBtn = uninstalled
               ? `<button class="btn teal" onclick="installStoreLink('${escapeHtml(item.id)}')">Install</button>`
