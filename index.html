@@ -893,7 +893,7 @@
   <div class="door-menu" id="doorMenu">
     <button class="door-menu-btn" onclick="openZozenIframe();toggleDoorMenu()">
       <span class="door-menu-btn-main"><span id="menuZozenIcon"></span><span>Zozen</span></span>
-      <span class="door-menu-tag">Edge • Alt+Z</span>
+      <span class="door-menu-tag">نافذة Edge • Alt+Z</span>
     </button>
     <button class="door-menu-btn" onclick="openApp('store');toggleDoorMenu()">
       <span class="door-menu-btn-main"><span id="menuStoreIcon"></span><span>Zozen Store</span></span>
@@ -1576,8 +1576,19 @@
     function openUrlInEdgeWindow(rawUrl, title = "") {
       const targetUrl = normalizeUrl(rawUrl);
       if (!targetUrl) return;
-      const win = window.open(targetUrl, "_blank", "noopener,noreferrer");
-      if (!win) {
+
+      const width = Math.min(1280, Math.max(820, window.screen.availWidth - 120));
+      const height = Math.min(820, Math.max(560, window.screen.availHeight - 100));
+      const left = Math.max(20, Math.round((window.screen.availWidth - width) / 2));
+      const top = Math.max(20, Math.round((window.screen.availHeight - height) / 2));
+      const winName = "edge_win_" + String(title || "site").replace(/[^a-zA-Z0-9_-]/g, "_").slice(0, 24) + "_" + Date.now();
+      const features = `popup=yes,width=${width},height=${height},left=${left},top=${top},resizable=yes,scrollbars=yes`;
+
+      const win = window.open(targetUrl, winName, features);
+      if (win) {
+        try { win.opener = null; } catch {}
+        win.focus();
+      } else {
         const a = document.createElement("a");
         a.href = targetUrl;
         a.target = "_blank";
@@ -1586,7 +1597,7 @@
         a.click();
         a.remove();
       }
-      showToast(`تم فتح ${title || targetUrl} في Edge`);
+      showToast(`تم طلب فتح ${title || targetUrl} في نافذة Edge مستقلة`);
     }
 
     function isZozenUrl(url) {
@@ -1722,7 +1733,7 @@
         const primaryAction = item.appKey
           ? `openApp('${escapeHtml(item.appKey)}')`
           : (targetUninstalled ? `installStoreLink('${escapeHtml(item.id)}')` : `openStoreItemById('${escapeHtml(item.id)}')`);
-        const primaryLabel = targetUninstalled ? `Install (${escapeHtml(item.title)})` : `فتح ${escapeHtml(item.title)} في Edge`;
+        const primaryLabel = targetUninstalled ? `Install (${escapeHtml(item.title)})` : `فتح ${escapeHtml(item.title)} في نافذة Edge`;
         const primarySign = targetUninstalled ? "⬇" : "▶";
 
         targetSection = `
@@ -2445,7 +2456,7 @@
             <div style="font-size:12px;color:var(--muted);line-height:1.7">
               <div>الرابط: <strong style="direction:ltr;display:inline-block">${escapeHtml(item.url || "")}</strong></div>
               <div>رابط التشغيل المباشر: <strong style="direction:ltr;display:inline-block">${escapeHtml(targetLaunch || item.url || "")}</strong></div>
-              <div>طريقة الفتح: <strong>عبر نافذة Edge (بدون iframe)</strong></div>
+              <div>طريقة الفتح: <strong>نافذة Edge مستقلة</strong></div>
               <div>الحالة في المتجر: <strong>مجاني بالكامل</strong></div>
               <div>الحساب الرافع: <strong>${escapeHtml(item.owner || "System")}</strong> ${isMine ? "(حسابك الحالي)" : ""}</div>
               <div>التثبيت: <strong>${uninstalled ? "محذوف من سطح المكتب — متاح Install" : "مثبت على سطح المكتب"}</strong></div>
@@ -2454,7 +2465,7 @@
             <div style="display:flex;gap:8px;flex-wrap:wrap">
               ${uninstalled
                 ? `<button class="btn teal" onclick="installStoreLink('${escapeHtml(item.id)}')">Install</button>`
-                : `<button class="btn ok" onclick="openStoreItemById('${escapeHtml(item.id)}')">فتح في Edge</button>`}
+                : `<button class="btn ok" onclick="openStoreItemById('${escapeHtml(item.id)}')">فتح في نافذة Edge</button>`}
               ${protectedItem
                 ? `<span class="status-pill">تطبيق نظام محمي</span>`
                 : (!uninstalled ? `<button class="btn danger" onclick="removeStoreLink('${escapeHtml(item.id)}')">حذف من سطح المكتب</button>` : "")}
@@ -2478,7 +2489,7 @@
                       <div style="display:flex;gap:6px">
                         ${uninst
                           ? `<button class="btn teal" onclick="installStoreLink('${escapeHtml(s.id)}')">Install</button>`
-                          : `<button class="btn ok" onclick="openStoreItemById('${escapeHtml(s.id)}')">فتح في Edge</button>`}
+                          : `<button class="btn ok" onclick="openStoreItemById('${escapeHtml(s.id)}')">فتح في نافذة Edge</button>`}
                         ${!isProtectedApp(s) && !uninst ? `<button class="btn danger" onclick="removeStoreLink('${escapeHtml(s.id)}')">حذف</button>` : ""}
                       </div>
                     </div>
@@ -2615,7 +2626,7 @@
                 ${getEdgeLogoSvg(20)}
                 ${getChromeLogoSvg(20)}
               </span>
-              <span>جميع المواقع مجانية 100% وتُفتح مباشرة عبر نافذة Edge وليس iframe.</span>
+              <span>جميع المواقع مجانية 100% وتُفتح في نافذة Edge مستقلة.</span>
             </div>
             <button class="btn ok" onclick="publishStoreLink()">رفع الرابط (مجاني)</button>
           </div>
@@ -2641,11 +2652,11 @@
               ? `<span style="width:34px;height:34px;border-radius:9px;background:linear-gradient(145deg,#f97316,#ea580c);display:grid;place-items:center">${BOLT_SVG}</span>`
               : `<img src="${getSiteFaviconUrl(resolveLaunchTargetUrl(item) || item.url)}" alt="" style="width:32px;height:32px;object-fit:contain;border-radius:6px" />`;
 
-            const modeBadgeHtml = `<span style="font-size:10.5px;color:#0d9488;font-weight:700">مجاني • Edge</span>`;
+            const modeBadgeHtml = `<span style="font-size:10.5px;color:#0d9488;font-weight:700">مجاني • نافذة Edge</span>`;
 
             const actionBtn = uninstalled
               ? `<button class="btn teal" onclick="installStoreLink('${escapeHtml(item.id)}')">Install</button>`
-              : `<button class="btn ok" onclick="openStoreItemById('${escapeHtml(item.id)}')">فتح في Edge</button>`;
+              : `<button class="btn ok" onclick="openStoreItemById('${escapeHtml(item.id)}')">فتح في نافذة Edge</button>`;
 
             const deleteBtn = protectedItem
               ? `<span style="font-size:11px;color:var(--muted);font-weight:700">محمي</span>`
@@ -2680,10 +2691,10 @@
             ${getStoreLogoSvg(58)}
             <div>
               <div style="font-size:16px;font-weight:800">Zozen Store</div>
-              <div style="font-size:12px;color:#ccfbf1">متجر التطبيقات والألعاب والروابط المجانية — فتح مباشر في Edge</div>
+              <div style="font-size:12px;color:#ccfbf1">متجر التطبيقات والألعاب والروابط المجانية — نافذة Edge مستقلة</div>
             </div>
           </div>
-          <span class="status-pill on">مجاني 100% — فتح عبر Edge</span>
+          <span class="status-pill on">مجاني 100% — نافذة Edge</span>
         </div>
 
         <div class="store-search-bar">
@@ -3112,7 +3123,7 @@
       if (document.getElementById("windowModal")?.classList.contains("open") && document.getElementById("winTitle")?.textContent.startsWith("Settings") && activeSettingsTab === "internet") {
         renderSettingsApp();
       }
-      showToast("تم ضبط الفتح المباشر في Edge");
+      showToast("تم ضبط الفتح في نافذة Edge مستقلة");
     }
 
     function openInternetConnectBox() {
@@ -3150,7 +3161,7 @@
         const selectedNet = state.settings.selectedNetwork || "Doors Fiber 5G";
         const channels = [
           { name: "Doors Fiber 5G", meta: "شبكة عالية السرعة" },
-          { name: "Zozen Cloud Relay", meta: "اتصال مباشر عبر Edge" },
+          { name: "Zozen Cloud Relay", meta: "نافذة Edge مستقلة" },
           { name: "Local Bridge :3099", meta: "جسر محلي" }
         ];
 
@@ -3182,7 +3193,7 @@
             </div>
             <button class="btn ok" onclick="runNetworkDiagnostic()">${isScanningNet ? "جاري الفحص..." : "فحص الاتصال"}</button>
           </div>
-          <div style="font-size:12px;color:var(--muted)">وضع الفتح: <strong>مباشر في نافذة Edge (بدون iframe)</strong></div>
+          <div style="font-size:12px;color:var(--muted)">وضع الفتح: <strong>نافذة Edge مستقلة</strong></div>
           <div style="display:flex;flex-direction:column;gap:8px">${channelsHtml}</div>
         `;
         return;
@@ -3379,13 +3390,13 @@
             <strong>حالة الإنترنت والشبكة</strong>
             <span class="status-pill ${online ? "on" : "off"}">${online ? "متصل بالشبكة" : "غير متصل بالشبكة"}</span>
             <div style="font-size:12.5px;color:var(--muted)">الاستجابة المقاسة: <strong>${escapeHtml(netLatencyText)}</strong></div>
-            <div style="font-size:12.5px;color:var(--muted)">طريقة فتح المواقع: <strong>مباشر في Edge (بدون iframe)</strong></div>
+            <div style="font-size:12.5px;color:var(--muted)">طريقة فتح المواقع: <strong>نافذة Edge مستقلة</strong></div>
             <button class="btn blue" onclick="runNetworkDiagnostic()">فحص الاتصال الآن</button>
           </div>
 
           <div class="card">
             <strong>تثبيت النظام والروابط</strong>
-            <div style="font-size:12.5px;color:var(--muted)">جميع الروابط والمواقع تُفتح في Edge بشكل طبيعي.</div>
+            <div style="font-size:12.5px;color:var(--muted)">جميع الروابط والمواقع تُطلب في نافذة Edge مستقلة.</div>
             <button class="btn secondary" onclick="openDualBootInstaller()">${DOORS_INSTALL_ICON_SVG} تثبيت النظام واختيار القرص</button>
           </div>
         </div>
