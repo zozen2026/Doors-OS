@@ -789,6 +789,9 @@
   </div>
 
   <script>
+    const SUPABASE_REST_URL = "https://lzvtnfdgynwczrkwlwhf.supabase.co/rest/v1";
+    const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imx6dnRuZmRneW53Y3pya3dsd2hmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODkxNDIxMTEsImV4cCI6MjEwNDcxODExMX0.w2hNlJ4SszyMBkUVjr1qiWNTTPxHMHkM9YOFtVP-pVI";
+
     const ZOZEN_URL = "https://zozen.vercel.app";
     const LOCAL_PROXY = "http://localhost:3099/?url=";
     const FALLBACK_PROXY = "https://doors-os-2.onrender.com/?url=";
@@ -1618,7 +1621,7 @@
 
     function openApp(appKey) {
       if (appKey === "phone" || appKey === "calls") return renderPhoneApp();
-      if (appKey === "store") return renderStoreApp();
+      if (appKey === "store") return renderStoreApp(true);
       if (appKey === "settings") return renderSettingsApp();
       if (appKey === "install") return openDualBootInstaller();
     }
@@ -1694,10 +1697,73 @@
       }
       state.store.links = state.store.links.filter(l => l.id !== linkId);
       saveState();
-      renderStoreApp();
+      renderStoreApp(false);
     }
 
-    function renderStoreApp() {
+    async function uploadLinkToSupabase(payload) {
+      const response = await fetch(`${SUPABASE_REST_URL}/apps_zozen_store`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "apikey": SUPABASE_ANON_KEY,
+          "Authorization": `Bearer ${SUPABASE_ANON_KEY}`,
+          "Prefer": "return=representation"
+        },
+        body: JSON.stringify(payload)
+      });
+
+      if (!response.ok) {
+        const errText = await response.text();
+        throw new Error(`${response.status} - ${errText}`);
+      }
+      return await response.json();
+    }
+
+    async function syncLinksFromSupabase() {
+      try {
+        const response = await fetch(
+          `${SUPABASE_REST_URL}/apps_zozen_store?select=*&order=created_at.desc`,
+          {
+            headers: {
+              "apikey": SUPABASE_ANON_KEY,
+              "Authorization": `Bearer ${SUPABASE_ANON_KEY}`
+            }
+          }
+        );
+        if (!response.ok) return;
+        const rows = await response.json();
+        if (!Array.isArray(rows) || !rows.length) return;
+
+        const existingUrls = new Set(
+          state.store.links.map(l => normalizeUrl(l.url).toLowerCase())
+        );
+
+        let added = false;
+        rows.forEach(row => {
+          const normUrl = normalizeUrl(row.app_url || row.url || "");
+          if (!normUrl || existingUrls.has(normUrl.toLowerCase())) return;
+          existingUrls.add(normUrl.toLowerCase());
+          state.store.links.push({
+            id: "sb-" + (row.id || Date.now() + Math.random()),
+            title: row.title || "تطبيق",
+            url: normUrl,
+            iconType: "favicon",
+            isPaid: Boolean(row.is_paid),
+            price: Number(row.price) || 0,
+            owner: row.owner || "Zozen Store",
+            ownerCard: row.owner_card || "4532 •••• •••• 9000"
+          });
+          added = true;
+        });
+
+        if (added) {
+          saveState();
+          renderStoreApp(false);
+        }
+      } catch {}
+    }
+
+    function renderStoreApp(shouldSync = true) {
       enforceProtectedApps(state);
       const modal = document.getElementById("windowModal");
       const content = document.getElementById("winContent");
@@ -1799,6 +1865,7 @@
         <iframe class="app-frame" style="min-height:220px" src="${ZOZEN_URL}" title="Zozen Store Frame" referrerpolicy="no-referrer"></iframe>
       `;
       modal.classList.add("open");
+      if (shouldSync) syncLinksFromSupabase();
     }
 
     function changeStoreBg(val) {
@@ -1832,7 +1899,7 @@
         if (ex.password !== password) return showToast("كلمة السر غير صحيحة");
         state.store.currentUser = { username: ex.username, password: ex.password };
         saveState();
-        renderStoreApp();
+        renderStoreApp(false);
         return;
       }
 
@@ -1840,17 +1907,17 @@
       state.store.users.push(newUser);
       state.store.currentUser = newUser;
       saveState();
-      renderStoreApp();
+      renderStoreApp(false);
       showToast("تم إنشاء الحساب المحلي");
     }
 
     function storeLogout() {
       state.store.currentUser = null;
       saveState();
-      renderStoreApp();
+      renderStoreApp(false);
     }
 
-    function publishStoreLink() {
+    async function publishStoreLink() {
       if (!state.store.currentUser) return showToast("سجّل الدخول أولاً");
       const title = document.getElementById("storeLinkTitle").value.trim();
       const url = normalizeUrl(document.getElementById("storeLinkUrl").value);
@@ -1859,19 +1926,34 @@
       const ownerCard = (document.getElementById("storeOwnerCard")?.value || "").trim() || "4532 •••• •••• 9000";
       if (!title || !url) return showToast("أدخل الاسم والرابط");
 
-      state.store.links.push({
-        id: "st-" + Date.now(),
-        title,
-        url,
-        iconType: "favicon",
-        isPaid,
-        price,
-        owner: state.store.currentUser.username,
-        ownerCard
-      });
-      saveState();
-      renderStoreApp();
-      showToast("تم نشر التطبيق");
+      showToast("جاري رفع الرابط إلى apps_zozen_store...");
+
+      try {
+        await uploadLinkToSupabase({
+          title,
+          app_url: url,
+          is_paid: isPaid,
+          price,
+          owner: state.store.currentUser.username,
+          owner_card: ownerCard
+        });
+
+        state.store.links.push({
+          id: "st-" + Date.now(),
+          title,
+          url,
+          iconType: "favicon",
+          isPaid,
+          price,
+          owner: state.store.currentUser.username,
+          ownerCard
+        });
+        saveState();
+        renderStoreApp(false);
+        showToast("تم رفع الرابط إلى جدول apps_zozen_store بنجاح");
+      } catch (err) {
+        showToast(`تعذر الرفع إلى قاعدة البيانات: ${err.message}`);
+      }
     }
 
     function openCheckoutFlow(linkId) {
