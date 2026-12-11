@@ -422,6 +422,16 @@
       display: flex;
     }
 
+    .upload-rules-note {
+      font-size: 11px;
+      color: #475569;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 8px 10px;
+      line-height: 1.6;
+    }
+
     .semantic-badge {
       display: inline-flex;
       align-items: center;
@@ -1308,6 +1318,59 @@
       if (!t) return "";
       if (/^[a-zA-Z][a-zA-Z0-9+.-]*:\/\//.test(t) || /^steam:\/\//i.test(t)) return t;
       return "https://" + t;
+    }
+
+    function validatePublicHttpsUrl(rawUrl) {
+      const clean = String(rawUrl || "").trim();
+      if (!clean) {
+        return { ok: false, message: "أدخل رابط موقع عام يبدأ بـ https://" };
+      }
+
+      if (/^file:\/\//i.test(clean) || /^http:\/\//i.test(clean)) {
+        return { ok: false, message: "مسموح بروابط https:// فقط (ممنوع file:// و http://)" };
+      }
+
+      if (!/^https:\/\//i.test(clean)) {
+        return { ok: false, message: "يجب أن يبدأ الرابط بـ https:// مباشرة" };
+      }
+
+      let parsed;
+      try {
+        parsed = new URL(clean);
+      } catch {
+        return { ok: false, message: "صيغة الرابط غير صحيحة، أدخل رابطاً يبدأ بـ https://" };
+      }
+
+      if (parsed.protocol !== "https:") {
+        return { ok: false, message: "مسموح بروابط https:// الآمنة فقط" };
+      }
+
+      const host = (parsed.hostname || "").toLowerCase();
+      if (
+        !host ||
+        host === "localhost" ||
+        host.endsWith(".localhost") ||
+        host.endsWith(".local") ||
+        host === "127.0.0.1" ||
+        host === "::1" ||
+        host === "[::1]" ||
+        host === "0.0.0.0" ||
+        /^192\.168\./.test(host) ||
+        /^10\./.test(host) ||
+        /^172\.(1[6-9]|2\d|3[0-1])\./.test(host)
+      ) {
+        return { ok: false, message: "ممنوع رفع روابط localhost أو العناوين والمنافذ المحلية" };
+      }
+
+      if (/\.(html?|php|exe|bat|cmd|sh|msi|apk)$/i.test(parsed.pathname || "")) {
+        return { ok: false, message: "ممنوع رفع روابط ملفات مباشرة مثل .html أو ملفات تنفيذية" };
+      }
+
+      if (!host.includes(".") || host.startsWith(".") || host.endsWith(".")) {
+        return { ok: false, message: "أدخل نطاق موقع عام صحيح مثل https://example.com" };
+      }
+
+      return { ok: true, url: parsed.href };
     }
 
     function isProtectedApp(item) {
@@ -2294,11 +2357,17 @@
       const title = (document.getElementById("quickSiteTitle")?.value || "").trim();
       const rawUrl = (document.getElementById("quickSiteUrl")?.value || "").trim();
       const description = (document.getElementById("quickSiteDesc")?.value || "").trim();
-      const url = normalizeUrl(rawUrl);
 
-      if (!title || !url) {
+      if (!title || !rawUrl) {
         return showToast("أدخل اسم الموقع والرابط أولاً");
       }
+
+      const check = validatePublicHttpsUrl(rawUrl);
+      if (!check.ok) {
+        return showToast(check.message);
+      }
+      const url = check.url;
+
       if (isDuplicateStoreUrl(url)) {
         blockedDuplicateAttempts.push({
           url,
@@ -2696,9 +2765,13 @@
             <label>اسم الموقع
               <input type="text" id="quickSiteTitle" placeholder="مثال: Desmos Graphing" />
             </label>
-            <label>رابط الموقع
+            <label>رابط الموقع (https:// فقط)
               <input type="text" id="quickSiteUrl" placeholder="https://www.desmos.com/calculator" />
             </label>
+          </div>
+          <div class="upload-rules-note">
+            <strong>مسموح فقط:</strong> روابط مواقع عامة تبدأ بـ <code>https://</code> وتعمل عند الجميع.<br />
+            <strong>ممنوع تلقائياً:</strong> روابط <code>http://</code> غير الآمنة، روابط <code>file://</code> أو ملفات <code>.html</code>، وروابط <code>localhost</code> أو المنافذ المحلية.
           </div>
           <label>وصف قصير لتقوية البحث الدلالي
             <input type="text" id="quickSiteDesc" placeholder="مثال: آلة حاسبة بيانية للرياضيات والمعادلات والرسوم" />
