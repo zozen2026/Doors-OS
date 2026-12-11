@@ -99,17 +99,22 @@
     }
 
     .desktop {
+      position: relative;
       flex: 1;
-      padding: 18px;
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
-      grid-auto-rows: 108px;
-      gap: 14px;
-      align-content: start;
-      overflow-y: auto;
+      padding: 14px;
+      overflow: auto;
+    }
+
+    .desktop.external-drop-active {
+      outline: 2px dashed #0284c7;
+      outline-offset: -8px;
+      background-color: rgba(2, 132, 199, 0.05);
     }
 
     .desk-item {
+      position: absolute;
+      width: 96px;
+      min-height: 102px;
       background: transparent;
       border: 1px solid transparent;
       border-radius: 12px;
@@ -120,11 +125,28 @@
       gap: 6px;
       color: var(--text);
       text-align: center;
+      user-select: none;
+      touch-action: none;
+      transition: border-color 0.15s, background 0.15s, transform 0.12s;
     }
 
     .desk-item:hover {
       background: rgba(255, 255, 255, 0.65);
       border-color: var(--border);
+    }
+
+    .desk-item.dragging {
+      z-index: 25;
+      opacity: 0.9;
+      transform: scale(1.04);
+      background: rgba(255, 255, 255, 0.85);
+      box-shadow: 0 12px 24px rgba(15, 23, 42, 0.16);
+    }
+
+    .desk-item.drop-target-hover {
+      border-color: #0d9488;
+      background: rgba(13, 148, 136, 0.14);
+      transform: scale(1.05);
     }
 
     .desk-icon-box {
@@ -136,6 +158,53 @@
       display: grid;
       place-items: center;
       box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08);
+      pointer-events: none;
+    }
+
+    .desk-icon-box.mobile-folder-box {
+      background: rgba(255, 255, 255, 0.86);
+      border: 1px solid rgba(15, 23, 42, 0.14);
+      padding: 4px;
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 2px;
+      backdrop-filter: blur(8px);
+    }
+
+    .desk-icon-box.personal-folder-box {
+      background: linear-gradient(145deg, #fef3c7, #fde68a);
+      border-color: #d97706;
+      color: #92400e;
+      font-size: 22px;
+    }
+
+    .desk-icon-box.personal-file-box {
+      background: linear-gradient(145deg, #ffffff, #f1f5f9);
+      border-color: #64748b;
+      color: #0f172a;
+      font-size: 20px;
+    }
+
+    .folder-mini-cell {
+      width: 100%;
+      height: 100%;
+      border-radius: 5px;
+      background: #f8fafc;
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+    }
+
+    .folder-mini-cell img {
+      width: 14px;
+      height: 14px;
+      object-fit: contain;
+    }
+
+    .folder-mini-dot {
+      font-size: 9px;
+      font-weight: 800;
+      color: #0f172a;
     }
 
     .desk-icon-box.zozen-bolt-box {
@@ -169,6 +238,31 @@
       display: -webkit-box;
       -webkit-line-clamp: 2;
       -webkit-box-orient: vertical;
+      pointer-events: none;
+    }
+
+    .folder-apps-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(118px, 1fr));
+      gap: 12px;
+    }
+
+    .folder-app-tile {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 8px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 7px;
+      text-align: center;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.05);
+    }
+
+    .folder-app-tile:hover {
+      border-color: #0d9488;
+      background: #f0fdfa;
     }
 
     .dock {
@@ -236,7 +330,7 @@
       position: fixed;
       bottom: 58px;
       right: 12px;
-      width: 250px;
+      width: 262px;
       background: #fff;
       border: 1px solid var(--border);
       border-radius: 14px;
@@ -278,7 +372,7 @@
 
     .ctx-menu {
       position: fixed;
-      width: 268px;
+      width: 288px;
       background: #fff;
       border: 1px solid var(--border);
       border-radius: 12px;
@@ -799,6 +893,35 @@
       padding: 6px 8px;
     }
 
+    .terminal-screen {
+      background: #090d16;
+      color: #e2e8f0;
+      border: 1px solid #1e293b;
+      border-radius: 12px;
+      padding: 12px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 12.5px;
+      min-height: 320px;
+      max-height: 420px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      direction: ltr;
+      text-align: left;
+    }
+
+    .terminal-line-cmd {
+      color: #38bdf8;
+      font-weight: 700;
+    }
+
+    .terminal-line-out {
+      color: #cbd5e1;
+      white-space: pre-wrap;
+      line-height: 1.45;
+    }
+
     .toast {
       position: fixed;
       bottom: 64px;
@@ -835,6 +958,7 @@
       <span id="topBtStatus" class="top-pill">البلوتوث: متوقف</span>
     </div>
     <div class="top-group">
+      <button type="button" class="top-btn" onclick="openApp('terminal')">Terminal</button>
       <button type="button" class="top-btn" onclick="openInternetConnectBox()">الشبكة</button>
       <button type="button" class="top-btn" onclick="openBluetoothConnectBox()">البلوتوث</button>
       <button type="button" class="top-btn" onclick="refreshSystemView()">تحديث</button>
@@ -856,6 +980,10 @@
       <span class="door-menu-left"><span id="menuStoreIcon"></span><span>Zozen Store</span></span>
       <span class="ctx-shortcut">Alt+S</span>
     </button>
+    <button type="button" class="door-menu-item" onclick="openApp('terminal');toggleDoorMenu()">
+      <span class="door-menu-left"><span id="menuTerminalIcon"></span><span>وحدة الطرفية (Terminal)</span></span>
+      <span class="ctx-shortcut">Alt+T</span>
+    </button>
     <button type="button" class="door-menu-item" onclick="openApp('phone');toggleDoorMenu()">
       <span class="door-menu-left"><span id="menuPhoneIcon"></span><span>NC Phone</span></span>
       <span class="ctx-shortcut">Alt+P</span>
@@ -874,7 +1002,7 @@
       <span id="doorMenuBtTag" class="ctx-shortcut">...</span>
     </button>
     <button type="button" class="door-menu-item" onclick="openDualBootInstaller();toggleDoorMenu()">
-      <span class="door-menu-left"><span id="menuInstallIcon"></span><span>تثبيت النظام</span></span>
+      <span class="door-menu-left"><span id="menuInstallIcon"></span><span>تثبيت النظام / جهاز ثانوي</span></span>
       <span id="doorMenuDriveTag" class="ctx-shortcut">D:</span>
     </button>
     <button type="button" class="door-menu-item" onclick="openApp('settings');toggleDoorMenu()">
@@ -929,9 +1057,194 @@
     const SUPABASE_REST_URL = "https://lzvtnfdgynwczrkwlwhf.supabase.co/rest/v1";
     const SUPABASE_WS_URL = "wss://lzvtnfdgynwczrkwlwhf.supabase.co/realtime/v1/websocket";
     const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imx6dnRuZmRneW53Y3pya3dsd2hmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODkxNDIxMTEsImV4cCI6MjEwNDcxODExMX0.w2hNlJ4SszyMBkUVjr1qiWNTTPxHMHkM9YOFtVP-pVI";
-    const STORAGE_KEY = "zozen_os_state_v13";
+    const STORAGE_KEY = "zozen_os_state_v17";
     const LOCAL_DOWNLOADS_KEY = "zozen_downloaded_sites_v1";
-    const PROTECTED_APP_KEYS = new Set(["arena", "camera", "phone", "calls", "store", "zozen"]);
+    const PROTECTED_APP_KEYS = new Set(["arena", "camera", "phone", "calls", "store", "zozen", "terminal"]);
+
+    const POPULAR_BUNDLED_APPS = [
+      {
+        id: "pop-youtube",
+        title: "YouTube",
+        url: "https://www.youtube.com",
+        description: "يوتيوب فيديو ترفيه تعليم موسيقى قنوات بث مباشر",
+        viewMode: "edge",
+        iconType: "favicon",
+        isPaid: false,
+        price: 0,
+        fromStoreOnly: false,
+        onDesktop: true,
+        downloadedToDevice: true,
+        owner: "Google",
+        ownerCard: "4532 •••• •••• 1001"
+      },
+      {
+        id: "pop-google",
+        title: "Google",
+        url: "https://www.google.com",
+        description: "بحث جوجل ويب معلومات صفحات نتائج سريعة",
+        viewMode: "edge",
+        iconType: "favicon",
+        isPaid: false,
+        price: 0,
+        fromStoreOnly: false,
+        onDesktop: true,
+        downloadedToDevice: true,
+        owner: "Google",
+        ownerCard: "4532 •••• •••• 1005"
+      },
+      {
+        id: "pop-maps",
+        title: "Google Maps",
+        url: "https://maps.google.com",
+        description: "خرائط جوجل مواقع طرق ملاحة اتجاهات أماكن قريبة",
+        viewMode: "edge",
+        iconType: "favicon",
+        isPaid: false,
+        price: 0,
+        fromStoreOnly: false,
+        onDesktop: true,
+        downloadedToDevice: true,
+        owner: "Google",
+        ownerCard: "4532 •••• •••• 1006"
+      },
+      {
+        id: "pop-gemini",
+        title: "Google Gemini",
+        url: "https://gemini.google.com",
+        description: "جيميناي ذكاء اصطناعي مساعد كتابة برمجة تلخيص أفكار",
+        viewMode: "edge",
+        iconType: "favicon",
+        isPaid: false,
+        price: 0,
+        fromStoreOnly: false,
+        onDesktop: true,
+        downloadedToDevice: true,
+        owner: "Google",
+        ownerCard: "4532 •••• •••• 1008"
+      },
+      {
+        id: "pop-copilot",
+        title: "Microsoft Copilot",
+        url: "https://copilot.com",
+        description: "مايكروسوفت كوبايلوت ذكاء اصطناعي مساعد بحث كتابة صور",
+        viewMode: "edge",
+        iconType: "favicon",
+        isPaid: false,
+        price: 0,
+        fromStoreOnly: false,
+        onDesktop: true,
+        downloadedToDevice: true,
+        owner: "Microsoft",
+        ownerCard: "4532 •••• •••• 1009"
+      },
+      {
+        id: "pop-m365",
+        title: "Microsoft 365",
+        url: "https://m365.cloud.microsoft",
+        description: "مايكروسوفت أوفيس وورد إكسل ملفات سحابية إنتاجية عمل",
+        viewMode: "edge",
+        iconType: "favicon",
+        isPaid: false,
+        price: 0,
+        fromStoreOnly: false,
+        onDesktop: true,
+        downloadedToDevice: true,
+        owner: "Microsoft",
+        ownerCard: "4532 •••• •••• 1010"
+      },
+      {
+        id: "pop-facebook",
+        title: "Facebook",
+        url: "https://www.facebook.com",
+        description: "فيسبوك تواصل اجتماعي منشورات مجموعات أصدقاء أخبار",
+        viewMode: "edge",
+        iconType: "favicon",
+        isPaid: false,
+        price: 0,
+        fromStoreOnly: false,
+        onDesktop: true,
+        downloadedToDevice: true,
+        owner: "Meta",
+        ownerCard: "4532 •••• •••• 1002"
+      },
+      {
+        id: "pop-instagram",
+        title: "Instagram",
+        url: "https://www.instagram.com",
+        description: "انستغرام صور ريلز قصص محتوى تصميم تواصل",
+        viewMode: "edge",
+        iconType: "favicon",
+        isPaid: false,
+        price: 0,
+        fromStoreOnly: false,
+        onDesktop: true,
+        downloadedToDevice: true,
+        owner: "Meta",
+        ownerCard: "4532 •••• •••• 1003"
+      },
+      {
+        id: "pop-whatsapp",
+        title: "WhatsApp",
+        url: "https://web.whatsapp.com",
+        description: "واتساب رسائل محادثات دردشة مكالمات تواصل فوري",
+        viewMode: "edge",
+        iconType: "favicon",
+        isPaid: false,
+        price: 0,
+        fromStoreOnly: false,
+        onDesktop: true,
+        downloadedToDevice: true,
+        owner: "Meta",
+        ownerCard: "4532 •••• •••• 1007"
+      },
+      {
+        id: "pop-wps",
+        title: "WPS Office",
+        url: "https://www.wps.com",
+        description: "مستندات عروض تقديمية جداول بيانات وورد إكسل بوربوينت مكتب",
+        viewMode: "edge",
+        iconType: "favicon",
+        isPaid: false,
+        price: 0,
+        fromStoreOnly: false,
+        onDesktop: true,
+        downloadedToDevice: true,
+        owner: "WPS",
+        ownerCard: "4532 •••• •••• 1004"
+      }
+    ];
+
+    const DEFAULT_MOBILE_FOLDERS = [
+      {
+        id: "folder-youtube-suite",
+        name: "YouTube",
+        kind: "apps",
+        appUrls: [
+          "https://www.youtube.com",
+          "https://www.google.com",
+          "https://maps.google.com",
+          "https://gemini.google.com",
+          "https://copilot.com",
+          "https://m365.cloud.microsoft"
+        ]
+      },
+      {
+        id: "folder-personal-docs",
+        name: "مستنداتي الشخصية",
+        kind: "personal",
+        appUrls: []
+      }
+    ];
+
+    const DEFAULT_PERSONAL_FILES = [
+      {
+        id: "pfile-welcome",
+        name: "ملاحظات_مصطفى.txt",
+        folderId: "folder-personal-docs",
+        onDesktop: false,
+        content: "أهلاً بك في مجلد الملفات والمستندات الشخصية لنظام Doors OS Pro.\nيمكنك إنشاء ملفات جديدة، تحريرها، سحبها إلى سطح المكتب أو نقلها بين المجلدات."
+      }
+    ];
 
     const SEMANTIC_SYNONYMS = {
       math: ["رياضيات", "حساب", "معادلات", "بياني", "هندسة", "calculator", "graph"],
@@ -939,7 +1252,12 @@
       chart: ["مخططات", "رسوم بيانية", "إحصاء", "بيانات", "diagram"],
       space: ["فضاء", "فلك", "نجوم", "كواكب", "astronomy", "nasa"],
       code: ["برمجة", "كود", "تطوير", "مطور", "programming", "developer"],
-      games: ["ألعاب", "لعب", "ترفيه", "game", "play"]
+      games: ["ألعاب", "لعب", "ترفيه", "game", "play"],
+      video: ["يوتيوب", "youtube", "فيديو", "مشاهدة", "مقاطع", "بث"],
+      social: ["فيسبوك", "facebook", "انستغرام", "instagram", "واتساب", "whatsapp", "تواصل", "دردشة", "رسائل"],
+      maps: ["خرائط", "maps", "مواقع", "طرق", "ملاحة", "اتجاهات"],
+      office: ["مستندات", "ملفات", "جداول", "عرض تقديمي", "wps", "office", "365", "مكتب"],
+      ai: ["ذكاء اصطناعي", "gemini", "جيميناي", "copilot", "كوبايلوت", "مساعد"]
     };
 
     let desktopSortMode = "default";
@@ -956,15 +1274,22 @@
     let storeSearchQuery = "";
     let storeFilterMode = "all";
     let activeSettingsTab = "colors";
+    let activeFolderModalId = null;
+    let activeFileEditorId = null;
+    let terminalHistory = [
+      { type: "out", text: "Doors OS Pro Terminal [v17.0] — Type 'help' to list commands." }
+    ];
 
-    // حالة لعبة Zozen Arena والاتصال الحقيقي المتعدد اللاعبين
+    // Drag & Drop state on Desktop
+    let dragState = null;
+
     const ARENA_CLIENT_ID = "client_" + Math.random().toString(36).slice(2, 10);
     let arenaAnimFrame = null;
     let arenaLastTime = 0;
     let arenaKeys = new Set();
     let arenaSim = null;
     let arenaRoomId = "zozen-global-arena";
-    let arenaOnlinePlayers = new Map(); // id -> { id, name, x, y, vx, vy, moving, angle, color, suit, hat, score, lastSeen }
+    let arenaOnlinePlayers = new Map();
     let arenaOnlineMessages = [];
     let arenaRealtimeSocket = null;
     let arenaRealtimeConnected = false;
@@ -1075,6 +1400,16 @@
           <path d="M11 9L13 6H19L21 9" stroke="#ffffff" stroke-width="1.8" stroke-linejoin="round"/>
           <circle cx="16" cy="17.5" r="5" fill="#0284c7" stroke="#e0f2fe" stroke-width="1.4"/>
           <circle cx="23.5" cy="13" r="1.3" fill="#0284c7"/>
+        </svg>
+      `;
+    }
+
+    function getTerminalIconSvg(size = 22) {
+      return `
+        <svg width="${size}" height="${size}" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect x="2" y="4" width="24" height="20" rx="4" fill="#0f172a" stroke="#38bdf8" stroke-width="1.5"/>
+          <path d="M7 10L11 13.5L7 17" stroke="#38bdf8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          <line x1="13" y1="17" x2="19" y2="17" stroke="#e2e8f0" stroke-width="2" stroke-linecap="round"/>
         </svg>
       `;
     }
@@ -1202,6 +1537,7 @@
       { id: "d-6", title: "NC Phone", appKey: "phone", iconType: "nc_phone", protectedApp: true, onDesktop: true },
       { id: "d-9", title: "Zozen Store", appKey: "store", iconType: "zozen_store", protectedApp: true, onDesktop: true },
       { id: "d-11", title: "Zozen", url: ZOZEN_URL, description: "منصة ذكاء ومساعد وتطبيقات", viewMode: "edge", iconType: "zozen_bolt", isPaid: false, price: 0, onDesktop: true, owner: "Zozen", ownerCard: "4532 •••• •••• 8819", protectedApp: true },
+      { id: "d-28", title: "Terminal", appKey: "terminal", iconType: "terminal_app", protectedApp: true, onDesktop: true },
       { id: "d-14", title: "Settings", appKey: "settings", iconType: "settings_svg", onDesktop: true }
     ];
 
@@ -1244,6 +1580,7 @@
         targetDisk: "/dev/nvme0n1",
         partSizeGb: 64,
         fsType: "ext4",
+        secondaryOsRole: "جهاز ثانوي (Dual-Boot / USB / VHD)",
         bluetoothEnabled: false,
         bluetoothDevices: [
           { id: "bt-1", name: "Doors Audio Buds", type: "سماعة", connected: false },
@@ -1258,10 +1595,16 @@
         hat: "visor",
         botSoundEnabled: true
       },
+      folders: DEFAULT_MOBILE_FOLDERS.map(f => ({ ...f, appUrls: [...f.appUrls] })),
+      personalFiles: DEFAULT_PERSONAL_FILES.map(f => ({ ...f })),
+      desktopPositions: {},
       store: {
         currentUser: null,
         users: [],
-        links: PROTECTED_SYSTEM_ITEMS.filter(x => x.url).map(x => ({ ...x, viewMode: "edge", isPaid: false, price: 0, onDesktop: true, fromStoreOnly: false })),
+        links: [
+          ...PROTECTED_SYSTEM_ITEMS.filter(x => x.url).map(x => ({ ...x, viewMode: "edge", isPaid: false, price: 0, onDesktop: true, fromStoreOnly: false })),
+          ...POPULAR_BUNDLED_APPS.map(x => ({ ...x }))
+        ],
         uninstalledIds: []
       },
       callLogs: []
@@ -1344,6 +1687,7 @@
         title === "phone" ||
         title === "nc phone" ||
         title === "camera" ||
+        title === "terminal" ||
         url.includes("zozen.vercel.app")
       );
     }
@@ -1355,18 +1699,76 @@
 
     function isItemOnDesktop(item) {
       if (!item) return false;
+      if (item.kind === "personal_file") return Boolean(item.onDesktop);
       if (isProtectedApp(item)) return true;
       if (isItemUninstalled(item)) return false;
       if (item.fromStoreOnly && item.onDesktop !== true) return false;
       return item.onDesktop !== false;
     }
 
-    function enforceProtectedApps(targetState) {
+    function ensureFoldersAndApps(targetState) {
       const s = targetState || state;
       if (!s.store) s.store = { currentUser: null, users: [], links: [], uninstalledIds: [] };
-      if (!Array.isArray(s.store.uninstalledIds)) {
-        s.store.uninstalledIds = [];
+      if (!Array.isArray(s.store.links)) s.store.links = [];
+      if (!Array.isArray(s.store.uninstalledIds)) s.store.uninstalledIds = [];
+      if (!Array.isArray(s.personalFiles) || !s.personalFiles.length) {
+        s.personalFiles = DEFAULT_PERSONAL_FILES.map(f => ({ ...f }));
       }
+      if (!s.desktopPositions || typeof s.desktopPositions !== "object") {
+        s.desktopPositions = {};
+      }
+
+      const existingKeys = new Set(s.store.links.map(l => canonicalUrlKey(l.url)).filter(Boolean));
+      POPULAR_BUNDLED_APPS.forEach(app => {
+        const k = canonicalUrlKey(app.url);
+        if (!k) return;
+        if (!existingKeys.has(k)) {
+          s.store.links.push({ ...app });
+          existingKeys.add(k);
+        } else {
+          const found = s.store.links.find(l => canonicalUrlKey(l.url) === k);
+          if (found && !found.description) found.description = app.description;
+          if (found && !found.owner) found.owner = app.owner;
+        }
+      });
+
+      if (!Array.isArray(s.folders) || !s.folders.length) {
+        s.folders = DEFAULT_MOBILE_FOLDERS.map(f => ({ ...f, appUrls: [...f.appUrls] }));
+      } else {
+        s.folders.forEach(f => {
+          if (!f.kind) f.kind = f.id === "folder-personal-docs" ? "personal" : "apps";
+          if (!Array.isArray(f.appUrls)) f.appUrls = [];
+        });
+        const ytFolder = s.folders.find(f => f.id === "folder-youtube-suite");
+        if (ytFolder) {
+          if (!String(ytFolder.name || "").trim()) ytFolder.name = "YouTube";
+          const currentUrls = new Set((ytFolder.appUrls || []).map(canonicalUrlKey));
+          const metaKeys = new Set([
+            canonicalUrlKey("https://www.facebook.com"),
+            canonicalUrlKey("https://www.instagram.com"),
+            canonicalUrlKey("https://web.whatsapp.com")
+          ]);
+          ytFolder.appUrls = (ytFolder.appUrls || []).filter(u => !metaKeys.has(canonicalUrlKey(u)));
+          DEFAULT_MOBILE_FOLDERS[0].appUrls.forEach(u => {
+            const k = canonicalUrlKey(u);
+            if (!currentUrls.has(k) && !metaKeys.has(k)) {
+              ytFolder.appUrls.push(u);
+              currentUrls.add(k);
+            }
+          });
+        } else {
+          s.folders.unshift({ ...DEFAULT_MOBILE_FOLDERS[0], appUrls: [...DEFAULT_MOBILE_FOLDERS[0].appUrls] });
+        }
+
+        if (!s.folders.some(f => f.kind === "personal")) {
+          s.folders.push({ ...DEFAULT_MOBILE_FOLDERS[1], appUrls: [] });
+        }
+      }
+    }
+
+    function enforceProtectedApps(targetState) {
+      const s = targetState || state;
+      ensureFoldersAndApps(s);
       const requiredProtected = PROTECTED_SYSTEM_ITEMS.filter(isProtectedApp);
       const currentLinks = Array.isArray(s.store.links) ? s.store.links : [];
       const customLinks = currentLinks.filter(item => !isProtectedApp(item)).map(item => ({
@@ -1379,6 +1781,201 @@
         .filter(d => d.url)
         .map(d => ({ ...d, viewMode: "edge", protectedApp: true, isPaid: false, price: 0, onDesktop: true }));
       s.store.links = [...protectedLinks, ...customLinks];
+    }
+
+    function getFolderForItem(item) {
+      if (!item || !item.url || isProtectedApp(item)) return null;
+      const key = canonicalUrlKey(item.url);
+      if (!key) return null;
+      return (state.folders || []).find(f => f.kind !== "personal" && (f.appUrls || []).some(u => canonicalUrlKey(u) === key)) || null;
+    }
+
+    function getItemsInFolder(folder) {
+      if (!folder) return [];
+      const urlSet = new Set((folder.appUrls || []).map(canonicalUrlKey));
+      const allSiteItems = [
+        ...PROTECTED_SYSTEM_ITEMS.filter(x => x.url),
+        ...(state.store.links || [])
+      ];
+      const byKey = new Map();
+      allSiteItems.forEach(it => {
+        if (!it || !it.url) return;
+        const k = canonicalUrlKey(it.url);
+        if (urlSet.has(k) && !byKey.has(k) && !isItemUninstalled(it)) {
+          byKey.set(k, it);
+        }
+      });
+      return Array.from(byKey.values());
+    }
+
+    function getPersonalFilesInFolder(folderId) {
+      return (state.personalFiles || []).filter(pf => pf.folderId === folderId);
+    }
+
+    function renameMobileFolder(folderId, newNameRaw) {
+      const folder = (state.folders || []).find(f => f.id === folderId);
+      if (!folder) return;
+      const cleanName = String(newNameRaw || "").trim();
+      if (!cleanName) return showToast("أدخل اسماً صحيحاً للمجلد");
+      folder.name = cleanName;
+      saveState();
+      if (activeFolderModalId === folderId) {
+        openMobileFolderModal(folderId);
+      }
+      showToast(`تم تغيير اسم المجلد إلى "${cleanName}"`);
+    }
+
+    function deletePersonalFolder(folderId) {
+      const folder = (state.folders || []).find(f => f.id === folderId);
+      if (!folder || folder.kind !== "personal") return;
+      const fallbackPersonal = (state.folders || []).find(f => f.kind === "personal" && f.id !== folderId);
+      (state.personalFiles || []).forEach(pf => {
+        if (pf.folderId === folderId) {
+          pf.folderId = fallbackPersonal ? fallbackPersonal.id : null;
+          if (!fallbackPersonal) pf.onDesktop = true;
+        }
+      });
+      state.folders = (state.folders || []).filter(f => f.id !== folderId);
+      delete state.desktopPositions[folderId];
+      if (activeFolderModalId === folderId) closeWindow();
+      saveState();
+      showToast(`تم حذف المجلد الشخصي "${folder.name}"`);
+    }
+
+    function moveAppToFolder(appUrl, folderId) {
+      const key = canonicalUrlKey(appUrl);
+      if (!key) return;
+      state.folders.forEach(f => {
+        f.appUrls = (f.appUrls || []).filter(u => canonicalUrlKey(u) !== key);
+      });
+      if (folderId) {
+        const targetFolder = state.folders.find(f => f.id === folderId && f.kind !== "personal");
+        if (targetFolder) {
+          targetFolder.appUrls.push(normalizeUrl(appUrl));
+        }
+      }
+      saveState();
+      if (activeFolderModalId) {
+        openMobileFolderModal(activeFolderModalId);
+      }
+      showToast(folderId ? "تم نقل التطبيق إلى المجلد" : "تم إخراج التطبيق إلى سطح المكتب");
+    }
+
+    function createMobileFolder(nameInput, kind = "apps") {
+      const cleanName = String(nameInput || "").trim();
+      if (!cleanName) return showToast("أدخل اسم المجلد أولاً");
+      const folderKind = kind === "personal" ? "personal" : "apps";
+      const newFolder = {
+        id: (folderKind === "personal" ? "pfolder-" : "folder-") + Date.now().toString(36),
+        name: cleanName,
+        kind: folderKind,
+        appUrls: []
+      };
+      state.folders.push(newFolder);
+      saveState();
+      showToast(folderKind === "personal" ? `تم إنشاء مجلد ملفات شخصية "${cleanName}"` : `تم إنشاء مجلد تطبيقات "${cleanName}"`);
+    }
+
+    function createPersonalFile(folderId, fileNameRaw, contentRaw = "") {
+      let cleanName = String(fileNameRaw || "").trim();
+      if (!cleanName) return showToast("أدخل اسم الملف أولاً");
+      if (!cleanName.includes(".")) cleanName += ".txt";
+      const newFile = {
+        id: "pfile-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 5),
+        name: cleanName,
+        folderId: folderId || null,
+        onDesktop: !folderId,
+        content: String(contentRaw ?? "")
+      };
+      state.personalFiles.push(newFile);
+      saveState();
+      if (activeFolderModalId) openMobileFolderModal(activeFolderModalId);
+      showToast(`تم إنشاء الملف "${cleanName}"`);
+      return newFile;
+    }
+
+    function movePersonalFileToFolder(fileId, folderId, toDesktop = false) {
+      const pf = (state.personalFiles || []).find(f => f.id === fileId);
+      if (!pf) return;
+      if (toDesktop || !folderId) {
+        pf.folderId = null;
+        pf.onDesktop = true;
+      } else {
+        pf.folderId = folderId;
+        pf.onDesktop = false;
+      }
+      saveState();
+      if (activeFolderModalId) openMobileFolderModal(activeFolderModalId);
+      showToast(toDesktop ? `تم نقل "${pf.name}" إلى سطح المكتب` : `تم نقل "${pf.name}" إلى المجلد`);
+    }
+
+    function deletePersonalFile(fileId) {
+      const idx = (state.personalFiles || []).findIndex(f => f.id === fileId);
+      if (idx === -1) return;
+      const name = state.personalFiles[idx].name;
+      state.personalFiles.splice(idx, 1);
+      delete state.desktopPositions[fileId];
+      if (activeFileEditorId === fileId) activeFileEditorId = null;
+      saveState();
+      if (activeFolderModalId) openMobileFolderModal(activeFolderModalId);
+      showToast(`تم حذف الملف "${name}"`);
+    }
+
+    function openPersonalFileEditor(fileId) {
+      const pf = (state.personalFiles || []).find(f => f.id === fileId);
+      if (!pf) return;
+      activeFileEditorId = fileId;
+      const modal = document.getElementById("windowModal");
+      const content = document.getElementById("winContent");
+      content.classList.remove("store-bg");
+      document.getElementById("winTitle").textContent = `محرر الملفات — ${pf.name}`;
+
+      content.innerHTML = `
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+            <strong>📄 ${escapeHtml(pf.name)}</strong>
+            <div style="display:flex;gap:6px;flex-wrap:wrap">
+              ${pf.folderId ? `<button type="button" class="btn secondary" onclick="openMobileFolderModal('${escapeHtml(pf.folderId)}')">العودة للمجلد</button>` : ""}
+              <button type="button" class="btn teal" onclick="downloadPersonalFile('${escapeHtml(pf.id)}')">تنزيل الملف</button>
+              <button type="button" class="btn danger" onclick="deletePersonalFile('${escapeHtml(pf.id)}');closeWindow()">حذف الملف</button>
+            </div>
+          </div>
+          <label>اسم الملف
+            <input type="text" id="pfileNameEdit" value="${escapeHtml(pf.name)}" />
+          </label>
+          <label>محتوى الملف / المستند
+            <textarea id="pfileContentEdit" rows="12" style="font-family:ui-monospace,monospace">${escapeHtml(pf.content || "")}</textarea>
+          </label>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button type="button" class="btn ok" onclick="savePersonalFileChanges('${escapeHtml(pf.id)}')">حفظ التعديلات</button>
+          </div>
+        </div>
+      `;
+      modal.classList.add("open");
+    }
+
+    function savePersonalFileChanges(fileId) {
+      const pf = (state.personalFiles || []).find(f => f.id === fileId);
+      if (!pf) return;
+      const newName = (document.getElementById("pfileNameEdit")?.value || "").trim();
+      const newContent = document.getElementById("pfileContentEdit")?.value ?? "";
+      if (newName) pf.name = newName;
+      pf.content = newContent;
+      saveState();
+      showToast(`تم حفظ "${pf.name}"`);
+    }
+
+    function downloadPersonalFile(fileId) {
+      const pf = (state.personalFiles || []).find(f => f.id === fileId);
+      if (!pf) return;
+      const blob = new Blob([pf.content || ""], { type: "text/plain;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = pf.name || "document.txt";
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast(`تم تنزيل "${pf.name}"`);
     }
 
     function readPersistedDownloadedSites() {
@@ -1423,7 +2020,7 @@
 
     function loadState() {
       try {
-        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem("zozen_os_state_v12") || localStorage.getItem("zozen_os_state_v11") || localStorage.getItem("zozen_os_state_v10");
+        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem("zozen_os_state_v16") || localStorage.getItem("zozen_os_state_v15") || localStorage.getItem("zozen_os_state_v14") || localStorage.getItem("zozen_os_state_v13") || localStorage.getItem("zozen_os_state_v12") || localStorage.getItem("zozen_os_state_v11") || localStorage.getItem("zozen_os_state_v10");
         const base = cloneDefault();
         const savedDownloads = readPersistedDownloadedSites();
 
@@ -1441,7 +2038,7 @@
           : savedDownloads;
 
         const mergedMap = new Map();
-        [...savedDownloads, ...rawLinks].forEach(item => {
+        [...POPULAR_BUNDLED_APPS, ...savedDownloads, ...rawLinks].forEach(item => {
           if (!item || !item.url || isProtectedApp(item)) return;
           const key = canonicalUrlKey(item.url);
           if (!key) return;
@@ -1450,8 +2047,8 @@
             ...(prev || {}),
             ...item,
             url: normalizeUrl(item.url),
-            onDesktop: Boolean(prev?.onDesktop || item.onDesktop || item.downloadedToDevice),
-            downloadedToDevice: Boolean(prev?.downloadedToDevice || item.downloadedToDevice || item.onDesktop)
+            onDesktop: prev?.onDesktop !== undefined ? prev.onDesktop : (item.onDesktop !== false),
+            downloadedToDevice: prev?.downloadedToDevice !== undefined ? prev.downloadedToDevice : (item.downloadedToDevice !== false)
           });
         });
 
@@ -1469,6 +2066,15 @@
               : base.settings.bluetoothDevices
           },
           arena: { ...base.arena, ...(parsed.arena || {}) },
+          folders: Array.isArray(parsed.folders) && parsed.folders.length
+            ? parsed.folders.map(f => ({ ...f, appUrls: Array.isArray(f.appUrls) ? [...f.appUrls] : [] }))
+            : base.folders,
+          personalFiles: Array.isArray(parsed.personalFiles) && parsed.personalFiles.length
+            ? parsed.personalFiles.map(pf => ({ ...pf }))
+            : base.personalFiles,
+          desktopPositions: (parsed.desktopPositions && typeof parsed.desktopPositions === "object")
+            ? { ...parsed.desktopPositions }
+            : {},
           store: {
             ...base.store,
             ...(parsed.store || {}),
@@ -1559,7 +2165,6 @@
       } catch {}
     }
 
-    // مؤثرات صوتية للروبوت في وضع الأوفلاين فقط (صامتة بالكامل في الأونلاين)
     function playArenaBotTone(freq = 520, duration = 0.09) {
       if (state.arena?.mode !== "offline") return;
       if (!state.arena?.botSoundEnabled) return;
@@ -1647,6 +2252,9 @@
 
       const menuStore = document.getElementById("menuStoreIcon");
       if (menuStore) menuStore.innerHTML = getStoreLogoSvg(22);
+
+      const menuTerminal = document.getElementById("menuTerminalIcon");
+      if (menuTerminal) menuTerminal.innerHTML = getTerminalIconSvg(22);
 
       const menuPhone = document.getElementById("menuPhoneIcon");
       if (menuPhone) menuPhone.innerHTML = getNcPhoneIconSvg(22);
@@ -1783,7 +2391,8 @@
 
     function setDesktopSort(mode) {
       desktopSortMode = mode;
-      renderDesktop();
+      state.desktopPositions = {};
+      saveState();
       const labels = {
         default: "الترتيب الافتراضي",
         name_asc: "ترتيب أبجدي (أ - ي)",
@@ -1796,15 +2405,35 @@
       refreshUI();
       runNetworkDiagnostic();
       syncLinksFromSupabase();
-      showToast("تم تحديث سطح المكتب مع الحفاظ على المواقع المحمّلة");
+      showToast("تم تحديث سطح المكتب مع الحفاظ على المجلدات والملفات والتطبيقات");
     }
 
     function getVisibleDesktopItems() {
-      const cloudItems = state.store.links.filter(
-        l => !PROTECTED_SYSTEM_ITEMS.some(d => d.url && canonicalUrlKey(d.url) === canonicalUrlKey(l.url))
-      );
+      const folderEntries = (state.folders || []).map(f => ({
+        id: f.id,
+        title: f.name,
+        folderId: f.id,
+        folderKind: f.kind || "apps",
+        iconType: f.kind === "personal" ? "personal_folder" : "mobile_folder",
+        onDesktop: true
+      }));
 
-      let allItems = [...PROTECTED_SYSTEM_ITEMS, ...cloudItems].filter(isItemOnDesktop);
+      const desktopPersonalFiles = (state.personalFiles || [])
+        .filter(pf => pf.onDesktop)
+        .map(pf => ({
+          id: pf.id,
+          title: pf.name,
+          personalFileId: pf.id,
+          kind: "personal_file",
+          iconType: "personal_file",
+          onDesktop: true
+        }));
+
+      const cloudItems = state.store.links
+        .filter(l => !PROTECTED_SYSTEM_ITEMS.some(d => d.url && canonicalUrlKey(d.url) === canonicalUrlKey(l.url)))
+        .filter(l => !getFolderForItem(l));
+
+      let allItems = [...PROTECTED_SYSTEM_ITEMS, ...folderEntries, ...desktopPersonalFiles, ...cloudItems].filter(isItemOnDesktop);
 
       if (desktopSortMode === "name_asc") {
         allItems = allItems.slice().sort((a, b) => String(a.title || "").localeCompare(String(b.title || ""), "ar"));
@@ -1814,73 +2443,403 @@
       return allItems;
     }
 
+    function computeDefaultGridPosition(index, desktopWidth = 1024) {
+      const colW = 110;
+      const rowH = 116;
+      const pad = 14;
+      const cols = Math.max(1, Math.floor((desktopWidth - pad * 2) / colW));
+      const col = index % cols;
+      const row = Math.floor(index / cols);
+      return {
+        x: pad + col * colW,
+        y: pad + row * rowH
+      };
+    }
+
+    function buildMobileFolderIconHtml(folder) {
+      if (folder?.kind === "personal") {
+        return `<div class="desk-icon-box personal-folder-box"><span>🗂</span></div>`;
+      }
+      const inside = getItemsInFolder(folder).slice(0, 4);
+      const cells = [0, 1, 2, 3].map(idx => {
+        const app = inside[idx];
+        if (!app) {
+          return `<span class="folder-mini-cell"></span>`;
+        }
+        const fav = getSiteFaviconUrl(resolveLaunchTargetUrl(app) || app.url);
+        return `<span class="folder-mini-cell"><img src="${fav}" alt="" onerror="this.style.display='none';this.nextElementSibling.style.display='inline'" /><span class="folder-mini-dot" style="display:none">${escapeHtml((app.title || "A").charAt(0))}</span></span>`;
+      });
+      return `<div class="desk-icon-box mobile-folder-box">${cells.join("")}</div>`;
+    }
+
+    function openMobileFolderModal(folderId) {
+      const folder = (state.folders || []).find(f => f.id === folderId);
+      if (!folder) return;
+      activeFolderModalId = folderId;
+
+      const modal = document.getElementById("windowModal");
+      const content = document.getElementById("winContent");
+      content.classList.remove("store-bg");
+      const isPersonal = folder.kind === "personal";
+      document.getElementById("winTitle").textContent = `${isPersonal ? "مجلد ملفات" : "مجلد تطبيقات"}: ${folder.name}`;
+
+      if (isPersonal) {
+        const filesInside = getPersonalFilesInFolder(folder.id);
+        const filesHtml = filesInside.length
+          ? filesInside.map(pf => `
+              <div class="folder-app-tile">
+                <button type="button" style="background:none;border:0;padding:0;display:flex;flex-direction:column;align-items:center;gap:6px;width:100%" onclick="openPersonalFileEditor('${escapeHtml(pf.id)}')">
+                  <span class="desk-icon-box personal-file-box"><span>📄</span></span>
+                  <span class="desk-label">${escapeHtml(pf.name)}</span>
+                </button>
+                <div style="display:flex;gap:4px;flex-wrap:wrap;justify-content:center">
+                  <button type="button" class="btn secondary" style="padding:3px 6px;font-size:10px" onclick="movePersonalFileToFolder('${escapeHtml(pf.id)}','',true)">للمكتب</button>
+                  <button type="button" class="btn danger" style="padding:3px 6px;font-size:10px" onclick="deletePersonalFile('${escapeHtml(pf.id)}')">حذف</button>
+                </div>
+              </div>
+            `).join("")
+          : `<div style="font-size:12px;color:var(--muted)">لا توجد ملفات داخل هذا المجلد حالياً.</div>`;
+
+        content.innerHTML = `
+          <div class="card">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
+              <strong>مجلد ملفات ومستندات شخصية: "${escapeHtml(folder.name)}" (${filesInside.length} ملف)</strong>
+              <span class="status-pill on">مجلد ملفات (مستقل عن التطبيقات)</span>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:end">
+              <label style="flex:1;min-width:180px">تغيير اسم المجلد
+                <input type="text" id="folderRenameInput" value="${escapeHtml(folder.name)}" placeholder="أدخل اسم المجلد الجديد" />
+              </label>
+              <button type="button" class="btn blue" onclick="renameMobileFolder('${escapeHtml(folder.id)}', document.getElementById('folderRenameInput')?.value)">حفظ الاسم</button>
+              ${folder.id !== "folder-personal-docs" ? `<button type="button" class="btn danger" onclick="deletePersonalFolder('${escapeHtml(folder.id)}')">حذف المجلد</button>` : ""}
+            </div>
+            <div class="folder-apps-grid">${filesHtml}</div>
+          </div>
+
+          <div class="card">
+            <strong>إنشاء ملف أو مستند جديد داخل المجلد</strong>
+            <div class="grid-2">
+              <label>اسم الملف (مثال: تقرير.txt أو ملاحظة.md)
+                <input type="text" id="newPersonalFileName" placeholder="مستند_جديد.txt" />
+              </label>
+              <label>محتوى أولي
+                <input type="text" id="newPersonalFileContent" placeholder="اكتب نص المستند هنا..." />
+              </label>
+            </div>
+            <div>
+              <button type="button" class="btn ok" onclick="createPersonalFile('${escapeHtml(folder.id)}', document.getElementById('newPersonalFileName')?.value, document.getElementById('newPersonalFileContent')?.value)">+ إنشاء ملف</button>
+            </div>
+          </div>
+        `;
+        modal.classList.add("open");
+        return;
+      }
+
+      const insideItems = getItemsInFolder(folder);
+      const tilesHtml = insideItems.length
+        ? insideItems.map(app => {
+            const fav = getSiteFaviconUrl(resolveLaunchTargetUrl(app) || app.url);
+            return `
+              <div class="folder-app-tile">
+                <button type="button" style="background:none;border:0;padding:0;display:flex;flex-direction:column;align-items:center;gap:6px;width:100%" onclick="openStoreItemById('${escapeHtml(app.id)}')">
+                  <span class="desk-icon-box"><img src="${fav}" alt="" onerror="this.style.display='none'" /></span>
+                  <span class="desk-label">${escapeHtml(app.title)}</span>
+                </button>
+                <button type="button" class="btn secondary" style="padding:3px 7px;font-size:10.5px" onclick="moveAppToFolder('${escapeHtml(app.url)}','')">إخراج للمكتب</button>
+              </div>
+            `;
+          }).join("")
+        : `<div style="font-size:12px;color:var(--muted)">هذا المجلد فارغ حالياً.</div>`;
+
+      const outsideApps = state.store.links.filter(l => !isProtectedApp(l) && !getFolderForItem(l) && !isItemUninstalled(l));
+      const addSelectOptions = outsideApps.map(a =>
+        `<option value="${escapeHtml(a.url)}">${escapeHtml(a.title)} (${escapeHtml(a.owner || "App")})</option>`
+      ).join("");
+
+      content.innerHTML = `
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
+            <strong>محتويات مجلد التطبيقات "${escapeHtml(folder.name)}" (${insideItems.length} تطبيق)</strong>
+            <span class="status-pill on">مجلد تطبيقات</span>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:end">
+            <label style="flex:1;min-width:180px">تغيير اسم المجلد
+              <input type="text" id="folderRenameInput" value="${escapeHtml(folder.name)}" placeholder="أدخل اسم المجلد الجديد" />
+            </label>
+            <button type="button" class="btn blue" onclick="renameMobileFolder('${escapeHtml(folder.id)}', document.getElementById('folderRenameInput')?.value)">حفظ الاسم</button>
+          </div>
+          <div class="folder-apps-grid">${tilesHtml}</div>
+        </div>
+
+        <div class="card">
+          <strong>إضافة تطبيق إلى المجلد</strong>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <select id="folderAddAppSelect" style="flex:1;min-width:200px">
+              ${addSelectOptions || `<option value="">لا توجد تطبيقات خارج المجلدات</option>`}
+            </select>
+            <button type="button" class="btn ok" onclick="const v=document.getElementById('folderAddAppSelect')?.value;if(v)moveAppToFolder(v,'${escapeHtml(folder.id)}')">إضافة للمجلد</button>
+          </div>
+        </div>
+      `;
+      modal.classList.add("open");
+    }
+
+    function canAcceptDrop(targetItem, draggedItem) {
+      if (!targetItem || !draggedItem || targetItem.id === draggedItem.id) return false;
+      if (targetItem.folderId) {
+        const folder = (state.folders || []).find(f => f.id === targetItem.folderId);
+        if (!folder) return false;
+        if (folder.kind === "personal") {
+          return draggedItem.kind === "personal_file";
+        }
+        return Boolean(draggedItem.url && !isProtectedApp(draggedItem));
+      }
+      return false;
+    }
+
+    function handleItemDropOntoTarget(targetItem, draggedItem) {
+      if (!canAcceptDrop(targetItem, draggedItem)) return false;
+      const folder = (state.folders || []).find(f => f.id === targetItem.folderId);
+      if (!folder) return false;
+
+      if (folder.kind === "personal" && draggedItem.personalFileId) {
+        movePersonalFileToFolder(draggedItem.personalFileId, folder.id, false);
+        return true;
+      }
+      if (folder.kind !== "personal" && draggedItem.url) {
+        moveAppToFolder(draggedItem.url, folder.id);
+        return true;
+      }
+      return false;
+    }
+
+    function attachPointerDragToDesktopItem(btn, item, desktopEl) {
+      let startX = 0;
+      let startY = 0;
+      let origX = 0;
+      let origY = 0;
+      let moved = false;
+      let hoveredTargetItem = null;
+      let hoveredTargetBtn = null;
+
+      btn.addEventListener("pointerdown", (e) => {
+        if (e.button !== 0) return;
+        const rect = btn.getBoundingClientRect();
+        const deskRect = desktopEl.getBoundingClientRect();
+        origX = rect.left - deskRect.left + desktopEl.scrollLeft;
+        origY = rect.top - deskRect.top + desktopEl.scrollTop;
+        startX = e.clientX;
+        startY = e.clientY;
+        moved = false;
+        btn.setPointerCapture(e.pointerId);
+      });
+
+      btn.addEventListener("pointermove", (e) => {
+        if (!btn.hasPointerCapture(e.pointerId)) return;
+        const dx = e.clientX - startX;
+        const dy = e.clientY - startY;
+        if (!moved && Math.hypot(dx, dy) < 6) return;
+
+        if (!moved) {
+          moved = true;
+          btn.classList.add("dragging");
+          dragState = { item };
+        }
+
+        const deskRect = desktopEl.getBoundingClientRect();
+        const nextX = Math.max(6, Math.min(desktopEl.scrollWidth - 104, origX + dx));
+        const nextY = Math.max(6, Math.min(desktopEl.scrollHeight - 108, origY + dy));
+        btn.style.left = `${nextX}px`;
+        btn.style.top = `${nextY}px`;
+
+        // Check drop target over other desktop icons
+        const allBtns = Array.from(desktopEl.querySelectorAll(".desk-item"));
+        let foundTarget = null;
+        let foundBtn = null;
+        for (const otherBtn of allBtns) {
+          if (otherBtn === btn) continue;
+          const r = otherBtn.getBoundingClientRect();
+          if (e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom) {
+            const otherItem = otherBtn._deskItem;
+            if (canAcceptDrop(otherItem, item)) {
+              foundTarget = otherItem;
+              foundBtn = otherBtn;
+              break;
+            }
+          }
+        }
+
+        if (hoveredTargetBtn && hoveredTargetBtn !== foundBtn) {
+          hoveredTargetBtn.classList.remove("drop-target-hover");
+        }
+        if (foundBtn) {
+          foundBtn.classList.add("drop-target-hover");
+        }
+        hoveredTargetItem = foundTarget;
+        hoveredTargetBtn = foundBtn;
+      });
+
+      btn.addEventListener("pointerup", (e) => {
+        if (btn.hasPointerCapture(e.pointerId)) {
+          btn.releasePointerCapture(e.pointerId);
+        }
+        if (hoveredTargetBtn) {
+          hoveredTargetBtn.classList.remove("drop-target-hover");
+        }
+        if (moved) {
+          btn.classList.remove("dragging");
+          const droppedOnFolder = hoveredTargetItem && handleItemDropOntoTarget(hoveredTargetItem, item);
+          if (!droppedOnFolder) {
+            const finalLeft = parseFloat(btn.style.left) || origX;
+            const finalTop = parseFloat(btn.style.top) || origY;
+            state.desktopPositions[item.id] = { x: Math.round(finalLeft), y: Math.round(finalTop) };
+            saveState();
+          }
+          dragState = null;
+          setTimeout(() => { btn._suppressClick = false; }, 0);
+        }
+        hoveredTargetItem = null;
+        hoveredTargetBtn = null;
+      });
+
+      btn.addEventListener("click", (e) => {
+        if (moved) {
+          e.preventDefault();
+          e.stopPropagation();
+          moved = false;
+        }
+      }, true);
+    }
+
     function renderDesktop() {
       enforceProtectedApps(state);
       const desktop = document.getElementById("desktop");
       desktop.innerHTML = "";
 
       const allItems = getVisibleDesktopItems();
+      const deskW = desktop.clientWidth || window.innerWidth || 1024;
 
-      allItems.forEach(item => {
+      allItems.forEach((item, index) => {
         const btn = document.createElement("button");
         btn.type = "button";
         btn.className = "desk-item";
+        btn._deskItem = item;
+
+        const savedPos = state.desktopPositions?.[item.id];
+        const pos = (savedPos && typeof savedPos.x === "number" && typeof savedPos.y === "number")
+          ? savedPos
+          : computeDefaultGridPosition(index, deskW);
+        btn.style.left = `${pos.x}px`;
+        btn.style.top = `${pos.y}px`;
+
         btn.oncontextmenu = (e) => {
           e.preventDefault();
           e.stopPropagation();
           openContextMenu(e.clientX, e.clientY, item);
         };
 
-        const box = document.createElement("div");
-        box.className = "desk-icon-box";
-
-        if (item.iconType === "zozen_bolt" || (item.url && isZozenUrl(item.url))) {
-          box.classList.add("zozen-bolt-box");
-          box.innerHTML = BOLT_SVG;
-          btn.onclick = () => handleSiteLaunch(item);
-        } else if (item.iconType === "arena_app") {
-          box.classList.add("arena-app-box");
-          box.innerHTML = getArenaIconSvg(34);
-          btn.onclick = () => openApp("arena");
-        } else if (item.iconType === "zozen_store") {
-          box.classList.add("zozen-store-box");
-          box.innerHTML = getStoreLogoSvg(44);
-          btn.onclick = () => openApp("store");
-        } else if (item.iconType === "nc_phone" || item.iconType === "phone_svg") {
-          box.classList.add("nc-phone-box");
-          box.innerHTML = getNcPhoneIconSvg(44);
-          btn.onclick = () => openApp("phone");
-        } else if (item.iconType === "camera_app") {
-          box.classList.add("camera-app-box");
-          box.innerHTML = getCameraIconSvg(34);
-          btn.onclick = () => openApp("camera");
-        } else if (item.iconType === "settings_svg") {
-          box.innerHTML = SETTINGS_ICON_SVG;
-          btn.onclick = () => openApp("settings");
-        } else if (item.iconType === "doors_install") {
-          box.classList.add("doors-install-box");
-          box.innerHTML = DOORS_INSTALL_ICON_SVG;
-          btn.onclick = () => openDualBootInstaller();
+        if (item.iconType === "mobile_folder" || item.iconType === "personal_folder") {
+          const folder = (state.folders || []).find(f => f.id === item.folderId);
+          btn.insertAdjacentHTML("beforeend", buildMobileFolderIconHtml(folder));
+          btn.onclick = () => openMobileFolderModal(item.folderId);
+        } else if (item.iconType === "personal_file") {
+          btn.insertAdjacentHTML("beforeend", `<div class="desk-icon-box personal-file-box"><span>📄</span></div>`);
+          btn.onclick = () => openPersonalFileEditor(item.personalFileId);
         } else {
-          const img = document.createElement("img");
-          img.src = getSiteFaviconUrl(resolveLaunchTargetUrl(item) || item.url);
-          img.alt = "";
-          img.onerror = () => {
-            img.style.display = "none";
-            box.innerHTML = `<svg width="24" height="24" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="#0284c7" stroke-width="2"/><ellipse cx="12" cy="12" rx="4.5" ry="9" stroke="#0284c7" stroke-width="1.5"/><line x1="3" y1="12" x2="21" y2="12" stroke="#0284c7" stroke-width="1.5"/></svg>`;
-          };
-          box.appendChild(img);
-          btn.onclick = () => handleSiteLaunch(item);
+          const box = document.createElement("div");
+          box.className = "desk-icon-box";
+
+          if (item.iconType === "zozen_bolt" || (item.url && isZozenUrl(item.url))) {
+            box.classList.add("zozen-bolt-box");
+            box.innerHTML = BOLT_SVG;
+            btn.onclick = () => handleSiteLaunch(item);
+          } else if (item.iconType === "arena_app") {
+            box.classList.add("arena-app-box");
+            box.innerHTML = getArenaIconSvg(34);
+            btn.onclick = () => openApp("arena");
+          } else if (item.iconType === "terminal_app") {
+            box.style.background = "#0f172a";
+            box.innerHTML = getTerminalIconSvg(28);
+            btn.onclick = () => openApp("terminal");
+          } else if (item.iconType === "zozen_store") {
+            box.classList.add("zozen-store-box");
+            box.innerHTML = getStoreLogoSvg(44);
+            btn.onclick = () => openApp("store");
+          } else if (item.iconType === "nc_phone" || item.iconType === "phone_svg") {
+            box.classList.add("nc-phone-box");
+            box.innerHTML = getNcPhoneIconSvg(44);
+            btn.onclick = () => openApp("phone");
+          } else if (item.iconType === "camera_app") {
+            box.classList.add("camera-app-box");
+            box.innerHTML = getCameraIconSvg(34);
+            btn.onclick = () => openApp("camera");
+          } else if (item.iconType === "settings_svg") {
+            box.innerHTML = SETTINGS_ICON_SVG;
+            btn.onclick = () => openApp("settings");
+          } else if (item.iconType === "doors_install") {
+            box.classList.add("doors-install-box");
+            box.innerHTML = DOORS_INSTALL_ICON_SVG;
+            btn.onclick = () => openDualBootInstaller();
+          } else {
+            const img = document.createElement("img");
+            img.src = getSiteFaviconUrl(resolveLaunchTargetUrl(item) || item.url);
+            img.alt = "";
+            img.onerror = () => {
+              img.style.display = "none";
+              box.innerHTML = `<svg width="24" height="24" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="#0284c7" stroke-width="2"/><ellipse cx="12" cy="12" rx="4.5" ry="9" stroke="#0284c7" stroke-width="1.5"/><line x1="3" y1="12" x2="21" y2="12" stroke="#0284c7" stroke-width="1.5"/></svg>`;
+            };
+            box.appendChild(img);
+            btn.onclick = () => handleSiteLaunch(item);
+          }
+          btn.appendChild(box);
         }
 
         const lbl = document.createElement("span");
         lbl.className = "desk-label";
         lbl.textContent = item.title;
 
-        btn.append(box, lbl);
+        btn.appendChild(lbl);
+        attachPointerDragToDesktopItem(btn, item, desktop);
         desktop.appendChild(btn);
       });
     }
+
+    // External OS file drop onto Desktop
+    (function setupExternalDesktopDrop() {
+      const desktopEl = document.getElementById("desktop");
+      if (!desktopEl) return;
+
+      desktopEl.addEventListener("dragover", (e) => {
+        if (!e.dataTransfer || !Array.from(e.dataTransfer.types || []).includes("Files")) return;
+        e.preventDefault();
+        desktopEl.classList.add("external-drop-active");
+      });
+
+      desktopEl.addEventListener("dragleave", (e) => {
+        if (e.target === desktopEl) {
+          desktopEl.classList.remove("external-drop-active");
+        }
+      });
+
+      desktopEl.addEventListener("drop", async (e) => {
+        desktopEl.classList.remove("external-drop-active");
+        const files = Array.from(e.dataTransfer?.files || []);
+        if (!files.length) return;
+        e.preventDefault();
+
+        const personalFolder = (state.folders || []).find(f => f.kind === "personal");
+        for (const f of files) {
+          let txt = "";
+          try {
+            txt = await f.text();
+          } catch {
+            txt = `[ملف مستورد: ${f.name} — الحجم: ${f.size} بايت]`;
+          }
+          createPersonalFile(personalFolder ? personalFolder.id : null, f.name, txt);
+        }
+        showToast(`تم إفلات ${files.length} ملف داخل مجلد الملفات الشخصية`);
+      });
+    })();
 
     function openContextMenu(x, y, item = null) {
       contextTargetItem = item;
@@ -1888,22 +2847,84 @@
       if (!menu) return;
 
       const isWinOpen = document.getElementById("windowModal")?.classList.contains("open");
-      const targetUninstalled = item && !isProtectedApp(item) && isItemUninstalled(item);
+      const targetUninstalled = item && !isProtectedApp(item) && !item.folderId && !item.personalFileId && isItemUninstalled(item);
+      const parentFolder = item && item.url ? getFolderForItem(item) : null;
+      const ytFolder = (state.folders || []).find(f => f.id === "folder-youtube-suite") || state.folders?.find(f => f.kind !== "personal");
+      const personalFolders = (state.folders || []).filter(f => f.kind === "personal");
 
       let targetSection = "";
       if (item) {
-        const primaryAction = item.appKey
-          ? `openApp('${escapeHtml(item.appKey)}')`
-          : (targetUninstalled ? `installStoreLink('${escapeHtml(item.id)}')` : `openStoreItemById('${escapeHtml(item.id)}')`);
-        const primaryLabel = targetUninstalled ? `تنزيل (${escapeHtml(item.title)})` : `فتح ${escapeHtml(item.title)} في نافذة Edge`;
+        const primaryAction = item.folderId
+          ? `openMobileFolderModal('${escapeHtml(item.folderId)}')`
+          : (item.personalFileId
+              ? `openPersonalFileEditor('${escapeHtml(item.personalFileId)}')`
+              : (item.appKey
+                  ? `openApp('${escapeHtml(item.appKey)}')`
+                  : (targetUninstalled ? `installStoreLink('${escapeHtml(item.id)}')` : `openStoreItemById('${escapeHtml(item.id)}')`)));
+        const primaryLabel = item.folderId
+          ? `فتح مجلد ${escapeHtml(item.title)}`
+          : (item.personalFileId
+              ? `فتح الملف ${escapeHtml(item.title)}`
+              : (targetUninstalled ? `تنزيل (${escapeHtml(item.title)})` : `فتح ${escapeHtml(item.title)} في نافذة Edge`));
         const primarySign = targetUninstalled ? "⬇" : "▶";
+
+        const folderRenameAction = item.folderId
+          ? `<button type="button" class="ctx-btn" onclick="const n=prompt('الاسم الجديد لمجلد ${escapeHtml(item.title)}:', '${escapeHtml(item.title)}');if(n)renameMobileFolder('${escapeHtml(item.folderId)}',n);closeContextMenu()">
+               <span class="ctx-label-wrap"><span class="ctx-sign">✏</span><span>تغيير اسم المجلد</span></span>
+               <span class="ctx-shortcut">F2</span>
+             </button>`
+          : "";
+
+        const personalFolderDeleteAction = (item.folderId && item.folderKind === "personal" && item.folderId !== "folder-personal-docs")
+          ? `<button type="button" class="ctx-btn" onclick="deletePersonalFolder('${escapeHtml(item.folderId)}');closeContextMenu()">
+               <span class="ctx-label-wrap"><span class="ctx-sign">🗑</span><span>حذف المجلد الشخصي</span></span>
+               <span class="ctx-shortcut">Del</span>
+             </button>`
+          : "";
+
+        const folderMoveAction = item.url && !isProtectedApp(item)
+          ? (parentFolder
+              ? `<button type="button" class="ctx-btn" onclick="moveAppToFolder('${escapeHtml(item.url)}','');closeContextMenu()">
+                   <span class="ctx-label-wrap"><span class="ctx-sign">📤</span><span>إخراج من مجلد ${escapeHtml(parentFolder.name)}</span></span>
+                   <span class="ctx-shortcut">مكتب</span>
+                 </button>`
+              : (ytFolder
+                  ? `<button type="button" class="ctx-btn" onclick="moveAppToFolder('${escapeHtml(item.url)}','${escapeHtml(ytFolder.id)}');closeContextMenu()">
+                       <span class="ctx-label-wrap"><span class="ctx-sign">📁</span><span>نقل إلى مجلد ${escapeHtml(ytFolder.name)}</span></span>
+                       <span class="ctx-shortcut">مجلد</span>
+                     </button>`
+                  : ""))
+          : "";
+
+        const personalFileActions = item.personalFileId
+          ? `
+            ${personalFolders.map(pf => `
+              <button type="button" class="ctx-btn" onclick="movePersonalFileToFolder('${escapeHtml(item.personalFileId)}','${escapeHtml(pf.id)}',false);closeContextMenu()">
+                <span class="ctx-label-wrap"><span class="ctx-sign">🗂</span><span>نقل إلى مجلد ${escapeHtml(pf.name)}</span></span>
+                <span class="ctx-shortcut">ملفات</span>
+              </button>
+            `).join("")}
+            <button type="button" class="ctx-btn" onclick="downloadPersonalFile('${escapeHtml(item.personalFileId)}');closeContextMenu()">
+              <span class="ctx-label-wrap"><span class="ctx-sign">⬇</span><span>تنزيل الملف</span></span>
+              <span class="ctx-shortcut">Save</span>
+            </button>
+            <button type="button" class="ctx-btn" onclick="deletePersonalFile('${escapeHtml(item.personalFileId)}');closeContextMenu()">
+              <span class="ctx-label-wrap"><span class="ctx-sign">🗑</span><span>حذف الملف</span></span>
+              <span class="ctx-shortcut">Del</span>
+            </button>
+          `
+          : "";
 
         targetSection = `
           <button type="button" class="ctx-btn" onclick="${primaryAction};closeContextMenu()">
             <span class="ctx-label-wrap"><span class="ctx-sign">${primarySign}</span><span>${primaryLabel}</span></span>
             <span class="ctx-shortcut">↵</span>
           </button>
-          ${!isProtectedApp(item) && !targetUninstalled && item.url ? `
+          ${folderRenameAction}
+          ${personalFolderDeleteAction}
+          ${folderMoveAction}
+          ${personalFileActions}
+          ${!isProtectedApp(item) && !item.folderId && !item.personalFileId && !targetUninstalled && item.url ? `
             <button type="button" class="ctx-btn" onclick="removeStoreLink('${escapeHtml(item.id)}');closeContextMenu()">
               <span class="ctx-label-wrap"><span class="ctx-sign">🗑</span><span>إزالة من سطح المكتب (يبقى في المتجر)</span></span>
               <span class="ctx-shortcut">Del</span>
@@ -1915,6 +2936,18 @@
 
       menu.innerHTML = `
         ${targetSection}
+        <button type="button" class="ctx-btn" onclick="const n=prompt('اسم مجلد التطبيقات الجديد:');if(n)createMobileFolder(n,'apps');closeContextMenu()">
+          <span class="ctx-label-wrap"><span class="ctx-sign">📁</span><span>إنشاء مجلد تطبيقات جديد</span></span>
+          <span class="ctx-shortcut">+</span>
+        </button>
+        <button type="button" class="ctx-btn" onclick="const n=prompt('اسم مجلد الملفات الشخصية الجديد:');if(n)createMobileFolder(n,'personal');closeContextMenu()">
+          <span class="ctx-label-wrap"><span class="ctx-sign">🗂</span><span>إنشاء مجلد ملفات شخصية</span></span>
+          <span class="ctx-shortcut">Doc</span>
+        </button>
+        <button type="button" class="ctx-btn" onclick="const n=prompt('اسم ملف نصي جديد:');if(n)createPersonalFile(null,n,'');closeContextMenu()">
+          <span class="ctx-label-wrap"><span class="ctx-sign">📄</span><span>إنشاء ملف شخصي على المكتب</span></span>
+          <span class="ctx-shortcut">Txt</span>
+        </button>
         <button type="button" class="ctx-btn" onclick="refreshSystemView();closeContextMenu()">
           <span class="ctx-label-wrap"><span class="ctx-sign">↻</span><span>تحديث ومزامنة السحابة</span></span>
           <span class="ctx-shortcut">F5</span>
@@ -1929,10 +2962,14 @@
           <span class="ctx-shortcut">${desktopSortMode === "name_desc" ? "✓" : "Z-A"}</span>
         </button>
         <button type="button" class="ctx-btn" onclick="setDesktopSort('default');closeContextMenu()">
-          <span class="ctx-label-wrap"><span class="ctx-sign">⊞</span><span>الترتيب الافتراضي</span></span>
+          <span class="ctx-label-wrap"><span class="ctx-sign">⊞</span><span>إعادة ضبط الشبكة الافتراضية</span></span>
           <span class="ctx-shortcut">${desktopSortMode === "default" ? "✓" : "1-N"}</span>
         </button>
         <div class="ctx-divider"></div>
+        <button type="button" class="ctx-btn" onclick="openApp('terminal');closeContextMenu()">
+          <span class="ctx-label-wrap"><span class="ctx-sign">>_</span><span>وحدة الطرفية (Terminal)</span></span>
+          <span class="ctx-shortcut">Alt+T</span>
+        </button>
         <button type="button" class="ctx-btn" onclick="openApp('arena');closeContextMenu()">
           <span class="ctx-label-wrap"><span class="ctx-sign">🎮</span><span>Zozen Arena (لعبة)</span></span>
           <span class="ctx-shortcut">Alt+G</span>
@@ -1963,8 +3000,8 @@
       `;
 
       menu.classList.add("open");
-      const menuW = 268;
-      const menuH = menu.offsetHeight || 280;
+      const menuW = 288;
+      const menuH = menu.offsetHeight || 300;
       const safeX = Math.max(8, Math.min(x, window.innerWidth - menuW - 8));
       const safeY = Math.max(38, Math.min(y, window.innerHeight - menuH - 68));
       menu.style.left = `${safeX}px`;
@@ -1981,10 +3018,8 @@
       if (e.target.closest("input, textarea, select")) return;
       e.preventDefault();
       const deskBtn = e.target.closest(".desk-item");
-      if (deskBtn) {
-        const idx = Array.from(document.querySelectorAll("#desktop .desk-item")).indexOf(deskBtn);
-        const allItems = getVisibleDesktopItems();
-        return openContextMenu(e.clientX, e.clientY, allItems[idx] || null);
+      if (deskBtn && deskBtn._deskItem) {
+        return openContextMenu(e.clientX, e.clientY, deskBtn._deskItem);
       }
       openContextMenu(e.clientX, e.clientY, null);
     });
@@ -2072,6 +3107,9 @@
         } else if (k === "z") {
           e.preventDefault();
           openZozenIframe();
+        } else if (k === "t") {
+          e.preventDefault();
+          openApp("terminal");
         } else if (k === "p") {
           e.preventDefault();
           openApp("phone");
@@ -2093,7 +3131,8 @@
       const dock = document.getElementById("dockChips");
       dock.innerHTML = `
         <button class="dock-chip" onclick="openApp('arena')">${getArenaIconSvg(16)} Zozen Arena</button>
-        <button class="dock-chip" onclick="openDualBootInstaller()">${DOORS_INSTALL_ICON_SVG} تثبيت النظام</button>
+        <button class="dock-chip" onclick="openApp('terminal')">${getTerminalIconSvg(16)} Terminal</button>
+        <button class="dock-chip" onclick="openDualBootInstaller()">${DOORS_INSTALL_ICON_SVG} تثبيت / جهاز ثانوي</button>
         <button class="dock-chip" onclick="openApp('camera')">${getCameraIconSvg(16)} Camera</button>
         <button class="dock-chip" onclick="openApp('phone')">${getNcPhoneIconSvg(16)} NC Phone</button>
         <button class="dock-chip active-store" onclick="openApp('store')">${getStoreLogoSvg(18)} Zozen Store</button>
@@ -2154,7 +3193,6 @@
       }
     }
 
-    // إغلاق اتصال الأونلاين وحلقات اللعبة بأمان
     function disconnectArenaRealtime() {
       if (arenaHeartbeatTimer) {
         clearInterval(arenaHeartbeatTimer);
@@ -2191,6 +3229,8 @@
     function closeWindow() {
       stopCameraStream();
       stopArenaLoop();
+      activeFolderModalId = null;
+      activeFileEditorId = null;
       const content = document.getElementById("winContent");
       const modal = document.getElementById("windowModal");
       storeInnerBox = null;
@@ -2232,6 +3272,7 @@
       if (appKey !== "camera") stopCameraStream();
       if (appKey !== "arena") stopArenaLoop();
       if (appKey === "arena") return renderArenaApp();
+      if (appKey === "terminal") return renderTerminalApp();
       if (appKey === "phone" || appKey === "calls") return renderPhoneApp();
       if (appKey === "camera") return renderCameraApp();
       if (appKey === "store") return renderStoreApp(true);
@@ -2239,7 +3280,135 @@
       if (appKey === "install") return openDualBootInstaller();
     }
 
-    // ==================== لعبة Zozen Arena (أونلاين حقيقي متزامن للحركة والدردشة + أوفلاين + سكن وملابس) ====================
+    // ==================== وحدة الطرفية (Terminal) ====================
+    function executeTerminalCommand(rawLine) {
+      const line = String(rawLine || "").trim();
+      if (!line) return "";
+
+      const parts = line.split(/\s+/);
+      const cmd = (parts[0] || "").toLowerCase();
+      const arg1 = parts[1] || "";
+      const rest = parts.slice(2).join(" ");
+
+      if (cmd === "help") {
+        return [
+          "Available commands:",
+          "  help                 Show commands list",
+          "  ls                   List folders and personal files",
+          "  desktop              List desktop items",
+          "  mkdir <name>         Create personal folder on desktop",
+          "  touch <file> [text]  Create personal file",
+          "  cat <file>           Read personal file content",
+          "  drive [C:|D:|E:]    Show or set target drive",
+          "  arena                Open Zozen Arena",
+          "  store                Open Zozen Store",
+          "  clear                Clear terminal output"
+        ].join("\n");
+      }
+
+      if (cmd === "clear") {
+        terminalHistory = [];
+        return "__CLEAR__";
+      }
+
+      if (cmd === "ls") {
+        const folderLines = (state.folders || []).map(f => `[DIR:${f.kind}] ${f.name}`);
+        const fileLines = (state.personalFiles || []).map(pf => `[FILE] ${pf.name}`);
+        return [...folderLines, ...fileLines].join("\n") || "(empty)";
+      }
+
+      if (cmd === "desktop") {
+        return getVisibleDesktopItems().map(it => `- ${it.title}`).join("\n");
+      }
+
+      if (cmd === "mkdir") {
+        if (!arg1) return "Usage: mkdir <folder_name>";
+        createMobileFolder(arg1, "personal");
+        return `Created personal folder: ${arg1}`;
+      }
+
+      if (cmd === "touch") {
+        if (!arg1) return "Usage: touch <filename> [content]";
+        const personalFolder = (state.folders || []).find(f => f.kind === "personal");
+        createPersonalFile(personalFolder ? personalFolder.id : null, arg1, rest);
+        return `Created file: ${arg1}`;
+      }
+
+      if (cmd === "cat") {
+        if (!arg1) return "Usage: cat <filename>";
+        const found = (state.personalFiles || []).find(pf => pf.name.toLowerCase() === arg1.toLowerCase());
+        return found ? (found.content || "(empty file)") : `File not found: ${arg1}`;
+      }
+
+      if (cmd === "drive") {
+        if (!arg1) return `Active drive: ${state.settings.targetDrive || "D:"}`;
+        state.settings.targetDrive = arg1.toUpperCase();
+        saveState();
+        return `Target drive updated to: ${state.settings.targetDrive}`;
+      }
+
+      if (cmd === "arena") {
+        setTimeout(() => openApp("arena"), 80);
+        return "Launching Zozen Arena...";
+      }
+
+      if (cmd === "store") {
+        setTimeout(() => openApp("store"), 80);
+        return "Launching Zozen Store...";
+      }
+
+      return `Unknown command: '${cmd}'. Type 'help'.`;
+    }
+
+    function handleTerminalSubmit(event) {
+      if (event) event.preventDefault();
+      const inp = document.getElementById("terminalCommandInput");
+      const raw = (inp?.value || "").trim();
+      if (!raw) return;
+      if (inp) inp.value = "";
+
+      terminalHistory.push({ type: "cmd", text: `${state.account.username || "mustafa"}@doors:${state.settings.targetDrive || "D:"}$ ${raw}` });
+      const res = executeTerminalCommand(raw);
+      if (res === "__CLEAR__") {
+        renderTerminalApp();
+        return;
+      }
+      if (res) {
+        terminalHistory.push({ type: "out", text: res });
+      }
+      renderTerminalApp();
+    }
+
+    function renderTerminalApp() {
+      const modal = document.getElementById("windowModal");
+      const content = document.getElementById("winContent");
+      content.classList.remove("store-bg");
+      document.getElementById("winTitle").textContent = "Terminal — وحدة الطرفية";
+
+      const linesHtml = terminalHistory.length
+        ? terminalHistory.map(l => `<div class="${l.type === "cmd" ? "terminal-line-cmd" : "terminal-line-out"}">${escapeHtml(l.text)}</div>`).join("")
+        : `<div class="terminal-line-out">Terminal cleared. Type 'help'.</div>`;
+
+      content.innerHTML = `
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
+            <strong>وحدة طرفية للتحكم بالملفات والمجلدات والنظام</strong>
+            <button type="button" class="btn secondary" onclick="terminalHistory=[];renderTerminalApp()">مسح الشاشة</button>
+          </div>
+          <div id="terminalOutputBox" class="terminal-screen">${linesHtml}</div>
+          <form onsubmit="handleTerminalSubmit(event)" style="display:flex;gap:8px">
+            <input type="text" id="terminalCommandInput" placeholder="اكتب أمراً مثل: help أو ls أو mkdir notes أو touch todo.txt" autocomplete="off" />
+            <button type="submit" class="btn ok">تنفيذ</button>
+          </form>
+        </div>
+      `;
+      modal.classList.add("open");
+      const box = document.getElementById("terminalOutputBox");
+      if (box) box.scrollTop = box.scrollHeight;
+      setTimeout(() => document.getElementById("terminalCommandInput")?.focus(), 40);
+    }
+
+    // ==================== لعبة Zozen Arena ====================
     function spawnArenaTarget(arenaW, arenaH) {
       const margin = 64;
       return {
@@ -2364,7 +3533,6 @@
       return `realtime:zozen-arena-${arenaRoomId}`;
     }
 
-    // إرسال حدث إلى جميع اللاعبين عبر Supabase Realtime Broadcast + BroadcastChannel
     function broadcastArenaEvent(eventType, payload) {
       if (state.arena?.mode !== "online" || !navigator.onLine) return;
       const envelope = {
@@ -2848,7 +4016,6 @@
         }
       }
 
-      // في وضع الأونلاين: تحريك اللاعبين الحقيقيين بسلاسة نحو أحدث إحداثيات وصلت منهم وإظهار توقفهم بدقة
       if (!isOffline) {
         arenaOnlinePlayers.forEach(peer => {
           const dx = (peer.targetX ?? peer.x) - peer.x;
@@ -3348,6 +4515,24 @@
       showToast(target ? `تم حفظ وتنزيل "${target.title}" على الجهاز` : "تم التنزيل وحفظه على الجهاز");
     }
 
+    function installAllPopularApps() {
+      POPULAR_BUNDLED_APPS.forEach(pop => {
+        const key = canonicalUrlKey(pop.url);
+        const existing = state.store.links.find(l => canonicalUrlKey(l.url) === key);
+        if (existing) {
+          existing.onDesktop = true;
+          existing.downloadedToDevice = true;
+          existing.fromStoreOnly = false;
+          state.store.uninstalledIds = (state.store.uninstalledIds || []).filter(id => id !== existing.id);
+        } else {
+          state.store.links.push({ ...pop, onDesktop: true, downloadedToDevice: true, fromStoreOnly: false });
+        }
+      });
+      saveState();
+      renderStoreApp(false);
+      showToast("تم تثبيت جميع التطبيقات المشهورة على الجهاز");
+    }
+
     function toggleQuickUploadBox(forceState) {
       quickUploadOpen = typeof forceState === "boolean" ? forceState : !quickUploadOpen;
       const panel = document.getElementById("quickUploadPanel");
@@ -3503,15 +4688,15 @@
         if (!Array.isArray(rows)) return;
 
         const prevByKey = new Map();
-        [...readPersistedDownloadedSites(), ...(state.store.links || [])].forEach(l => {
+        [...POPULAR_BUNDLED_APPS, ...readPersistedDownloadedSites(), ...(state.store.links || [])].forEach(l => {
           if (!isProtectedApp(l) && l && l.url) {
             const k = canonicalUrlKey(l.url);
             const prev = prevByKey.get(k);
             prevByKey.set(k, {
               ...(prev || {}),
               ...l,
-              onDesktop: Boolean(prev?.onDesktop || l.onDesktop || l.downloadedToDevice),
-              downloadedToDevice: Boolean(prev?.downloadedToDevice || l.downloadedToDevice || l.onDesktop)
+              onDesktop: prev?.onDesktop !== undefined ? prev.onDesktop : (l.onDesktop !== false),
+              downloadedToDevice: prev?.downloadedToDevice !== undefined ? prev.downloadedToDevice : (l.downloadedToDevice !== false)
             });
           }
         });
@@ -3525,7 +4710,7 @@
           if (mergedByKey.has(cleanNorm)) return;
 
           const prev = prevByKey.get(cleanNorm);
-          const isDownloadedLocally = Boolean(prev?.onDesktop || prev?.downloadedToDevice);
+          const isDownloadedLocally = prev ? Boolean(prev.onDesktop || prev.downloadedToDevice) : false;
           mergedByKey.set(cleanNorm, {
             id: prev?.id || ("sb-" + (row.id || Date.now() + Math.random())),
             supabaseId: row.id || prev?.supabaseId || null,
@@ -3546,17 +4731,14 @@
         });
 
         prevByKey.forEach((localItem, cleanNorm) => {
-          if (!mergedByKey.has(cleanNorm) && (localItem.onDesktop || localItem.downloadedToDevice)) {
+          if (!mergedByKey.has(cleanNorm)) {
             mergedByKey.set(cleanNorm, {
               ...localItem,
               url: normalizeUrl(localItem.url),
               viewMode: "edge",
               iconType: "favicon",
               isPaid: false,
-              price: 0,
-              fromStoreOnly: false,
-              onDesktop: true,
-              downloadedToDevice: true
+              price: 0
             });
           }
         });
@@ -3609,6 +4791,7 @@
         const protectedItem = isProtectedApp(item);
         const onDesktop = isItemOnDesktop(item);
         const targetLaunch = resolveLaunchTargetUrl(item);
+        const inFolder = getFolderForItem(item);
 
         return `
           <div class="store-inner-drawer">
@@ -3620,10 +4803,10 @@
               <div>الرابط: <strong style="direction:ltr;display:inline-block">${escapeHtml(item.url || "")}</strong></div>
               <div>رابط التشغيل المباشر: <strong style="direction:ltr;display:inline-block">${escapeHtml(targetLaunch || item.url || "")}</strong></div>
               ${item.description ? `<div>الوصف الدلالي: <strong>${escapeHtml(item.description)}</strong></div>` : ""}
+              <div>المجلد: <strong>${inFolder ? `مجلد ${escapeHtml(inFolder.name)}` : "على سطح المكتب مباشرة"}</strong></div>
               <div>طريقة الفتح: <strong>نافذة Edge مستقلة</strong></div>
               <div>الحالة في المتجر: <strong>مجاني بالكامل</strong></div>
               <div>الحساب الرافع: <strong>${escapeHtml(item.owner || "System")}</strong> ${isMine ? "(حسابك الحالي)" : ""}</div>
-              <div>حالة الجهاز: <strong>${onDesktop ? "محفوظ ومُنزّل على الجهاز (يبقى بعد التحديث وإعادة الفتح)" : "داخل المتجر — اضغط تنزيل لحفظه على الجهاز"}</strong></div>
             </div>
             <div style="display:flex;gap:8px;flex-wrap:wrap">
               ${!onDesktop
@@ -3713,6 +4896,7 @@
               <div class="net-row"><strong>Zozen Arena</strong><span class="status-pill on">محمي من الحذف</span></div>
               <div class="net-row"><strong>Camera</strong><span class="status-pill on">محمي من الحذف</span></div>
               <div class="net-row"><strong>NC Phone</strong><span class="status-pill on">محمي من الحذف</span></div>
+              <div class="net-row"><strong>Terminal</strong><span class="status-pill on">محمي من الحذف</span></div>
               <div class="net-row"><strong>Zozen Store</strong><span class="status-pill on">محمي من الحذف</span></div>
               ${protList}
             </div>
@@ -3776,6 +4960,7 @@
             const isZozen = isZozenUrl(item.url);
             const protectedItem = isProtectedApp(item);
             const onDesktop = isItemOnDesktop(item);
+            const inFolder = getFolderForItem(item);
             const iconHtml = isZozen
               ? `<span style="width:34px;height:34px;border-radius:9px;background:linear-gradient(145deg,#f97316,#ea580c);display:grid;place-items:center">${BOLT_SVG}</span>`
               : `<img src="${getSiteFaviconUrl(resolveLaunchTargetUrl(item) || item.url)}" alt="" style="width:32px;height:32px;object-fit:contain;border-radius:6px" onerror="this.style.display='none'" />`;
@@ -3797,13 +4982,14 @@
                   <div>
                     <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
                       <strong>${escapeHtml(item.title)}</strong>
+                      ${inFolder ? `<span class="semantic-badge">مجلد ${escapeHtml(inFolder.name)}</span>` : ""}
                       ${matchPct !== null ? `<span class="semantic-badge">تطابق دلالي ${matchPct}%</span>` : ""}
                       ${!onDesktop ? `<span class="store-only-badge">في المتجر فقط</span>` : `<span class="status-pill on">محفوظ على الجهاز</span>`}
                     </div>
                     <div style="font-size:11px;color:var(--muted);direction:ltr;text-align:right">${escapeHtml(item.url || "")}</div>
                     ${item.description ? `<div style="font-size:11px;color:#0f766e;margin-top:2px">${escapeHtml(item.description)}</div>` : ""}
                     <div style="font-size:11px;color:var(--muted);display:flex;align-items:center;gap:5px;margin-top:2px">
-                      <span>الحساب: ${escapeHtml(item.owner || "System")}</span>
+                      <span>الناشر: ${escapeHtml(item.owner || "System")}</span>
                       <span>•</span>
                       <span style="font-size:10.5px;color:#0d9488;font-weight:700">مجاني • نافذة Edge</span>
                     </div>
@@ -3824,10 +5010,13 @@
             ${getStoreLogoSvg(58)}
             <div>
               <div style="font-size:16px;font-weight:800;color:#0f172a">Zozen Store</div>
-              <div style="font-size:12px;color:#475569">يُحفظ ما تحمّله على الجهاز تلقائياً ويبقى بعد التحديث أو إعادة الفتح</div>
+              <div style="font-size:12px;color:#475569">مجلد YouTube يضم Google و Microsoft بينما Meta مباشرة على سطح المكتب</div>
             </div>
           </div>
-          <span class="status-pill on">حفظ دائم على الجهاز + سحابة</span>
+          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+            <button type="button" class="btn teal" onclick="installAllPopularApps()">تثبيت الكل على الجهاز</button>
+            <span class="status-pill on">حفظ دائم على الجهاز</span>
+          </div>
         </div>
 
         <div class="store-search-bar">
@@ -3836,7 +5025,7 @@
             type="search"
             id="storeSearchInput"
             value="${escapeHtml(storeSearchQuery)}"
-            placeholder="بحث دلالي بالمعنى: جرّب (رياضيات، رسم، مخططات، فضاء، برمجة، ألعاب)..."
+            placeholder="بحث دلالي: جرّب (يوتيوب، فيسبوك، انستغرام، wps، خرائط، واتساب، ذكاء اصطناعي)..."
             oninput="runMiniSemanticStoreSearch(this.value)"
           />
           ${storeSearchQuery
@@ -3940,17 +5129,17 @@
       const sizeGb = Math.max(16, Number(document.getElementById("doorsPartSize")?.value || state.settings.partSizeGb || 64));
       const fsType = document.getElementById("doorsFsType")?.value || state.settings.fsType || "ext4";
       const disk = (document.getElementById("doorsTargetDisk")?.value || state.settings.targetDisk || "/dev/nvme0n1").trim();
+      const role = document.getElementById("doorsSecondaryRole")?.value || state.settings.secondaryOsRole || "جهاز ثانوي (Dual-Boot / USB / VHD)";
 
       return [
         "#!/usr/bin/env bash",
         "set -e",
-        "# Doors Dual-Boot Installer (Alongside Windows)",
+        `# Doors OS Installer — Role: ${role}`,
         `# Target Disk: ${disk} | Allocated Space: ${sizeGb}G | Filesystem: ${fsType}`,
         "",
-        'echo "1. تأكد من توفر مساحة غير مخصصة بجانب قسم Windows."',
-        `echo "2. إنشاء قسم جديد بحجم ${sizeGb}G على ${disk} وتهيئته بنظام ${fsType}."`,
-        'echo "3. تثبيت ملفات نظام Doors إلى القسم الجديد دون المساس بقسم Windows أو EFI."',
-        'echo "4. تسجيل إدخال Doors في قائمة الإقلاع بجانب Windows."'
+        'echo "1. تجهيز قسم مستقل أو قرص ثانوي لنظام Doors دون المساس بالنظام الأساسي."',
+        `echo "2. إنشاء قسم بحجم ${sizeGb}G على ${disk} وتهيئته بنظام ${fsType}."`,
+        'echo "3. نسخ حزمة نظام Doors وإعداد إدخال الإقلاع (Boot Entry)."'
       ].join("\n");
     }
 
@@ -3959,24 +5148,26 @@
       const fsType = document.getElementById("doorsFsType")?.value || "ext4";
       const disk = (document.getElementById("doorsTargetDisk")?.value || "/dev/nvme0n1").trim();
       const drive = document.getElementById("doorsTargetDriveSelect")?.value || state.settings.targetDrive || "D:";
+      const role = document.getElementById("doorsSecondaryRole")?.value || state.settings.secondaryOsRole || "جهاز ثانوي (Dual-Boot / USB / VHD)";
 
       state.settings.partSizeGb = sizeGb;
       state.settings.fsType = fsType;
       state.settings.targetDisk = disk;
       state.settings.targetDrive = drive;
+      state.settings.secondaryOsRole = role;
       saveState();
 
       const summary = document.getElementById("doorsInstallSummary");
       const box = document.getElementById("doorsInstallScriptBox");
       if (summary) {
         summary.innerHTML = `
-          القرص/الوجهة المحددة: <strong>${escapeHtml(drive)}</strong> — وسيتم تجهيز قسم مستقل لـ <strong>Doors</strong> بمساحة <strong>${sizeGb} GB</strong> بنظام <strong>${escapeHtml(fsType)}</strong> على القرص <strong>${escapeHtml(disk)}</strong> مع الإبقاء على نظام <strong>Windows</strong> دون تعديل أو حذف.
+          القرص/الوجهة: <strong>${escapeHtml(drive)}</strong> — وضع التثبيت: <strong>${escapeHtml(role)}</strong> — قسم مستقل بمساحة <strong>${sizeGb} GB</strong> بنظام <strong>${escapeHtml(fsType)}</strong> على القرص <strong>${escapeHtml(disk)}</strong>.
         `;
       }
       if (box) {
         box.value = buildDoorsInstallScript();
       }
-      showToast("تم تحديث خطة التثبيت واختيار القرص");
+      showToast("تم تحديث خطة التثبيت والنظام الثانوي");
     }
 
     function downloadDoorsInstallScript() {
@@ -3985,10 +5176,10 @@
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = "install-doors-alongside-windows.sh";
+      a.download = "install-doors-secondary-os.sh";
       a.click();
       URL.revokeObjectURL(url);
-      showToast("تم تحميل سكربت التثبيت");
+      showToast("تم تحميل سكربت التثبيت للجهاز الثانوي");
     }
 
     function downloadSystemHtmlFile() {
@@ -4008,7 +5199,7 @@
       a.download = fileName;
       a.click();
       URL.revokeObjectURL(url);
-      showToast(`تم تنزيل ${fileName} للقرص ${drive}`);
+      showToast(`تم تنزيل ${fileName} للقرص ${drive} / جهاز ثانوي`);
     }
 
     function exportSystemBundleFile() {
@@ -4016,47 +5207,55 @@
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = "DoorsOS_Pro_Bundle.json";
+      a.download = "DoorsOS_Pro_SecondaryOS_Bundle.json";
       a.click();
       URL.revokeObjectURL(url);
-      showToast("تم تصدير حزمة النظام JSON");
+      showToast("تم تصدير حزمة النظام للجهاز الثانوي (JSON)");
     }
 
     function openDualBootInstaller() {
       const modal = document.getElementById("windowModal");
       const content = document.getElementById("winContent");
       content.classList.remove("store-bg");
-      document.getElementById("winTitle").textContent = "تثبيت النظام واختيار القرص";
+      document.getElementById("winTitle").textContent = "تثبيت النظام واختيار القرص / جهاز ثانوي";
 
       const curDrive = state.settings.targetDrive || "D:";
       const curFile = state.settings.installFileName || "DoorsOS_Pro_index.html";
       const curDisk = state.settings.targetDisk || "/dev/nvme0n1";
       const curSize = state.settings.partSizeGb || 64;
       const curFs = state.settings.fsType || "ext4";
+      const curRole = state.settings.secondaryOsRole || "جهاز ثانوي (Dual-Boot / USB / VHD)";
 
       content.innerHTML = `
         <div class="grid-2">
           <div class="card">
-            <strong>1. اختيار القرص وتثبيت / تنزيل ملف النظام (index.html)</strong>
+            <strong>1. تنزيل النظام كنظام تشغيل لجهاز ثانوي أو قرص مستقل</strong>
+            <label>سيناريو التنزيل
+              <select id="doorsSecondaryRole" onchange="generateDoorsInstallPlan()">
+                <option value="جهاز ثانوي (Dual-Boot / USB / VHD)" ${curRole.includes("جهاز ثانوي") ? "selected" : ""}>جهاز ثانوي / قرص مستقل (USB / VHD)</option>
+                <option value="إقلاع ثنائي بجانب Windows" ${curRole.includes("Windows") ? "selected" : ""}>إقلاع ثنائي بجانب Windows</option>
+              </select>
+            </label>
             <label>اختيار القرص الوجهة
               <select id="doorsTargetDriveSelect" onchange="generateDoorsInstallPlan()">
                 <option value="C:" ${curDrive === "C:" ? "selected" : ""}>القرص C:</option>
                 <option value="D:" ${curDrive === "D:" ? "selected" : ""}>القرص D:</option>
                 <option value="E:" ${curDrive === "E:" ? "selected" : ""}>القرص E:</option>
-                <option value="VHD / VirtualBox" ${curDrive === "VHD / VirtualBox" ? "selected" : ""}>قرص وهمي (VHD / VirtualBox)</option>
+                <option value="USB / Secondary Disk" ${curDrive.includes("USB") ? "selected" : ""}>قرص ثانوي / فلاش USB</option>
+                <option value="VHD / VirtualBox" ${curDrive.includes("VHD") ? "selected" : ""}>قرص وهمي (VHD / VirtualBox)</option>
               </select>
             </label>
-            <label>اسم ملف التثبيت
+            <label>اسم ملف النظام
               <input type="text" id="doorsInstallFileName" value="${escapeHtml(curFile)}" />
             </label>
             <div style="display:flex;gap:8px;flex-wrap:wrap">
-              <button class="btn ok" onclick="downloadSystemHtmlFile()">تثبيت وتنزيل ملف النظام</button>
-              <button class="btn secondary" onclick="exportSystemBundleFile()">تصدير حزمة (JSON)</button>
+              <button class="btn ok" onclick="downloadSystemHtmlFile()">تنزيل ملف النظام (HTML)</button>
+              <button class="btn teal" onclick="exportSystemBundleFile()">تصدير حزمة الجهاز الثانوي (JSON)</button>
             </div>
           </div>
 
           <div class="card">
-            <strong>2. إعداد قسم الإقلاع الثنائي بجانب Windows</strong>
+            <strong>2. إعداد القسم ونظام الملفات</strong>
             <label>القرص الفيزيائي / الوهمي
               <input type="text" id="doorsTargetDisk" value="${escapeHtml(curDisk)}" onchange="generateDoorsInstallPlan()" />
             </label>
@@ -4079,7 +5278,7 @@
 
         <div class="card">
           <div id="doorsInstallSummary" style="font-size:12.5px;line-height:1.6">
-            القرص/الوجهة المحددة: <strong>${escapeHtml(curDrive)}</strong> — وسيتم تجهيز قسم مستقل لـ <strong>Doors</strong> بمساحة <strong>${escapeHtml(curSize)} GB</strong> بنظام <strong>${escapeHtml(curFs)}</strong> على القرص <strong>${escapeHtml(curDisk)}</strong> مع الإبقاء على نظام <strong>Windows</strong> دون تعديل أو حذف.
+            القرص/الوجهة: <strong>${escapeHtml(curDrive)}</strong> — وضع التثبيت: <strong>${escapeHtml(curRole)}</strong> — قسم مستقل بمساحة <strong>${escapeHtml(curSize)} GB</strong> بنظام <strong>${escapeHtml(curFs)}</strong> على القرص <strong>${escapeHtml(curDisk)}</strong>.
           </div>
           <label>سكربت خطة التثبيت
             <textarea id="doorsInstallScriptBox" rows="7" readonly>${escapeHtml(buildDoorsInstallScript())}</textarea>
@@ -4224,231 +5423,69 @@
     function renderConnectModalContent() {
       const titleEl = document.getElementById("connectModalTitle");
       const bodyEl = document.getElementById("connectModalBody");
-      if (!titleEl || !bodyEl) return;
+      if (!titleEl || !bodyEl || !activeConnectBoxMode) return;
 
       if (activeConnectBoxMode === "internet") {
-        titleEl.innerHTML = `
-          <span class="connect-badge-icon" style="background:#0284c7">${INTERNET_ICON_SVG}</span>
-          <span>إعدادات الاتصال بالإنترنت</span>
-        `;
-        const curNet = state.settings.selectedNetwork || "Doors Fiber 5G";
-        const networks = ["Doors Fiber 5G", "Zozen Home Wi-Fi", "Mobile Hotspot"];
+        titleEl.innerHTML = `<span class="connect-badge-icon" style="background:#e0f2fe">${INTERNET_ICON_SVG}</span><span>إعدادات واتصال الإنترنت</span>`;
+        const networks = ["Doors Fiber 5G", "Zozen Home Wi-Fi", "Office Net"];
+        const activeSsid = state.settings.selectedNetwork || networks[0];
+
         bodyEl.innerHTML = `
-          <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px">
-            <span class="status-pill ${navigator.onLine ? "on" : "off"}">${navigator.onLine ? "متصل بالإنترنت" : "غير متصل بالإنترنت"}</span>
-            <span style="font-size:12px;font-weight:700;color:var(--muted)">الاستجابة: ${escapeHtml(netLatencyText)}</span>
+          <div class="net-row">
+            <div>
+              <strong>حالة الاتصال بالإنترنت</strong>
+              <div style="font-size:11px;color:var(--muted)">${isScanningNet ? "جاري فحص الاستجابة..." : `الاستجابة: ${escapeHtml(netLatencyText)}`}</div>
+            </div>
+            <span class="status-pill ${navigator.onLine ? "on" : "off"}">${navigator.onLine ? "متصل" : "غير متصل"}</span>
           </div>
-          <div style="display:flex;flex-direction:column;gap:8px">
-            ${networks.map(net => `
-              <div class="net-row">
-                <div>
-                  <strong>${escapeHtml(net)}</strong>
-                  <div style="font-size:11px;color:var(--muted)">${curNet === net ? "الشبكة النشطة" : "شبكة متاحة"}</div>
+          <div style="display:flex;flex-direction:column;gap:6px">
+            ${networks.map(ssid => {
+              const selected = activeSsid === ssid && navigator.onLine;
+              return `
+                <div class="net-row">
+                  <div>
+                    <strong>${escapeHtml(ssid)}</strong>
+                    <div style="font-size:11px;color:var(--muted)">${selected ? "الشبكة المحددة حالياً" : "شبكة متاحة"}</div>
+                  </div>
+                  <button type="button" class="btn ${selected ? "secondary" : "blue"}" onclick="selectNetworkOption('${escapeHtml(ssid)}')">${selected ? "محددة" : "اتصال"}</button>
                 </div>
-                <button class="btn ${curNet === net ? "ok" : "blue"}" onclick="selectNetworkOption('${escapeHtml(net)}')">${curNet === net ? "متصل" : "اتصال"}</button>
-              </div>
-            `).join("")}
+              `;
+            }).join("")}
           </div>
-          <div style="display:flex;gap:8px;flex-wrap:wrap">
-            <button class="btn blue" onclick="runNetworkDiagnostic()">${isScanningNet ? "جاري الفحص..." : "فحص الاتصال والسرعة"}</button>
-            <button class="btn secondary" onclick="closeConnectModal();openSettingsTabDirect('internet')">فتح الإعدادات الكاملة</button>
+          <div style="display:flex;gap:8px;justify-content:flex-end">
+            <button type="button" class="btn secondary" onclick="runNetworkDiagnostic()">فحص الاتصال</button>
+            <button type="button" class="btn" onclick="closeConnectModal()">إغلاق</button>
           </div>
         `;
         return;
       }
 
-      titleEl.innerHTML = `
-        <span class="connect-badge-icon" style="background:#2563eb">${BLUETOOTH_ICON_SVG}</span>
-        <span>إعدادات البلوتوث والأجهزة</span>
-      `;
+      titleEl.innerHTML = `<span class="connect-badge-icon" style="background:#dbeafe">${BLUETOOTH_ICON_SVG}</span><span>إعدادات واتصال البلوتوث</span>`;
       const btOn = Boolean(state.settings.bluetoothEnabled);
-      const devs = state.settings.bluetoothDevices || [];
+      const devices = state.settings.bluetoothDevices || [];
+
       bodyEl.innerHTML = `
-        <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px">
-          <span class="status-pill ${btOn ? "on" : "off"}">${btOn ? "البلوتوث مفعل" : "البلوتوث متوقف"}</span>
-          <div style="display:flex;gap:6px">
-            <button class="btn ${btOn ? "danger" : "ok"}" onclick="toggleBluetoothPower()">${btOn ? "إيقاف" : "تشغيل"}</button>
-            <button class="btn blue" onclick="scanBluetoothDevices()">${isScanningBt ? "جاري البحث..." : "بحث"}</button>
+        <div class="net-row">
+          <div>
+            <strong>حالة البلوتوث</strong>
+            <div style="font-size:11px;color:var(--muted)">${btOn ? "البلوتوث يعمل ويمكن الاقتران" : "البلوتوث متوقف حالياً"}</div>
           </div>
+          <button type="button" class="btn ${btOn ? "danger" : "ok"}" onclick="toggleBluetoothPower()">${btOn ? "إيقاف" : "تشغيل"}</button>
         </div>
-        <div style="display:flex;flex-direction:column;gap:8px">
-          ${devs.map(d => `
+        <div style="display:flex;gap:8px;align-items:center;justify-content:space-between">
+          <strong style="font-size:12px">الأجهزة القريبة</strong>
+          <button type="button" class="btn blue" onclick="scanBluetoothDevices()">${isScanningBt ? "جاري البحث..." : "بحث عن أجهزة"}</button>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:6px">
+          ${devices.map(dev => `
             <div class="bt-row">
               <div>
-                <strong>${escapeHtml(d.name)}</strong>
-                <div style="font-size:11px;color:var(--muted)">النوع: ${escapeHtml(d.type)}</div>
+                <strong>${escapeHtml(dev.name)}</strong>
+                <div style="font-size:11px;color:var(--muted)">${escapeHtml(dev.type || "جهاز")} • ${dev.connected ? "متصل" : "غير متصل"}</div>
               </div>
-              <button class="btn ${d.connected ? "danger" : "ok"}" onclick="toggleBluetoothDevice('${escapeHtml(d.id)}')">${d.connected ? "قطع الاتصال" : "اتصال"}</button>
+              <button type="button" class="btn ${dev.connected ? "secondary" : "ok"}" onclick="toggleBluetoothDevice('${escapeHtml(dev.id)}')">${dev.connected ? "قطع الاتصال" : "اتصال"}</button>
             </div>
           `).join("")}
-        </div>
-        <button class="btn secondary" onclick="closeConnectModal();openSettingsTabDirect('bluetooth')">فتح الإعدادات الكاملة</button>
-      `;
-    }
-
-    function openSettingsTabDirect(tabKey) {
-      activeSettingsTab = tabKey;
-      renderSettingsApp();
-    }
-
-    function buildAppearanceTabHtml() {
-      const bgOptions = BACKGROUNDS.map((b, i) =>
-        `<option value="${i}" ${state.settings.bgIndex === i ? "selected" : ""}>${b.name}</option>`
-      ).join("");
-
-      const cursorTplOptions = CURSOR_TEMPLATES.map(t =>
-        `<option value="${t.id}" ${(state.settings.cursorTemplate || "doors_arrow") === t.id ? "selected" : ""}>${t.name}</option>`
-      ).join("");
-
-      const activeCustomBg = /^#[0-9a-fA-F]{6}$/.test(state.settings.customBgColor || "")
-        ? state.settings.customBgColor
-        : (BACKGROUNDS[state.settings.bgIndex]?.hex || "#e0f2fe");
-
-      return `
-        <div class="grid-2">
-          <div class="card">
-            <strong>الألوان والخلفية</strong>
-            <label>لون خلفية النظام
-              <select id="bgSelect" onchange="previewBgChoice()">${bgOptions}</select>
-            </label>
-            <label>لون خلفية مخصص
-              <input type="color" id="customBgColorInput" value="${escapeHtml(activeCustomBg)}" onchange="previewCustomBgColor()" />
-            </label>
-            <label>رابط صورة خلفية (اختياري)
-              <input type="url" id="wallpaperUrlInput" value="${escapeHtml(state.settings.wallpaperUrl || "")}" placeholder="https://..." />
-            </label>
-            <label>نغمة الرنين
-              <select id="ringtoneSelect">
-                <option value="classic" ${state.settings.ringtone === "classic" ? "selected" : ""}>كلاسيكية</option>
-                <option value="modern" ${state.settings.ringtone === "modern" ? "selected" : ""}>عصرية</option>
-                <option value="soft" ${state.settings.ringtone === "soft" ? "selected" : ""}>هادئة</option>
-              </select>
-            </label>
-            <div style="display:flex;gap:8px;flex-wrap:wrap">
-              <button class="btn" onclick="saveSettings()">حفظ الألوان</button>
-              <button class="btn secondary" onclick="resetBgToDefault()">استعادة الافتراضي</button>
-            </div>
-          </div>
-
-          <div class="card">
-            <strong>شكل ولون مؤشر الماوس</strong>
-            <label>شكل المؤشر
-              <select id="cursorTemplateSelect" onchange="previewCursorLive()">${cursorTplOptions}</select>
-            </label>
-            <label>لون المؤشر
-              <input type="color" id="cursorColorInput" value="${escapeHtml(state.settings.cursorColor || "#ea580c")}" oninput="previewCursorLive()" />
-            </label>
-            <label>رابط مؤشر مخصص أو كود SVG (اختياري)
-              <input type="text" id="customCursorUrlInput" value="${escapeHtml(state.settings.customCursorUrl || "")}" placeholder="https://.../cursor.png أو <svg>...</svg>" oninput="previewCursorLive()" />
-            </label>
-            <div style="display:flex;gap:8px;flex-wrap:wrap">
-              <button class="btn" onclick="saveSettings()">حفظ المؤشر</button>
-              <button class="btn secondary" onclick="resetCursorDefault()">مؤشر Doors الافتراضي</button>
-            </div>
-          </div>
-        </div>
-      `;
-    }
-
-    function buildAccountTabHtml() {
-      return `
-        <div class="card" style="max-width:560px">
-          <strong>الحساب والصورة الشخصية</strong>
-          <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap">
-            <div id="settingsAvatarPreview">${renderAvatarHtml("avatar-preview-lg")}</div>
-            <div style="display:flex;flex-direction:column;gap:6px">
-              <label style="margin:0">رفع صورة من الجهاز
-                <input type="file" id="accAvatarFileInput" accept="image/*" onchange="handleAvatarFileUpload(this)" />
-              </label>
-              <button type="button" class="btn secondary" onclick="clearAccountAvatar()">إزالة الصورة الشخصية</button>
-            </div>
-          </div>
-          <label>رابط الصورة الشخصية (اختياري)
-            <input type="text" id="accAvatarUrlInput" value="${escapeHtml(state.account.avatarUrl || "")}" placeholder="https://..." />
-          </label>
-          <label>اسم المستخدم
-            <input type="text" id="accUsernameInput" value="${escapeHtml(state.account.username || "Mustafa")}" />
-          </label>
-          <label>البريد الإلكتروني
-            <input type="email" id="accEmailInput" value="${escapeHtml(state.account.email || "")}" placeholder="name@example.com" />
-          </label>
-          <label>رقم الهاتف
-            <input type="text" id="accPhoneInput" value="${escapeHtml(ensurePhoneNumber())}" />
-          </label>
-          <div style="display:flex;gap:8px;flex-wrap:wrap">
-            <button class="btn ok" onclick="saveAccountSettings()">حفظ بيانات الحساب</button>
-            <button class="btn blue" onclick="openApp('phone')">فتح NC Phone</button>
-          </div>
-        </div>
-      `;
-    }
-
-    function buildInternetTabHtml() {
-      const curNet = state.settings.selectedNetwork || "Doors Fiber 5G";
-      const networks = ["Doors Fiber 5G", "Zozen Home Wi-Fi", "Mobile Hotspot"];
-      return `
-        <div class="grid-2">
-          <div class="card">
-            <strong>حالة الإنترنت والشبكة</strong>
-            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
-              <span class="status-pill ${navigator.onLine ? "on" : "off"}">${navigator.onLine ? "متصل بالإنترنت" : "غير متصل بالإنترنت"}</span>
-              <span class="status-pill">الاستجابة: ${escapeHtml(netLatencyText)}</span>
-            </div>
-            <div style="display:flex;flex-direction:column;gap:8px">
-              ${networks.map(net => `
-                <div class="net-row">
-                  <div>
-                    <strong>${escapeHtml(net)}</strong>
-                    <div style="font-size:11px;color:var(--muted)">${curNet === net ? "الشبكة المحددة" : "متاحة للاتصال"}</div>
-                  </div>
-                  <button class="btn ${curNet === net ? "ok" : "blue"}" onclick="selectNetworkOption('${escapeHtml(net)}')">${curNet === net ? "محدد" : "اختيار"}</button>
-                </div>
-              `).join("")}
-            </div>
-            <button class="btn blue" onclick="runNetworkDiagnostic()">${isScanningNet ? "جاري الفحص..." : "إعادة فحص الاتصال"}</button>
-          </div>
-
-          <div class="card">
-            <strong>وضع فتح المواقع</strong>
-            <label>طريقة الفتح الافتراضية
-              <select id="proxyModeSelect">
-                <option value="edge" selected>نافذة Edge مستقلة</option>
-              </select>
-            </label>
-            <button class="btn" onclick="saveSettings()">حفظ إعدادات الإنترنت</button>
-          </div>
-        </div>
-      `;
-    }
-
-    function buildBluetoothTabHtml() {
-      const btOn = Boolean(state.settings.bluetoothEnabled);
-      const devs = state.settings.bluetoothDevices || [];
-      return `
-        <div class="card">
-          <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px">
-            <div>
-              <strong>البلوتوث والأجهزة المتصلة</strong>
-              <div style="font-size:11.5px;color:var(--muted)">إدارة حالة البلوتوث والاتصال بالأجهزة</div>
-            </div>
-            <div style="display:flex;gap:8px;flex-wrap:wrap">
-              <span class="status-pill ${btOn ? "on" : "off"}">${btOn ? "البلوتوث مفعل" : "البلوتوث متوقف"}</span>
-              <button class="btn ${btOn ? "danger" : "ok"}" onclick="toggleBluetoothPower()">${btOn ? "إيقاف البلوتوث" : "تشغيل البلوتوث"}</button>
-              <button class="btn blue" onclick="scanBluetoothDevices()">${isScanningBt ? "جاري البحث..." : "بحث عن أجهزة"}</button>
-            </div>
-          </div>
-
-          <div style="display:flex;flex-direction:column;gap:8px;margin-top:4px">
-            ${devs.map(d => `
-              <div class="bt-row">
-                <div>
-                  <strong>${escapeHtml(d.name)}</strong>
-                  <div style="font-size:11px;color:var(--muted)">النوع: ${escapeHtml(d.type)} — ${d.connected ? "متصل" : "غير متصل"}</div>
-                </div>
-                <button class="btn ${d.connected ? "danger" : "ok"}" onclick="toggleBluetoothDevice('${escapeHtml(d.id)}')">${d.connected ? "قطع الاتصال" : "اتصال"}</button>
-              </div>
-            `).join("")}
-          </div>
         </div>
       `;
     }
@@ -4457,51 +5494,202 @@
       const modal = document.getElementById("windowModal");
       const content = document.getElementById("winContent");
       content.classList.remove("store-bg");
-      document.getElementById("winTitle").textContent = "Settings — Doors OS Pro";
+      document.getElementById("winTitle").textContent = "Settings";
 
-      let tabBody = "";
-      if (activeSettingsTab === "account") tabBody = buildAccountTabHtml();
-      else if (activeSettingsTab === "internet") tabBody = buildInternetTabHtml();
-      else if (activeSettingsTab === "bluetooth") tabBody = buildBluetoothTabHtml();
-      else tabBody = buildAppearanceTabHtml();
+      const bgOptions = BACKGROUNDS.map((b, i) =>
+        `<option value="${i}" ${state.settings.bgIndex === i && !state.settings.customBgColor ? "selected" : ""}>${b.name}</option>`
+      ).join("");
+
+      const cursorTemplatesHtml = CURSOR_TEMPLATES.map(tpl =>
+        `<option value="${escapeHtml(tpl.id)}" ${(state.settings.cursorTemplate || "doors_arrow") === tpl.id ? "selected" : ""}>${escapeHtml(tpl.name)}</option>`
+      ).join("");
+
+      const foldersListHtml = (state.folders || []).map(f => {
+        const isPersonal = f.kind === "personal";
+        const count = isPersonal ? getPersonalFilesInFolder(f.id).length : getItemsInFolder(f).length;
+        return `
+          <div class="net-row">
+            <div>
+              <strong>${isPersonal ? "🗂" : "📁"} ${escapeHtml(f.name)}</strong>
+              <div style="font-size:11px;color:var(--muted)">${isPersonal ? "مجلد ملفات شخصية" : "مجلد تطبيقات"} • ${count} ${isPersonal ? "ملف" : "تطبيق"}</div>
+            </div>
+            <div style="display:flex;gap:6px">
+              <button type="button" class="btn blue" onclick="openMobileFolderModal('${escapeHtml(f.id)}')">فتح</button>
+              ${isPersonal && f.id !== "folder-personal-docs" ? `<button type="button" class="btn danger" onclick="deletePersonalFolder('${escapeHtml(f.id)}');renderSettingsApp()">حذف</button>` : ""}
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      let tabBodyHtml = "";
+
+      if (activeSettingsTab === "colors") {
+        tabBodyHtml = `
+          <div class="grid-2">
+            <div class="card">
+              <strong>الألوان والخلفيات</strong>
+              <label>خلفية سطح المكتب
+                <select id="bgSelect">${bgOptions}</select>
+              </label>
+              <label>لون خلفية مخصص لسطح المكتب
+                <input type="color" id="customBgColorInput" value="${escapeHtml(state.settings.customBgColor || "#e0f2fe")}" />
+              </label>
+              <label>رابط صورة خلفية (اختياري)
+                <input type="text" id="wallpaperInput" value="${escapeHtml(state.settings.wallpaperUrl || "")}" placeholder="https://..." />
+              </label>
+              <label>نغمة NC Phone
+                <select id="ringtoneSelect">
+                  <option value="classic" ${state.settings.ringtone === "classic" ? "selected" : ""}>كلاسيكية</option>
+                  <option value="modern" ${state.settings.ringtone === "modern" ? "selected" : ""}>عصرية</option>
+                  <option value="soft" ${state.settings.ringtone === "soft" ? "selected" : ""}>هادئة</option>
+                </select>
+              </label>
+              <div style="display:flex;gap:8px;flex-wrap:wrap">
+                <button class="btn ok" onclick="saveSettings()">حفظ</button>
+                <button class="btn secondary" onclick="resetWallpaper()">افتراضي</button>
+              </div>
+            </div>
+
+            <div class="card">
+              <strong>المجلدات والملفات الشخصية</strong>
+              <label>اسم مجلد جديد
+                <input type="text" id="settingsNewFolderName" placeholder="مثال: مشاريعي أو أعمالي" />
+              </label>
+              <div style="display:flex;gap:8px;flex-wrap:wrap">
+                <button type="button" class="btn blue" onclick="const n=document.getElementById('settingsNewFolderName')?.value;if(n){createMobileFolder(n,'apps');renderSettingsApp()}">+ مجلد تطبيقات</button>
+                <button type="button" class="btn ok" onclick="const n=document.getElementById('settingsNewFolderName')?.value;if(n){createMobileFolder(n,'personal');renderSettingsApp()}">+ مجلد ملفات شخصية</button>
+              </div>
+              <div style="display:flex;flex-direction:column;gap:6px;margin-top:4px">${foldersListHtml}</div>
+            </div>
+          </div>
+        `;
+      } else if (activeSettingsTab === "cursor") {
+        tabBodyHtml = `
+          <div class="card">
+            <strong>شكل ولون مؤشر الماوس</strong>
+            <div class="grid-2">
+              <label>قالب المؤشر
+                <select id="cursorTemplateSelect" onchange="previewCursorLive()">${cursorTemplatesHtml}</select>
+              </label>
+              <label>لون المؤشر
+                <input type="color" id="cursorColorInput" value="${escapeHtml(state.settings.cursorColor || "#ea580c")}" oninput="previewCursorLive()" />
+              </label>
+            </div>
+            <label>رابط صورة أو SVG مخصص للمؤشر (اختياري)
+              <input type="text" id="customCursorUrlInput" value="${escapeHtml(state.settings.customCursorUrl || "")}" placeholder="https://.../cursor.png أو <svg>...</svg>" oninput="previewCursorLive()" />
+            </label>
+            <div style="display:flex;gap:8px;flex-wrap:wrap">
+              <button class="btn ok" onclick="saveSettings()">حفظ المؤشر</button>
+              <button class="btn secondary" onclick="resetCursorDefault()">استعادة المؤشر الافتراضي</button>
+            </div>
+          </div>
+        `;
+      } else if (activeSettingsTab === "account") {
+        tabBodyHtml = `
+          <div class="card">
+            <strong>إعدادات الحساب والصورة الشخصية</strong>
+            <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+              <div id="settingsAvatarPreview">${renderAvatarHtml("avatar-preview-lg")}</div>
+              <div style="display:flex;flex-direction:column;gap:6px;flex:1;min-width:200px">
+                <label>اسم المستخدم
+                  <input type="text" id="accNameInput" value="${escapeHtml(state.account.username || "Mustafa")}" />
+                </label>
+                <label>رابط صورة الحساب (اختياري)
+                  <input type="text" id="accAvatarUrlInput" value="${escapeHtml(state.account.avatarUrl || "")}" placeholder="https://..." oninput="state.account.avatarUrl=this.value.trim();document.getElementById('settingsAvatarPreview').innerHTML=renderAvatarHtml('avatar-preview-lg')" />
+                </label>
+              </div>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+              <label class="btn blue" style="flex-direction:row;cursor:pointer;margin:0">
+                <span>رفع صورة من الجهاز</span>
+                <input type="file" id="accAvatarFileInput" accept="image/*" style="display:none" onchange="handleAvatarFileUpload(this)" />
+              </label>
+              <button type="button" class="btn secondary" onclick="clearAccountAvatar()">إزالة الصورة</button>
+              <button type="button" class="btn ok" onclick="saveAccountProfile()">حفظ الحساب</button>
+            </div>
+          </div>
+        `;
+      } else if (activeSettingsTab === "internet") {
+        tabBodyHtml = `
+          <div class="card">
+            <div style="display:flex;justify-content:space-between;align-items:center">
+              <strong>الإنترنت والشبكة</strong>
+              <span class="status-pill ${navigator.onLine ? "on" : "off"}">${navigator.onLine ? `متصل (${escapeHtml(netLatencyText)})` : "غير متصل"}</span>
+            </div>
+            <div style="font-size:12px;color:var(--muted)">الشبكة المحددة: <strong>${escapeHtml(state.settings.selectedNetwork || "Doors Fiber 5G")}</strong></div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap">
+              <button type="button" class="btn blue" onclick="runNetworkDiagnostic()">فحص سرعة الاستجابة</button>
+              <button type="button" class="btn secondary" onclick="openInternetConnectBox()">نافذة الاتصال السريعة</button>
+            </div>
+          </div>
+        `;
+      } else if (activeSettingsTab === "bluetooth") {
+        const btOn = Boolean(state.settings.bluetoothEnabled);
+        const devices = state.settings.bluetoothDevices || [];
+        tabBodyHtml = `
+          <div class="card">
+            <div style="display:flex;justify-content:space-between;align-items:center">
+              <strong>البلوتوث والأجهزة</strong>
+              <button type="button" class="btn ${btOn ? "danger" : "ok"}" onclick="toggleBluetoothPower()">${btOn ? "إيقاف البلوتوث" : "تشغيل البلوتوث"}</button>
+            </div>
+            <div><button type="button" class="btn blue" onclick="scanBluetoothDevices()">${isScanningBt ? "جاري البحث..." : "بحث عن أجهزة بلوتوث"}</button></div>
+            <div style="display:flex;flex-direction:column;gap:6px">
+              ${devices.map(dev => `
+                <div class="bt-row">
+                  <div>
+                    <strong>${escapeHtml(dev.name)}</strong>
+                    <div style="font-size:11px;color:var(--muted)">${escapeHtml(dev.type || "جهاز")} • ${dev.connected ? "متصل" : "غير متصل"}</div>
+                  </div>
+                  <button type="button" class="btn ${dev.connected ? "secondary" : "ok"}" onclick="toggleBluetoothDevice('${escapeHtml(dev.id)}')">${dev.connected ? "قطع الاتصال" : "اتصال"}</button>
+                </div>
+              `).join("")}
+            </div>
+          </div>
+        `;
+      }
 
       content.innerHTML = `
         <div class="settings-nav" role="tablist">
-          <button type="button" class="settings-tab-btn ${activeSettingsTab === "colors" ? "active" : ""}" onclick="setSettingsTab('colors')">الألوان والمؤشر</button>
+          <button type="button" class="settings-tab-btn ${activeSettingsTab === "colors" ? "active" : ""}" onclick="setSettingsTab('colors')">الألوان والخلفيات والمجلدات</button>
+          <button type="button" class="settings-tab-btn ${activeSettingsTab === "cursor" ? "active" : ""}" onclick="setSettingsTab('cursor')">مؤشر الماوس</button>
           <button type="button" class="settings-tab-btn ${activeSettingsTab === "account" ? "active" : ""}" onclick="setSettingsTab('account')">الحساب والصورة</button>
           <button type="button" class="settings-tab-btn ${activeSettingsTab === "internet" ? "active" : ""}" onclick="setSettingsTab('internet')">الإنترنت</button>
           <button type="button" class="settings-tab-btn ${activeSettingsTab === "bluetooth" ? "active" : ""}" onclick="setSettingsTab('bluetooth')">البلوتوث</button>
-          <button type="button" class="settings-tab-btn" onclick="openDualBootInstaller()">تثبيت النظام والقرص</button>
         </div>
-        ${tabBody}
+        ${tabBodyHtml}
       `;
       modal.classList.add("open");
     }
 
-    function previewBgChoice() {
-      const idx = Number(document.getElementById("bgSelect").value);
-      state.settings.bgIndex = idx;
-      state.settings.customBgColor = "";
-      state.settings.wallpaperUrl = "";
-      const colorInp = document.getElementById("customBgColorInput");
-      if (colorInp && BACKGROUNDS[idx]) colorInp.value = BACKGROUNDS[idx].hex;
-      applyAppearance();
-    }
+    function saveSettings() {
+      const bgSel = document.getElementById("bgSelect");
+      if (bgSel) state.settings.bgIndex = Number(bgSel.value);
 
-    function previewCustomBgColor() {
-      const hex = document.getElementById("customBgColorInput").value;
-      state.settings.customBgColor = hex;
-      state.settings.wallpaperUrl = "";
-      applyAppearance();
-    }
+      const customBgEl = document.getElementById("customBgColorInput");
+      if (customBgEl && customBgEl.value) {
+        const chosenHex = customBgEl.value.trim();
+        const presetHexes = BACKGROUNDS.map(b => b.hex.toLowerCase());
+        state.settings.customBgColor = presetHexes.includes(chosenHex.toLowerCase()) ? "" : chosenHex;
+      }
 
-    function resetBgToDefault() {
-      state.settings.bgIndex = 0;
-      state.settings.customBgColor = "";
-      state.settings.wallpaperUrl = "";
+      const wpEl = document.getElementById("wallpaperInput");
+      if (wpEl) state.settings.wallpaperUrl = wpEl.value.trim();
+
+      const rtEl = document.getElementById("ringtoneSelect");
+      if (rtEl) state.settings.ringtone = rtEl.value;
+
+      const cursorTplEl = document.getElementById("cursorTemplateSelect");
+      if (cursorTplEl) state.settings.cursorTemplate = cursorTplEl.value;
+
+      const cursorColorEl = document.getElementById("cursorColorInput");
+      if (cursorColorEl) state.settings.cursorColor = cursorColorEl.value;
+
+      const customCursorEl = document.getElementById("customCursorUrlInput");
+      if (customCursorEl) state.settings.customCursorUrl = customCursorEl.value.trim();
+
+      state.settings.proxyMode = "edge";
       saveState();
-      renderSettingsApp();
-      showToast("تمت استعادة خلفية النظام الافتراضية");
+      showToast("تم حفظ الإعدادات");
     }
 
     function resetCursorDefault() {
@@ -4510,75 +5698,51 @@
       state.settings.customCursorUrl = "";
       saveState();
       renderSettingsApp();
-      showToast("تمت استعادة مؤشر Doors الافتراضي");
+      showToast("تمت استعادة مؤشر الماوس الافتراضي");
     }
 
-    function saveSettings() {
-      const bgEl = document.getElementById("bgSelect");
-      const customBgEl = document.getElementById("customBgColorInput");
-      const wpEl = document.getElementById("wallpaperUrlInput");
-      const ringEl = document.getElementById("ringtoneSelect");
-      const curTplEl = document.getElementById("cursorTemplateSelect");
-      const curColorEl = document.getElementById("cursorColorInput");
-      const customCurEl = document.getElementById("customCursorUrlInput");
-      const proxyEl = document.getElementById("proxyModeSelect");
-
-      if (bgEl) state.settings.bgIndex = Number(bgEl.value);
-      if (customBgEl && (!wpEl || !wpEl.value.trim())) {
-        const chosenHex = customBgEl.value;
-        const matchedPreset = BACKGROUNDS.find(b => b.hex.toLowerCase() === chosenHex.toLowerCase());
-        state.settings.customBgColor = matchedPreset ? "" : chosenHex;
+    function saveAccountProfile() {
+      const nameEl = document.getElementById("accNameInput");
+      const avatarEl = document.getElementById("accAvatarUrlInput");
+      if (nameEl) {
+        const cleanName = nameEl.value.trim();
+        if (cleanName) state.account.username = cleanName;
       }
-      if (wpEl) state.settings.wallpaperUrl = wpEl.value.trim();
-      if (ringEl) state.settings.ringtone = ringEl.value;
-      if (curTplEl) state.settings.cursorTemplate = curTplEl.value;
-      if (curColorEl) state.settings.cursorColor = curColorEl.value;
-      if (customCurEl) state.settings.customCursorUrl = customCurEl.value.trim();
-      if (proxyEl) state.settings.proxyMode = "edge";
-
+      if (avatarEl) {
+        state.account.avatarUrl = avatarEl.value.trim();
+      }
       saveState();
       renderSettingsApp();
-      showToast("تم حفظ الإعدادات بنجاح");
+      showToast("تم حفظ بيانات الحساب والصورة");
     }
 
-    function saveAccountSettings() {
-      const u = document.getElementById("accUsernameInput")?.value.trim();
-      const e = document.getElementById("accEmailInput")?.value.trim();
-      const p = document.getElementById("accPhoneInput")?.value.trim();
-      const av = document.getElementById("accAvatarUrlInput")?.value.trim();
-
-      if (u) state.account.username = u;
-      if (typeof e === "string") state.account.email = e;
-      if (p) state.account.phone = p;
-      if (typeof av === "string") state.account.avatarUrl = av;
-
+    function resetWallpaper() {
+      state.settings.wallpaperUrl = "";
+      state.settings.customBgColor = "";
+      state.settings.bgIndex = 0;
       saveState();
       renderSettingsApp();
-      showToast("تم حفظ بيانات الحساب والصورة الشخصية");
     }
 
-    function updateClock() {
-      const now = new Date();
-      const timeStr = now.toLocaleTimeString("ar-IQ", { hour: "2-digit", minute: "2-digit" });
-      const dateStr = now.toLocaleDateString("ar-IQ", { month: "short", day: "numeric" });
-      document.getElementById("clockBox").innerHTML = `<div>${escapeHtml(timeStr)}</div><div>${escapeHtml(dateStr)}</div>`;
+    function startClock() {
+      const el = document.getElementById("clockBox");
+      const tick = () => {
+        const now = new Date();
+        el.innerHTML = `<div>${now.toLocaleTimeString("ar-IQ", { hour: "2-digit", minute: "2-digit" })}</div><div style="color:var(--muted);font-size:10px">${now.toLocaleDateString("ar-IQ")}</div>`;
+      };
+      tick();
+      setInterval(tick, 1000);
     }
-
-    window.addEventListener("beforeunload", () => {
-      broadcastArenaEvent("leave", {});
-      disconnectArenaRealtime();
-    });
 
     window.addEventListener("online", () => {
-      updateTopStatusBars();
       runNetworkDiagnostic();
-      syncLinksFromSupabase();
-      if (state.arena?.mode === "online") connectArenaRealtime();
+      if (state.arena?.mode === "online" && document.getElementById("windowModal")?.classList.contains("open") && document.getElementById("winTitle")?.textContent.includes("Zozen Arena")) {
+        connectArenaRealtime();
+      }
     });
+
     window.addEventListener("offline", () => {
-      netLatencyText = "غير متصل";
       updateTopStatusBars();
-      disconnectArenaRealtime();
       if (state.arena?.mode === "online") {
         state.arena.mode = "offline";
         saveState();
@@ -4586,14 +5750,20 @@
         if (document.getElementById("windowModal")?.classList.contains("open") && document.getElementById("winTitle")?.textContent.includes("Zozen Arena")) {
           renderArenaApp();
         }
-        showToast("انقطع الإنترنت — تم التحويل تلقائياً إلى وضع أوفلاين بدون إنترنت");
+        showToast("انقطع الإنترنت — تم التبديل تلقائياً إلى وضع أوفلاين بدون إنترنت");
       }
+    });
+
+    window.addEventListener("beforeunload", () => {
+      if (state.arena?.mode === "online") {
+        broadcastArenaEvent("leave", { name: state.account.username || "Mustafa" });
+      }
+      disconnectArenaRealtime();
     });
 
     setWindowScalePercent(100);
     refreshUI();
-    updateClock();
-    setInterval(updateClock, 15000);
+    startClock();
     runNetworkDiagnostic();
     syncLinksFromSupabase();
   </script>
