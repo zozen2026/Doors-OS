@@ -148,6 +148,11 @@
       border-color: #0369a1;
     }
 
+    .desk-icon-box.arena-app-box {
+      background: linear-gradient(145deg, #10b981, #047857);
+      border-color: #065f46;
+    }
+
     .desk-icon-box img {
       width: 28px;
       height: 28px;
@@ -340,8 +345,8 @@
     }
 
     .win-box {
-      width: min(920px, 96vw);
-      max-height: 88vh;
+      width: min(980px, 96vw);
+      max-height: 90vh;
       background: #f8fafc;
       border: 1px solid var(--border);
       border-radius: 16px;
@@ -719,6 +724,81 @@
       border: 1px solid var(--border);
     }
 
+    .arena-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .arena-mode-tabs {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .arena-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.85fr) minmax(250px, 1fr);
+      gap: 12px;
+      align-items: start;
+    }
+
+    @media (max-width: 780px) {
+      .arena-layout {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .arena-canvas-wrap {
+      position: relative;
+      background: #0f172a;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      box-shadow: 0 12px 28px rgba(15, 23, 42, 0.14);
+    }
+
+    .arena-canvas {
+      display: block;
+      width: 100%;
+      height: auto;
+      aspect-ratio: 16 / 10;
+      touch-action: none;
+    }
+
+    .arena-hud {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .chat-box-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-height: 170px;
+      overflow-y: auto;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px;
+    }
+
+    .chat-msg-item {
+      font-size: 11.5px;
+      line-height: 1.45;
+      background: #fff;
+      border: 1px solid rgba(15, 23, 42, 0.08);
+      border-radius: 8px;
+      padding: 6px 8px;
+    }
+
     .toast {
       position: fixed;
       bottom: 64px;
@@ -764,6 +844,10 @@
   <main id="desktop" class="desktop" aria-label="سطح المكتب"></main>
 
   <nav id="doorMenu" class="door-menu" aria-label="قائمة النظام">
+    <button type="button" class="door-menu-item" onclick="openApp('arena');toggleDoorMenu()">
+      <span class="door-menu-left"><span id="menuArenaIcon"></span><span>Zozen Arena (لعبة)</span></span>
+      <span class="ctx-shortcut">Alt+G</span>
+    </button>
     <button type="button" class="door-menu-item" onclick="openZozenIframe();toggleDoorMenu()">
       <span class="door-menu-left"><span id="menuZozenIcon"></span><span>Zozen</span></span>
       <span class="ctx-shortcut">Alt+Z</span>
@@ -843,8 +927,11 @@
   <script>
     const ZOZEN_URL = "https://zozen.vercel.app";
     const SUPABASE_REST_URL = "https://lzvtnfdgynwczrkwlwhf.supabase.co/rest/v1";
+    const SUPABASE_WS_URL = "wss://lzvtnfdgynwczrkwlwhf.supabase.co/realtime/v1/websocket";
     const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imx6dnRuZmRneW53Y3pya3dsd2hmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODkxNDIxMTEsImV4cCI6MjEwNDcxODExMX0.w2hNlJ4SszyMBkUVjr1qiWNTTPxHMHkM9YOFtVP-pVI";
-    const PROTECTED_APP_KEYS = new Set(["camera", "phone", "calls", "store", "zozen"]);
+    const STORAGE_KEY = "zozen_os_state_v13";
+    const LOCAL_DOWNLOADS_KEY = "zozen_downloaded_sites_v1";
+    const PROTECTED_APP_KEYS = new Set(["arena", "camera", "phone", "calls", "store", "zozen"]);
 
     const SEMANTIC_SYNONYMS = {
       math: ["رياضيات", "حساب", "معادلات", "بياني", "هندسة", "calculator", "graph"],
@@ -869,6 +956,22 @@
     let storeSearchQuery = "";
     let storeFilterMode = "all";
     let activeSettingsTab = "colors";
+
+    // حالة لعبة Zozen Arena والاتصال الحقيقي المتعدد اللاعبين
+    const ARENA_CLIENT_ID = "client_" + Math.random().toString(36).slice(2, 10);
+    let arenaAnimFrame = null;
+    let arenaLastTime = 0;
+    let arenaKeys = new Set();
+    let arenaSim = null;
+    let arenaRoomId = "zozen-global-arena";
+    let arenaOnlinePlayers = new Map(); // id -> { id, name, x, y, vx, vy, moving, angle, color, suit, hat, score, lastSeen }
+    let arenaOnlineMessages = [];
+    let arenaRealtimeSocket = null;
+    let arenaRealtimeConnected = false;
+    let arenaBroadcastChannel = null;
+    let arenaLastSentMoveTime = 0;
+    let arenaLastSentStateKey = "";
+    let arenaHeartbeatTimer = null;
 
     function tokenizeSemantic(text) {
       return String(text || "")
@@ -953,6 +1056,17 @@
         <path d="M13 2L4 14H11L10 22L20 10H13L13 2Z" fill="url(#boltGrad)" stroke="#ffffff" stroke-width="0.6" stroke-linejoin="round"/>
       </svg>
     `;
+
+    function getArenaIconSvg(size = 28) {
+      return `
+        <svg width="${size}" height="${size}" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="16" cy="16" r="11" fill="#ecfdf5" stroke="#a7f3d0" stroke-width="1.6"/>
+          <circle cx="16" cy="16" r="6.2" fill="#10b981"/>
+          <circle cx="16" cy="12" r="2.2" fill="#ffffff"/>
+          <path d="M16 2V6M16 26V30M2 16H6M26 16H30" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round"/>
+        </svg>
+      `;
+    }
 
     function getCameraIconSvg(size = 28) {
       return `
@@ -1083,6 +1197,7 @@
 
     const PROTECTED_SYSTEM_ITEMS = [
       { id: "d-15", title: "تثبيت النظام واختيار القرص", appKey: "install", iconType: "doors_install", onDesktop: true },
+      { id: "d-25", title: "Zozen Arena", appKey: "arena", iconType: "arena_app", protectedApp: true, onDesktop: true },
       { id: "d-22", title: "Camera", appKey: "camera", iconType: "camera_app", protectedApp: true, onDesktop: true },
       { id: "d-6", title: "NC Phone", appKey: "phone", iconType: "nc_phone", protectedApp: true, onDesktop: true },
       { id: "d-9", title: "Zozen Store", appKey: "store", iconType: "zozen_store", protectedApp: true, onDesktop: true },
@@ -1136,6 +1251,13 @@
           { id: "bt-3", name: "Mustafa Laptop", type: "حاسوب", connected: false }
         ]
       },
+      arena: {
+        mode: "offline",
+        skinColor: "#ea580c",
+        outfit: "racing",
+        hat: "visor",
+        botSoundEnabled: true
+      },
       store: {
         currentUser: null,
         users: [],
@@ -1150,6 +1272,10 @@
       if (!t) return "";
       if (/^[a-zA-Z][a-zA-Z0-9+.-]*:\/\//.test(t) || /^steam:\/\//i.test(t)) return t;
       return "https://" + t;
+    }
+
+    function canonicalUrlKey(rawUrl) {
+      return normalizeUrl(rawUrl).replace(/\/+$/, "").toLowerCase();
     }
 
     function validatePublicHttpsUrl(rawUrl) {
@@ -1212,6 +1338,7 @@
       const url = String(item.url || "").toLowerCase().trim();
       return (
         PROTECTED_APP_KEYS.has(key) ||
+        title === "zozen arena" ||
         title === "zozen" ||
         title === "zozen store" ||
         title === "phone" ||
@@ -1242,7 +1369,7 @@
       }
       const requiredProtected = PROTECTED_SYSTEM_ITEMS.filter(isProtectedApp);
       const currentLinks = Array.isArray(s.store.links) ? s.store.links : [];
-      const cloudLinks = currentLinks.filter(item => !isProtectedApp(item)).map(item => ({
+      const customLinks = currentLinks.filter(item => !isProtectedApp(item)).map(item => ({
         ...item,
         viewMode: "edge",
         isPaid: false,
@@ -1251,7 +1378,43 @@
       const protectedLinks = requiredProtected
         .filter(d => d.url)
         .map(d => ({ ...d, viewMode: "edge", protectedApp: true, isPaid: false, price: 0, onDesktop: true }));
-      s.store.links = [...protectedLinks, ...cloudLinks];
+      s.store.links = [...protectedLinks, ...customLinks];
+    }
+
+    function readPersistedDownloadedSites() {
+      try {
+        const raw = localStorage.getItem(LOCAL_DOWNLOADS_KEY);
+        if (!raw) return [];
+        const parsed = JSON.parse(raw);
+        return Array.isArray(parsed) ? parsed : [];
+      } catch {
+        return [];
+      }
+    }
+
+    function writePersistedDownloadedSites(links) {
+      try {
+        const saved = (Array.isArray(links) ? links : [])
+          .filter(item => item && item.url && !isProtectedApp(item))
+          .map(item => ({
+            id: item.id,
+            supabaseId: item.supabaseId || null,
+            title: item.title || "موقع",
+            url: normalizeUrl(item.url),
+            launchUrl: normalizeUrl(item.launchUrl || ""),
+            description: item.description || "",
+            viewMode: "edge",
+            iconType: "favicon",
+            isPaid: false,
+            price: 0,
+            fromStoreOnly: Boolean(item.fromStoreOnly),
+            onDesktop: Boolean(item.onDesktop),
+            downloadedToDevice: Boolean(item.downloadedToDevice || item.onDesktop),
+            owner: item.owner || "Zozen Store",
+            ownerCard: item.ownerCard || "4532 •••• •••• 9000"
+          }));
+        localStorage.setItem(LOCAL_DOWNLOADS_KEY, JSON.stringify(saved));
+      } catch {}
     }
 
     function cloneDefault() {
@@ -1260,13 +1423,38 @@
 
     function loadState() {
       try {
-        const raw = localStorage.getItem("zozen_os_state_v10");
+        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem("zozen_os_state_v12") || localStorage.getItem("zozen_os_state_v11") || localStorage.getItem("zozen_os_state_v10");
         const base = cloneDefault();
+        const savedDownloads = readPersistedDownloadedSites();
+
         if (!raw) {
+          base.store.links = [
+            ...base.store.links,
+            ...savedDownloads.filter(d => !isProtectedApp(d))
+          ];
           enforceProtectedApps(base);
           return base;
         }
         const parsed = JSON.parse(raw);
+        const rawLinks = Array.isArray(parsed.store?.links) && parsed.store.links.length
+          ? parsed.store.links
+          : savedDownloads;
+
+        const mergedMap = new Map();
+        [...savedDownloads, ...rawLinks].forEach(item => {
+          if (!item || !item.url || isProtectedApp(item)) return;
+          const key = canonicalUrlKey(item.url);
+          if (!key) return;
+          const prev = mergedMap.get(key);
+          mergedMap.set(key, {
+            ...(prev || {}),
+            ...item,
+            url: normalizeUrl(item.url),
+            onDesktop: Boolean(prev?.onDesktop || item.onDesktop || item.downloadedToDevice),
+            downloadedToDevice: Boolean(prev?.downloadedToDevice || item.downloadedToDevice || item.onDesktop)
+          });
+        });
+
         const nextState = {
           ...base,
           ...parsed,
@@ -1274,17 +1462,18 @@
           settings: {
             ...base.settings,
             ...(parsed.settings || {}),
-            storeBgCss: STORE_BACKGROUNDS[0].css,
-            customStoreBgColor: "#ffffff",
+            storeBgCss: parsed.settings?.storeBgCss || STORE_BACKGROUNDS[0].css,
+            customStoreBgColor: parsed.settings?.customStoreBgColor || "#ffffff",
             bluetoothDevices: Array.isArray(parsed.settings?.bluetoothDevices) && parsed.settings.bluetoothDevices.length
               ? parsed.settings.bluetoothDevices
               : base.settings.bluetoothDevices
           },
+          arena: { ...base.arena, ...(parsed.arena || {}) },
           store: {
             ...base.store,
             ...(parsed.store || {}),
             users: Array.isArray(parsed.store?.users) ? parsed.store.users : [],
-            links: [],
+            links: Array.from(mergedMap.values()),
             uninstalledIds: Array.isArray(parsed.store?.uninstalledIds) ? parsed.store.uninstalledIds : []
           },
           callLogs: Array.isArray(parsed.callLogs) ? parsed.callLogs : []
@@ -1293,6 +1482,10 @@
         return nextState;
       } catch {
         const fallback = cloneDefault();
+        fallback.store.links = [
+          ...fallback.store.links,
+          ...readPersistedDownloadedSites().filter(d => !isProtectedApp(d))
+        ];
         enforceProtectedApps(fallback);
         return fallback;
       }
@@ -1300,16 +1493,20 @@
 
     function saveState() {
       enforceProtectedApps(state);
-      const { store, ...restState } = state;
-      const safeStore = store
+      writePersistedDownloadedSites(state.store?.links || []);
+      const persistableLinks = (state.store?.links || []).filter(item => !isProtectedApp(item));
+      const safeStore = state.store
         ? {
-            currentUser: store.currentUser || null,
-            users: Array.isArray(store.users) ? store.users : [],
-            links: [],
-            uninstalledIds: Array.isArray(store.uninstalledIds) ? store.uninstalledIds : []
+            currentUser: state.store.currentUser || null,
+            users: Array.isArray(state.store.users) ? state.store.users : [],
+            links: persistableLinks,
+            uninstalledIds: Array.isArray(state.store.uninstalledIds) ? state.store.uninstalledIds : []
           }
         : { currentUser: null, users: [], links: [], uninstalledIds: [] };
-      localStorage.setItem("zozen_os_state_v10", JSON.stringify({ ...restState, store: safeStore }));
+
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({ ...state, store: safeStore }));
+      } catch {}
       refreshUI();
     }
 
@@ -1359,6 +1556,28 @@
         setTimeout(() => {
           try { ctx.close(); } catch {}
         }, 500);
+      } catch {}
+    }
+
+    // مؤثرات صوتية للروبوت في وضع الأوفلاين فقط (صامتة بالكامل في الأونلاين)
+    function playArenaBotTone(freq = 520, duration = 0.09) {
+      if (state.arena?.mode !== "offline") return;
+      if (!state.arena?.botSoundEnabled) return;
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        const ctx = new AudioCtx();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(freq, ctx.currentTime);
+        gain.gain.setValueAtTime(0.05, ctx.currentTime);
+        osc.start();
+        osc.stop(ctx.currentTime + duration);
+        setTimeout(() => {
+          try { ctx.close(); } catch {}
+        }, Math.round(duration * 1000) + 120);
       } catch {}
     }
 
@@ -1419,6 +1638,9 @@
 
       const userAvatarSlot = document.getElementById("userAvatarSlot");
       if (userAvatarSlot) userAvatarSlot.innerHTML = renderAvatarHtml("user-avatar-mini");
+
+      const menuArena = document.getElementById("menuArenaIcon");
+      if (menuArena) menuArena.innerHTML = `<span style="width:22px;height:22px;border-radius:7px;background:linear-gradient(145deg,#10b981,#047857);display:grid;place-items:center">${getArenaIconSvg(16)}</span>`;
 
       const menuZozen = document.getElementById("menuZozenIcon");
       if (menuZozen) menuZozen.innerHTML = `<span style="width:22px;height:22px;border-radius:7px;background:linear-gradient(145deg,#f97316,#ea580c);display:grid;place-items:center">${BOLT_SVG}</span>`;
@@ -1574,12 +1796,12 @@
       refreshUI();
       runNetworkDiagnostic();
       syncLinksFromSupabase();
-      showToast("تم تحديث سطح المكتب والمزامنة مع السحابة");
+      showToast("تم تحديث سطح المكتب مع الحفاظ على المواقع المحمّلة");
     }
 
     function getVisibleDesktopItems() {
       const cloudItems = state.store.links.filter(
-        l => !PROTECTED_SYSTEM_ITEMS.some(d => d.url && normalizeUrl(d.url).toLowerCase() === normalizeUrl(l.url).toLowerCase())
+        l => !PROTECTED_SYSTEM_ITEMS.some(d => d.url && canonicalUrlKey(d.url) === canonicalUrlKey(l.url))
       );
 
       let allItems = [...PROTECTED_SYSTEM_ITEMS, ...cloudItems].filter(isItemOnDesktop);
@@ -1616,6 +1838,10 @@
           box.classList.add("zozen-bolt-box");
           box.innerHTML = BOLT_SVG;
           btn.onclick = () => handleSiteLaunch(item);
+        } else if (item.iconType === "arena_app") {
+          box.classList.add("arena-app-box");
+          box.innerHTML = getArenaIconSvg(34);
+          btn.onclick = () => openApp("arena");
         } else if (item.iconType === "zozen_store") {
           box.classList.add("zozen-store-box");
           box.innerHTML = getStoreLogoSvg(44);
@@ -1707,6 +1933,10 @@
           <span class="ctx-shortcut">${desktopSortMode === "default" ? "✓" : "1-N"}</span>
         </button>
         <div class="ctx-divider"></div>
+        <button type="button" class="ctx-btn" onclick="openApp('arena');closeContextMenu()">
+          <span class="ctx-label-wrap"><span class="ctx-sign">🎮</span><span>Zozen Arena (لعبة)</span></span>
+          <span class="ctx-shortcut">Alt+G</span>
+        </button>
         <button type="button" class="ctx-btn" onclick="openApp('camera');closeContextMenu()">
           <span class="ctx-label-wrap"><span class="ctx-sign">📷</span><span>Camera</span></span>
           <span class="ctx-shortcut">Alt+C</span>
@@ -1776,6 +2006,18 @@
       const tag = (e.target && e.target.tagName || "").toLowerCase();
       const isTyping = tag === "input" || tag === "textarea" || tag === "select";
 
+      const isArenaOpen = document.getElementById("windowModal")?.classList.contains("open") &&
+        document.getElementById("winTitle")?.textContent.includes("Zozen Arena");
+      if (isArenaOpen && !isTyping) {
+        const k = e.key.toLowerCase();
+        if (["arrowup", "arrowdown", "arrowleft", "arrowright", "w", "a", "s", "d", " "].includes(k)) {
+          e.preventDefault();
+          arenaKeys.add(k);
+          if (k === " ") triggerArenaPulse();
+          return;
+        }
+      }
+
       if (e.key === "Meta" || e.key === "OS") {
         e.preventDefault();
         toggleDoorMenu();
@@ -1821,7 +2063,10 @@
 
       if (e.altKey && !isTyping) {
         const k = e.key.toLowerCase();
-        if (k === "s") {
+        if (k === "g") {
+          e.preventDefault();
+          openApp("arena");
+        } else if (k === "s") {
           e.preventDefault();
           openApp("store");
         } else if (k === "z") {
@@ -1840,9 +2085,14 @@
       }
     });
 
+    document.addEventListener("keyup", (e) => {
+      arenaKeys.delete(String(e.key || "").toLowerCase());
+    });
+
     function renderDockChips() {
       const dock = document.getElementById("dockChips");
       dock.innerHTML = `
+        <button class="dock-chip" onclick="openApp('arena')">${getArenaIconSvg(16)} Zozen Arena</button>
         <button class="dock-chip" onclick="openDualBootInstaller()">${DOORS_INSTALL_ICON_SVG} تثبيت النظام</button>
         <button class="dock-chip" onclick="openApp('camera')">${getCameraIconSvg(16)} Camera</button>
         <button class="dock-chip" onclick="openApp('phone')">${getNcPhoneIconSvg(16)} NC Phone</button>
@@ -1904,8 +2154,43 @@
       }
     }
 
+    // إغلاق اتصال الأونلاين وحلقات اللعبة بأمان
+    function disconnectArenaRealtime() {
+      if (arenaHeartbeatTimer) {
+        clearInterval(arenaHeartbeatTimer);
+        arenaHeartbeatTimer = null;
+      }
+      if (arenaRealtimeSocket) {
+        try {
+          arenaRealtimeSocket.onopen = null;
+          arenaRealtimeSocket.onmessage = null;
+          arenaRealtimeSocket.onclose = null;
+          arenaRealtimeSocket.onerror = null;
+          arenaRealtimeSocket.close();
+        } catch {}
+        arenaRealtimeSocket = null;
+      }
+      if (arenaBroadcastChannel) {
+        try {
+          arenaBroadcastChannel.close();
+        } catch {}
+        arenaBroadcastChannel = null;
+      }
+      arenaRealtimeConnected = false;
+    }
+
+    function stopArenaLoop() {
+      if (arenaAnimFrame) {
+        cancelAnimationFrame(arenaAnimFrame);
+        arenaAnimFrame = null;
+      }
+      disconnectArenaRealtime();
+      arenaKeys.clear();
+    }
+
     function closeWindow() {
       stopCameraStream();
+      stopArenaLoop();
       const content = document.getElementById("winContent");
       const modal = document.getElementById("windowModal");
       storeInnerBox = null;
@@ -1945,11 +2230,898 @@
 
     function openApp(appKey) {
       if (appKey !== "camera") stopCameraStream();
+      if (appKey !== "arena") stopArenaLoop();
+      if (appKey === "arena") return renderArenaApp();
       if (appKey === "phone" || appKey === "calls") return renderPhoneApp();
       if (appKey === "camera") return renderCameraApp();
       if (appKey === "store") return renderStoreApp(true);
       if (appKey === "settings") return renderSettingsApp();
       if (appKey === "install") return openDualBootInstaller();
+    }
+
+    // ==================== لعبة Zozen Arena (أونلاين حقيقي متزامن للحركة والدردشة + أوفلاين + سكن وملابس) ====================
+    function spawnArenaTarget(arenaW, arenaH) {
+      const margin = 64;
+      return {
+        x: Math.round(margin + Math.random() * Math.max(60, arenaW - margin * 2)),
+        y: Math.round(margin + Math.random() * Math.max(60, arenaH - margin * 2)),
+        radius: 15,
+        pulse: Math.random() * Math.PI * 2
+      };
+    }
+
+    function createArenaSimulation() {
+      const mode = state.arena?.mode || "offline";
+      const offline = mode === "offline";
+      return {
+        mode,
+        playerScore: 0,
+        rivalScore: 0,
+        player: {
+          x: 240,
+          y: 250,
+          vx: 0,
+          vy: 0,
+          moving: false,
+          angle: 0,
+          radius: 18,
+          pulseCooldown: 0,
+          pulseWave: 0
+        },
+        bot: {
+          active: offline,
+          x: 640,
+          y: 250,
+          vx: 0,
+          vy: 0,
+          moving: false,
+          angle: Math.PI,
+          radius: 18,
+          decisionTimer: 0,
+          pulseCooldown: 0,
+          pulseWave: 0
+        },
+        target: { x: 440, y: 250, radius: 15, pulse: 0 },
+        particles: []
+      };
+    }
+
+    function resetArenaMatch() {
+      arenaSim = createArenaSimulation();
+      updateArenaHudDom();
+      if (arenaSim.mode === "online") {
+        arenaSim.target = spawnArenaTarget(880, 550);
+        broadcastArenaEvent("target_sync", {
+          x: arenaSim.target.x,
+          y: arenaSim.target.y,
+          score: arenaSim.playerScore
+        });
+      }
+      showToast(arenaSim.mode === "offline" ? "بدأت جولة أوفلاين ضد الروبوت" : "تمت إعادة الجولة في غرفة الأونلاين");
+    }
+
+    function setArenaMode(newMode) {
+      if (newMode === "online" && !navigator.onLine) {
+        return showToast("لا يوجد اتصال بالإنترنت حالياً — يمكنك اللعب في وضع أوفلاين بدون إنترنت");
+      }
+      state.arena.mode = newMode === "online" ? "online" : "offline";
+      saveState();
+      arenaSim = createArenaSimulation();
+      renderArenaApp();
+      showToast(
+        state.arena.mode === "online"
+          ? "تم الدخول إلى الأونلاين الحقيقي — الحركة والدردشة تصل للجميع والروبوت صامت"
+          : "تم التبديل إلى الأوفلاين — منافسة مباشرة ضد الروبوت بدون إنترنت"
+      );
+    }
+
+    function toggleArenaBotSound() {
+      state.arena.botSoundEnabled = !state.arena.botSoundEnabled;
+      saveState();
+      updateArenaHudDom();
+      showToast(state.arena.botSoundEnabled ? "تم تفعيل صوت الروبوت (أوفلاين)" : "تم كتم صوت الروبوت");
+    }
+
+    function updateArenaOutfitSetting(field, value) {
+      state.arena[field] = value;
+      saveState();
+      if (state.arena.mode === "online") {
+        broadcastArenaPlayerState(true);
+      }
+    }
+
+    function triggerArenaPulse() {
+      if (!arenaSim) return;
+      const p = arenaSim.player;
+      if (p.pulseCooldown > 0) return;
+      p.pulseCooldown = 0.65;
+      p.pulseWave = 1;
+
+      const dx = arenaSim.target.x - p.x;
+      const dy = arenaSim.target.y - p.y;
+      const dist = Math.hypot(dx, dy) || 1;
+      if (dist < 130) {
+        p.vx += (dx / dist) * 180;
+        p.vy += (dy / dist) * 180;
+      }
+      for (let i = 0; i < 10; i++) {
+        const a = (Math.PI * 2 * i) / 10;
+        arenaSim.particles.push({
+          x: p.x,
+          y: p.y,
+          vx: Math.cos(a) * 120,
+          vy: Math.sin(a) * 120,
+          life: 0.35,
+          color: state.arena.skinColor || "#ea580c"
+        });
+      }
+      if (state.arena.mode === "online") {
+        broadcastArenaEvent("pulse", { x: p.x, y: p.y, color: state.arena.skinColor || "#ea580c" });
+      }
+    }
+
+    function getArenaTopicName() {
+      return `realtime:zozen-arena-${arenaRoomId}`;
+    }
+
+    // إرسال حدث إلى جميع اللاعبين عبر Supabase Realtime Broadcast + BroadcastChannel
+    function broadcastArenaEvent(eventType, payload) {
+      if (state.arena?.mode !== "online" || !navigator.onLine) return;
+      const envelope = {
+        senderId: ARENA_CLIENT_ID,
+        senderName: state.account.username || "Mustafa",
+        eventType,
+        payload,
+        ts: Date.now()
+      };
+
+      if (arenaBroadcastChannel) {
+        try {
+          arenaBroadcastChannel.postMessage(envelope);
+        } catch {}
+      }
+
+      if (arenaRealtimeSocket && arenaRealtimeSocket.readyState === WebSocket.OPEN) {
+        try {
+          arenaRealtimeSocket.send(JSON.stringify({
+            topic: getArenaTopicName(),
+            event: "broadcast",
+            payload: {
+              type: "broadcast",
+              event: "arena_event",
+              payload: envelope
+            },
+            ref: String(Date.now())
+          }));
+        } catch {}
+      }
+    }
+
+    function broadcastArenaPlayerState(force = false) {
+      if (!arenaSim || state.arena?.mode !== "online" || !navigator.onLine) return;
+      const p = arenaSim.player;
+      const xNorm = Number((p.x / 880).toFixed(4));
+      const yNorm = Number((p.y / 550).toFixed(4));
+      const angleNum = Number(p.angle.toFixed(2));
+      const movingBool = Boolean(p.moving);
+      const stateKey = `${xNorm}:${yNorm}:${angleNum}:${movingBool}:${arenaSim.playerScore}:${state.arena.skinColor}:${state.arena.outfit}:${state.arena.hat}`;
+      const now = performance.now();
+
+      if (!force && stateKey === arenaLastSentStateKey && now - arenaLastSentMoveTime < 220) {
+        return;
+      }
+      if (!force && now - arenaLastSentMoveTime < 55) {
+        return;
+      }
+
+      arenaLastSentStateKey = stateKey;
+      arenaLastSentMoveTime = now;
+
+      broadcastArenaEvent("player_state", {
+        name: state.account.username || "Mustafa",
+        xNorm,
+        yNorm,
+        angle: angleNum,
+        moving: movingBool,
+        score: arenaSim.playerScore,
+        skinColor: state.arena.skinColor || "#ea580c",
+        outfit: state.arena.outfit || "racing",
+        hat: state.arena.hat || "visor"
+      });
+    }
+
+    function handleIncomingArenaEvent(envelope) {
+      if (!envelope || typeof envelope !== "object") return;
+      if (envelope.senderId === ARENA_CLIENT_ID) return;
+      if (state.arena?.mode !== "online") return;
+
+      const type = envelope.eventType;
+      const data = envelope.payload || {};
+      const nowMs = Date.now();
+
+      if (type === "player_state" || type === "join") {
+        const prev = arenaOnlinePlayers.get(envelope.senderId);
+        const targetX = typeof data.xNorm === "number" ? data.xNorm : (prev?.targetX ?? 0.5);
+        const targetY = typeof data.yNorm === "number" ? data.yNorm : (prev?.targetY ?? 0.5);
+        arenaOnlinePlayers.set(envelope.senderId, {
+          id: envelope.senderId,
+          name: data.name || envelope.senderName || "لاعب",
+          x: prev ? prev.x : targetX,
+          y: prev ? prev.y : targetY,
+          targetX,
+          targetY,
+          moving: Boolean(data.moving),
+          angle: typeof data.angle === "number" ? data.angle : 0,
+          skinColor: data.skinColor || "#0284c7",
+          outfit: data.outfit || "neon",
+          hat: data.hat || "visor",
+          score: typeof data.score === "number" ? data.score : (prev?.score || 0),
+          lastSeen: nowMs
+        });
+        updateArenaHudDom();
+      } else if (type === "chat") {
+        const text = String(data.text || "").trim();
+        if (!text) return;
+        arenaOnlineMessages.push({
+          id: data.msgId || `${envelope.senderId}_${nowMs}`,
+          sender: data.name || envelope.senderName || "لاعب",
+          text
+        });
+        if (arenaOnlineMessages.length > 40) arenaOnlineMessages.shift();
+        renderArenaChatList(document.getElementById("arenaChatList"));
+      } else if (type === "pulse") {
+        if (arenaSim && typeof data.x === "number" && typeof data.y === "number") {
+          for (let i = 0; i < 8; i++) {
+            const a = (Math.PI * 2 * i) / 8;
+            arenaSim.particles.push({
+              x: data.x,
+              y: data.y,
+              vx: Math.cos(a) * 110,
+              vy: Math.sin(a) * 110,
+              life: 0.35,
+              color: data.color || "#38bdf8"
+            });
+          }
+        }
+      } else if (type === "target_sync") {
+        if (arenaSim && typeof data.x === "number" && typeof data.y === "number") {
+          arenaSim.target.x = Math.max(50, Math.min(830, data.x));
+          arenaSim.target.y = Math.max(50, Math.min(500, data.y));
+          if (typeof data.score === "number") {
+            const peer = arenaOnlinePlayers.get(envelope.senderId);
+            if (peer) peer.score = data.score;
+          }
+          updateArenaHudDom();
+        }
+      } else if (type === "leave") {
+        arenaOnlinePlayers.delete(envelope.senderId);
+        updateArenaHudDom();
+      }
+    }
+
+    function connectArenaRealtime() {
+      disconnectArenaRealtime();
+      arenaOnlinePlayers.clear();
+
+      if (state.arena?.mode !== "online" || !navigator.onLine) return;
+
+      if (typeof BroadcastChannel !== "undefined") {
+        try {
+          arenaBroadcastChannel = new BroadcastChannel(getArenaTopicName());
+          arenaBroadcastChannel.onmessage = (ev) => handleIncomingArenaEvent(ev.data);
+        } catch {}
+      }
+
+      const wsUrl = `${SUPABASE_WS_URL}?apikey=${encodeURIComponent(SUPABASE_ANON_KEY)}&vsn=1.0.0`;
+      try {
+        const ws = new WebSocket(wsUrl);
+        arenaRealtimeSocket = ws;
+
+        ws.onopen = () => {
+          arenaRealtimeConnected = true;
+          updateArenaHudDom();
+          ws.send(JSON.stringify({
+            topic: getArenaTopicName(),
+            event: "phx_join",
+            payload: {
+              config: {
+                broadcast: { ack: false, self: false }
+              }
+            },
+            ref: "join_1"
+          }));
+          broadcastArenaPlayerState(true);
+        };
+
+        ws.onmessage = (ev) => {
+          try {
+            const msg = JSON.parse(ev.data);
+            if (msg?.event === "broadcast" && msg?.payload?.payload) {
+              handleIncomingArenaEvent(msg.payload.payload);
+            }
+          } catch {}
+        };
+
+        ws.onclose = () => {
+          arenaRealtimeConnected = false;
+          updateArenaHudDom();
+        };
+
+        ws.onerror = () => {
+          arenaRealtimeConnected = false;
+          updateArenaHudDom();
+        };
+      } catch {
+        arenaRealtimeConnected = false;
+      }
+
+      arenaHeartbeatTimer = setInterval(() => {
+        if (state.arena?.mode !== "online") return;
+        const cutoff = Date.now() - 12000;
+        let removedAny = false;
+        for (const [id, peer] of arenaOnlinePlayers.entries()) {
+          if (peer.lastSeen < cutoff) {
+            arenaOnlinePlayers.delete(id);
+            removedAny = true;
+          }
+        }
+        if (removedAny) updateArenaHudDom();
+        broadcastArenaPlayerState(true);
+      }, 2200);
+    }
+
+    function sendArenaOnlineChat(event) {
+      if (event) event.preventDefault();
+      if (state.arena?.mode !== "online") {
+        return showToast("الدردشة متاحة في وضع الأونلاين فقط");
+      }
+      if (!navigator.onLine) {
+        return showToast("انقطع الاتصال بالإنترنت — تعذر إرسال رسالة الأونلاين");
+      }
+      const inp = document.getElementById("arenaChatInput");
+      const text = (inp?.value || "").trim();
+      if (!text) return;
+
+      const sender = state.account.username || "Mustafa";
+      const msgObj = {
+        id: `msg_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+        sender,
+        text
+      };
+      arenaOnlineMessages.push(msgObj);
+      if (arenaOnlineMessages.length > 40) arenaOnlineMessages.shift();
+      if (inp) inp.value = "";
+
+      renderArenaChatList(document.getElementById("arenaChatList"));
+      broadcastArenaEvent("chat", {
+        msgId: msgObj.id,
+        name: sender,
+        text
+      });
+    }
+
+    function renderArenaChatList(containerEl) {
+      if (!containerEl) return;
+      if (!arenaOnlineMessages.length) {
+        containerEl.innerHTML = `<div style="font-size:11.5px;color:var(--muted)">لا توجد رسائل بعد في الغرفة — ابدأ الدردشة مع اللاعبين المتصلين.</div>`;
+        return;
+      }
+      containerEl.innerHTML = arenaOnlineMessages.map(m => `
+        <div class="chat-msg-item">
+          <strong style="color:#0284c7">${escapeHtml(m.sender)}:</strong>
+          <span>${escapeHtml(m.text)}</span>
+        </div>
+      `).join("");
+      containerEl.scrollTop = containerEl.scrollHeight;
+    }
+
+    function updateArenaHudDom() {
+      if (!arenaSim) return;
+      const isOffline = arenaSim.mode === "offline";
+      const scoreEl = document.getElementById("arenaScoreBadge");
+      const botStateEl = document.getElementById("arenaBotStateBadge");
+      const onlineCountEl = document.getElementById("arenaOnlineCountBadge");
+
+      if (scoreEl) {
+        const pName = state.account.username || "Mustafa";
+        if (isOffline) {
+          scoreEl.textContent = `${pName}: ${arenaSim.playerScore} | الروبوت: ${arenaSim.rivalScore}`;
+        } else {
+          const peersArr = Array.from(arenaOnlinePlayers.values());
+          const topPeer = peersArr.slice().sort((a, b) => (b.score || 0) - (a.score || 0))[0];
+          const rivalText = topPeer
+            ? `${topPeer.name}: ${topPeer.score || 0}`
+            : `اللاعبون المتصلون: ${peersArr.length}`;
+          scoreEl.textContent = `${pName}: ${arenaSim.playerScore} | ${rivalText}`;
+        }
+      }
+
+      if (onlineCountEl && !isOffline) {
+        const totalInRoom = arenaOnlinePlayers.size + 1;
+        onlineCountEl.textContent = `في الغرفة: ${totalInRoom} ${arenaRealtimeConnected ? "(مباشر)" : "(محلي/شبكة)"}`;
+      }
+
+      if (botStateEl) {
+        if (!isOffline) {
+          botStateEl.textContent = "الروبوت: صامت (وضع أونلاين)";
+          botStateEl.className = "status-pill";
+        } else if (state.arena.botSoundEnabled) {
+          botStateEl.textContent = "الروبوت: نشط (صوت مفعّل)";
+          botStateEl.className = "status-pill on";
+        } else {
+          botStateEl.textContent = "الروبوت: نشط (صامت)";
+          botStateEl.className = "status-pill off";
+        }
+      }
+    }
+
+    function drawTopDownCharacter(ctx, x, y, angle, options) {
+      const {
+        skinColor = "#ea580c",
+        outfit = "racing",
+        hat = "visor",
+        label = "",
+        isBot = false,
+        moving = false
+      } = options;
+
+      ctx.save();
+      ctx.translate(x, y);
+
+      ctx.save();
+      ctx.translate(4, 7);
+      ctx.fillStyle = "rgba(15, 23, 42, 0.34)";
+      ctx.beginPath();
+      ctx.ellipse(0, 0, 19, 15, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+
+      ctx.save();
+      ctx.rotate(angle);
+
+      let shoulderColor = skinColor;
+      let stripeColor = "#ffffff";
+      if (outfit === "neon") {
+        shoulderColor = "#0ea5e9";
+        stripeColor = "#67e8f9";
+      } else if (outfit === "tactical") {
+        shoulderColor = "#1e293b";
+        stripeColor = "#f59e0b";
+      } else if (outfit === "classic") {
+        shoulderColor = "#475569";
+        stripeColor = "#e2e8f0";
+      }
+
+      const armSwing = moving ? Math.sin(performance.now() * 0.018) * 3.5 : 0;
+
+      ctx.fillStyle = shoulderColor;
+      ctx.beginPath();
+      ctx.roundRect(-8 + armSwing, -22, 16, 6, 3);
+      ctx.roundRect(-8 - armSwing, 16, 16, 6, 3);
+      ctx.fill();
+
+      ctx.fillStyle = shoulderColor;
+      ctx.strokeStyle = "rgba(255,255,255,0.65)";
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.ellipse(0, 0, 14, 17, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.strokeStyle = stripeColor;
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      ctx.moveTo(-10, 0);
+      ctx.lineTo(10, 0);
+      ctx.stroke();
+
+      ctx.fillStyle = isBot ? "#334155" : "#fed7aa";
+      ctx.strokeStyle = "#0f172a";
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.arc(1.5, 0, 9.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      if (hat === "visor") {
+        ctx.fillStyle = "#38bdf8";
+        ctx.beginPath();
+        ctx.arc(4.5, 0, 6.2, -0.9, 0.9);
+        ctx.fill();
+      } else if (hat === "crown") {
+        ctx.fillStyle = "#f59e0b";
+        ctx.beginPath();
+        ctx.moveTo(-4, -5);
+        ctx.lineTo(5, 0);
+        ctx.lineTo(-4, 5);
+        ctx.closePath();
+        ctx.fill();
+      } else if (hat === "cap") {
+        ctx.fillStyle = skinColor;
+        ctx.beginPath();
+        ctx.arc(0, 0, 9.8, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(4, -5, 8, 10);
+      }
+
+      ctx.restore();
+
+      if (label) {
+        const statusTag = moving ? "" : " (واقف)";
+        ctx.fillStyle = "#f8fafc";
+        ctx.font = "bold 11px system-ui, sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText(`${label}${statusTag}`, 0, -25);
+      }
+
+      ctx.restore();
+    }
+
+    function stepArenaSimulation(dt, canvas) {
+      if (!arenaSim || !canvas) return;
+      const w = canvas.width;
+      const h = canvas.height;
+      const isOffline = arenaSim.mode === "offline";
+
+      if (!isOffline && !navigator.onLine) {
+        state.arena.mode = "offline";
+        saveState();
+        arenaSim = createArenaSimulation();
+        updateArenaHudDom();
+        showToast("انقطع الإنترنت — تم التبديل تلقائياً إلى وضع أوفلاين بدون إنترنت");
+        return;
+      }
+
+      const p = arenaSim.player;
+      let ax = 0;
+      let ay = 0;
+      if (arenaKeys.has("arrowleft") || arenaKeys.has("a")) ax -= 1;
+      if (arenaKeys.has("arrowright") || arenaKeys.has("d")) ax += 1;
+      if (arenaKeys.has("arrowup") || arenaKeys.has("w")) ay -= 1;
+      if (arenaKeys.has("arrowdown") || arenaKeys.has("s")) ay += 1;
+
+      const hasInput = ax !== 0 || ay !== 0;
+      if (hasInput) {
+        const len = Math.hypot(ax, ay);
+        ax /= len;
+        ay /= len;
+        p.vx += ax * 760 * dt;
+        p.vy += ay * 760 * dt;
+        p.angle = Math.atan2(ay, ax);
+      }
+
+      p.vx *= Math.pow(0.04, dt);
+      p.vy *= Math.pow(0.04, dt);
+      p.x += p.vx * dt;
+      p.y += p.vy * dt;
+
+      const pad = 28;
+      p.x = Math.max(pad, Math.min(w - pad, p.x));
+      p.y = Math.max(pad, Math.min(h - pad, p.y));
+
+      const speedNow = Math.hypot(p.vx, p.vy);
+      const wasMoving = p.moving;
+      p.moving = hasInput || speedNow > 12;
+      if (!p.moving && speedNow <= 12) {
+        p.vx = 0;
+        p.vy = 0;
+      }
+
+      if (p.pulseCooldown > 0) p.pulseCooldown = Math.max(0, p.pulseCooldown - dt);
+      if (p.pulseWave > 0) p.pulseWave = Math.max(0, p.pulseWave - dt * 2.4);
+
+      if (isOffline && arenaSim.bot.active) {
+        const b = arenaSim.bot;
+        b.decisionTimer -= dt;
+        const toTargetX = arenaSim.target.x - b.x;
+        const toTargetY = arenaSim.target.y - b.y;
+        const dist = Math.hypot(toTargetX, toTargetY) || 1;
+        const dirX = toTargetX / dist;
+        const dirY = toTargetY / dist;
+
+        b.vx += dirX * 530 * dt;
+        b.vy += dirY * 530 * dt;
+        b.vx *= Math.pow(0.05, dt);
+        b.vy *= Math.pow(0.05, dt);
+        b.x += b.vx * dt;
+        b.y += b.vy * dt;
+        b.moving = Math.hypot(b.vx, b.vy) > 10;
+        b.angle = Math.atan2(b.vy || dirY, b.vx || dirX);
+        b.x = Math.max(pad, Math.min(w - pad, b.x));
+        b.y = Math.max(pad, Math.min(h - pad, b.y));
+
+        if (b.pulseCooldown > 0) b.pulseCooldown = Math.max(0, b.pulseCooldown - dt);
+        if (b.pulseWave > 0) b.pulseWave = Math.max(0, b.pulseWave - dt * 2.4);
+
+        if (b.decisionTimer <= 0 && dist < 140) {
+          b.decisionTimer = 1.4;
+          b.pulseWave = 1;
+          playArenaBotTone(540, 0.08);
+        }
+
+        if (Math.hypot(b.x - arenaSim.target.x, b.y - arenaSim.target.y) < b.radius + arenaSim.target.radius) {
+          arenaSim.rivalScore += 1;
+          playArenaBotTone(720, 0.11);
+          arenaSim.target = spawnArenaTarget(w, h);
+          updateArenaHudDom();
+        }
+      }
+
+      // في وضع الأونلاين: تحريك اللاعبين الحقيقيين بسلاسة نحو أحدث إحداثيات وصلت منهم وإظهار توقفهم بدقة
+      if (!isOffline) {
+        arenaOnlinePlayers.forEach(peer => {
+          const dx = (peer.targetX ?? peer.x) - peer.x;
+          const dy = (peer.targetY ?? peer.y) - peer.y;
+          const dist = Math.hypot(dx, dy);
+          if (dist > 0.002) {
+            const step = Math.min(1, dt * 11);
+            peer.x += dx * step;
+            peer.y += dy * step;
+          } else {
+            peer.x = peer.targetX ?? peer.x;
+            peer.y = peer.targetY ?? peer.y;
+          }
+        });
+
+        if (p.moving || wasMoving !== p.moving) {
+          broadcastArenaPlayerState(wasMoving !== p.moving);
+        }
+      }
+
+      if (Math.hypot(p.x - arenaSim.target.x, p.y - arenaSim.target.y) < p.radius + arenaSim.target.radius) {
+        arenaSim.playerScore += 1;
+        arenaSim.target = spawnArenaTarget(w, h);
+        updateArenaHudDom();
+        if (!isOffline) {
+          broadcastArenaEvent("target_sync", {
+            x: arenaSim.target.x,
+            y: arenaSim.target.y,
+            score: arenaSim.playerScore
+          });
+        }
+      }
+
+      arenaSim.target.pulse += dt * 4.2;
+
+      for (let i = arenaSim.particles.length - 1; i >= 0; i--) {
+        const pt = arenaSim.particles[i];
+        pt.x += pt.vx * dt;
+        pt.y += pt.vy * dt;
+        pt.life -= dt;
+        if (pt.life <= 0) arenaSim.particles.splice(i, 1);
+      }
+    }
+
+    function renderArenaCanvas(canvas) {
+      if (!canvas || !arenaSim) return;
+      const ctx = canvas.getContext("2d");
+      const w = canvas.width;
+      const h = canvas.height;
+      const isOffline = arenaSim.mode === "offline";
+
+      const floorGrad = ctx.createRadialGradient(w * 0.5, h * 0.45, 40, w * 0.5, h * 0.5, w * 0.68);
+      floorGrad.addColorStop(0, "#1e293b");
+      floorGrad.addColorStop(0.65, "#0f172a");
+      floorGrad.addColorStop(1, "#020617");
+      ctx.fillStyle = floorGrad;
+      ctx.fillRect(0, 0, w, h);
+
+      ctx.strokeStyle = "rgba(148, 163, 184, 0.11)";
+      ctx.lineWidth = 1;
+      const gridStep = 40;
+      for (let gx = gridStep; gx < w; gx += gridStep) {
+        ctx.beginPath();
+        ctx.moveTo(gx, 0);
+        ctx.lineTo(gx, h);
+        ctx.stroke();
+      }
+      for (let gy = gridStep; gy < h; gy += gridStep) {
+        ctx.beginPath();
+        ctx.moveTo(0, gy);
+        ctx.lineTo(w, gy);
+        ctx.stroke();
+      }
+
+      ctx.strokeStyle = isOffline ? "rgba(234, 88, 12, 0.28)" : "rgba(13, 148, 136, 0.32)";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(w * 0.5, h * 0.5, 76, 0, Math.PI * 2);
+      ctx.stroke();
+
+      const t = arenaSim.target;
+      const pulseR = t.radius + Math.sin(t.pulse) * 3.5;
+      ctx.fillStyle = "rgba(250, 204, 21, 0.18)";
+      ctx.beginPath();
+      ctx.arc(t.x, t.y, pulseR + 8, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = "#facc15";
+      ctx.beginPath();
+      ctx.arc(t.x, t.y, pulseR, 0, Math.PI * 2);
+      ctx.fill();
+
+      const p = arenaSim.player;
+      if (p.pulseWave > 0) {
+        ctx.strokeStyle = `rgba(249, 115, 22, ${p.pulseWave * 0.7})`;
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, (1 - p.pulseWave) * 90 + 18, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+
+      drawTopDownCharacter(ctx, p.x, p.y, p.angle, {
+        skinColor: state.arena.skinColor || "#ea580c",
+        outfit: state.arena.outfit || "racing",
+        hat: state.arena.hat || "visor",
+        label: state.account.username || "Mustafa",
+        isBot: false,
+        moving: p.moving
+      });
+
+      if (isOffline && arenaSim.bot.active) {
+        const b = arenaSim.bot;
+        if (b.pulseWave > 0) {
+          ctx.strokeStyle = `rgba(56, 189, 248, ${b.pulseWave * 0.65})`;
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.arc(b.x, b.y, (1 - b.pulseWave) * 75 + 16, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+        drawTopDownCharacter(ctx, b.x, b.y, b.angle, {
+          skinColor: "#0284c7",
+          outfit: "neon",
+          hat: "visor",
+          label: state.arena.botSoundEnabled ? "روبوت 🤖🔊" : "روبوت 🤖🔇",
+          isBot: true,
+          moving: b.moving
+        });
+      }
+
+      if (!isOffline) {
+        arenaOnlinePlayers.forEach(peer => {
+          drawTopDownCharacter(ctx, peer.x * w, peer.y * h, peer.angle || 0, {
+            skinColor: peer.skinColor || "#0284c7",
+            outfit: peer.outfit || "neon",
+            hat: peer.hat || "visor",
+            label: peer.name || "لاعب",
+            isBot: false,
+            moving: Boolean(peer.moving)
+          });
+        });
+      }
+
+      arenaSim.particles.forEach(pt => {
+        ctx.fillStyle = pt.color;
+        ctx.globalAlpha = Math.max(0, pt.life * 2.5);
+        ctx.beginPath();
+        ctx.arc(pt.x, pt.y, 3.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.globalAlpha = 1;
+      });
+    }
+
+    function startArenaLoop() {
+      stopArenaLoop();
+      if (!arenaSim) arenaSim = createArenaSimulation();
+      if (state.arena?.mode === "online") {
+        connectArenaRealtime();
+      }
+      const canvas = document.getElementById("arenaCanvas");
+      if (!canvas) return;
+      arenaLastTime = performance.now();
+
+      const frame = (now) => {
+        const dt = Math.min(0.05, Math.max(0.001, (now - arenaLastTime) / 1000));
+        arenaLastTime = now;
+        stepArenaSimulation(dt, canvas);
+        renderArenaCanvas(canvas);
+        arenaAnimFrame = requestAnimationFrame(frame);
+      };
+      arenaAnimFrame = requestAnimationFrame(frame);
+    }
+
+    function renderArenaApp() {
+      if (!arenaSim || arenaSim.mode !== (state.arena.mode || "offline")) {
+        arenaSim = createArenaSimulation();
+      }
+      const modal = document.getElementById("windowModal");
+      const content = document.getElementById("winContent");
+      content.classList.remove("store-bg");
+      document.getElementById("winTitle").textContent = "Zozen Arena — لعبة حلبة علوية";
+
+      const curMode = state.arena.mode || "offline";
+      const isOffline = curMode === "offline";
+      const pName = state.account.username || "Mustafa";
+      const totalInRoom = arenaOnlinePlayers.size + 1;
+
+      const sidePanelHtml = isOffline
+        ? `
+          <div class="card">
+            <strong>منافسة أوفلاين (بدون إنترنت)</strong>
+            <div style="font-size:12px;color:var(--muted);line-height:1.6">
+              تعمل اللعبة محلياً بدون إنترنت ضد الروبوت. استخدم <strong>WASD</strong> أو <strong>الأسهم</strong> للحركة و<strong>المسافة</strong> للنبضة.
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap">
+              <button type="button" class="btn blue" onclick="toggleArenaBotSound()">
+                ${state.arena.botSoundEnabled ? "كتم صوت الروبوت" : "تفعيل صوت الروبوت"}
+              </button>
+              <button type="button" class="btn secondary" onclick="resetArenaMatch()">إعادة الجولة</button>
+            </div>
+          </div>
+        `
+        : `
+          <div class="card">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap">
+              <strong>دردشة الأونلاين للجميع</strong>
+              <span id="arenaOnlineCountBadge" class="status-pill on">في الغرفة: ${totalInRoom}</span>
+            </div>
+            <div id="arenaChatList" class="chat-box-list"></div>
+            <form onsubmit="sendArenaOnlineChat(event)" style="display:flex;gap:6px">
+              <input type="text" id="arenaChatInput" placeholder="اكتب رسالة لتصل لجميع اللاعبين..." />
+              <button type="submit" class="btn ok">إرسال</button>
+            </form>
+          </div>
+        `;
+
+      content.innerHTML = `
+        <div class="arena-toolbar">
+          <div class="arena-mode-tabs" role="group" aria-label="وضع اللعب">
+            <button type="button" class="btn ${isOffline ? "ok" : "secondary"}" onclick="setArenaMode('offline')">
+              1- أوفلاين (ضد الروبوت)
+            </button>
+            <button type="button" class="btn ${!isOffline ? "blue" : "secondary"}" onclick="setArenaMode('online')">
+              2- أونلاين (حركة حية + دردشة)
+            </button>
+          </div>
+          <span class="status-pill on">لعبة نظام محمية — لا يمكن حذفها</span>
+        </div>
+
+        <div class="arena-hud card">
+          <span id="arenaScoreBadge">${escapeHtml(pName)}: ${arenaSim.playerScore} | ${isOffline ? `الروبوت: ${arenaSim.rivalScore}` : `اللاعبون المتصلون: ${arenaOnlinePlayers.size}`}</span>
+          <span id="arenaBotStateBadge" class="status-pill ${isOffline ? (state.arena.botSoundEnabled ? "on" : "off") : ""}">
+            ${!isOffline ? "الروبوت: صامت (وضع أونلاين)" : (state.arena.botSoundEnabled ? "الروبوت: نشط (صوت مفعّل)" : "الروبوت: نشط (صامت)")}
+          </span>
+        </div>
+
+        <div class="arena-layout">
+          <div class="arena-canvas-wrap">
+            <canvas id="arenaCanvas" class="arena-canvas" width="880" height="550"></canvas>
+          </div>
+
+          <div style="display:flex;flex-direction:column;gap:12px">
+            <div class="card">
+              <strong>تخصيص السكن والملابس</strong>
+              <label>لون السكن
+                <input type="color" value="${escapeHtml(state.arena.skinColor || "#ea580c")}" onchange="updateArenaOutfitSetting('skinColor', this.value)" />
+              </label>
+              <label>الملابس / الزي العلوي
+                <select onchange="updateArenaOutfitSetting('outfit', this.value)">
+                  <option value="racing" ${state.arena.outfit === "racing" ? "selected" : ""}>بدلة سباق</option>
+                  <option value="neon" ${state.arena.outfit === "neon" ? "selected" : ""}>درع نيون</option>
+                  <option value="tactical" ${state.arena.outfit === "tactical" ? "selected" : ""}>معطف تكتيكي</option>
+                  <option value="classic" ${state.arena.outfit === "classic" ? "selected" : ""}>زي كلاسيكي</option>
+                </select>
+              </label>
+              <label>غطاء الرأس / الخوذة
+                <select onchange="updateArenaOutfitSetting('hat', this.value)">
+                  <option value="visor" ${state.arena.hat === "visor" ? "selected" : ""}>قناع رؤية</option>
+                  <option value="crown" ${state.arena.hat === "crown" ? "selected" : ""}>تاج قيادة</option>
+                  <option value="cap" ${state.arena.hat === "cap" ? "selected" : ""}>قبعة رياضية</option>
+                  <option value="none" ${state.arena.hat === "none" ? "selected" : ""}>بدون غطاء</option>
+                </select>
+              </label>
+            </div>
+            ${sidePanelHtml}
+          </div>
+        </div>
+      `;
+
+      modal.classList.add("open");
+      if (!isOffline) {
+        renderArenaChatList(document.getElementById("arenaChatList"));
+      }
+      startArenaLoop();
     }
 
     function renderCameraApp() {
@@ -2126,10 +3298,10 @@
     }
 
     function isDuplicateStoreUrl(rawUrl) {
-      const target = normalizeUrl(rawUrl).replace(/\/+$/, "").toLowerCase();
+      const target = canonicalUrlKey(rawUrl);
       if (!target) return false;
       return (state.store.links || []).some(
-        item => normalizeUrl(item.url).replace(/\/+$/, "").toLowerCase() === target
+        item => canonicalUrlKey(item.url) === target
       );
     }
 
@@ -2146,6 +3318,7 @@
       if (!confirmed) return;
 
       target.onDesktop = false;
+      target.downloadedToDevice = false;
       if (!Array.isArray(state.store.uninstalledIds)) {
         state.store.uninstalledIds = [];
       }
@@ -2164,6 +3337,7 @@
       const target = state.store.links.find(l => l.id === linkId);
       if (target) {
         target.onDesktop = true;
+        target.downloadedToDevice = true;
         target.fromStoreOnly = false;
       }
       state.store.uninstalledIds = (state.store.uninstalledIds || []).filter(
@@ -2171,7 +3345,7 @@
       );
       saveState();
       renderStoreApp(false);
-      showToast(target ? `تم تنزيل "${target.title}" إلى سطح المكتب` : "تم التنزيل إلى سطح المكتب");
+      showToast(target ? `تم حفظ وتنزيل "${target.title}" على الجهاز` : "تم التنزيل وحفظه على الجهاز");
     }
 
     function toggleQuickUploadBox(forceState) {
@@ -2183,6 +3357,51 @@
           setTimeout(() => document.getElementById("quickSiteTitle")?.focus(), 40);
         }
       }
+    }
+
+    function addLocalSiteEntry({ title, url, description, owner, onDesktop = true, supabaseId = null }) {
+      const cleanKey = canonicalUrlKey(url);
+      if (!cleanKey) return null;
+
+      state.store.uninstalledIds = (state.store.uninstalledIds || []).filter(
+        id => id !== cleanKey && (!supabaseId || id !== String(supabaseId))
+      );
+
+      const existing = (state.store.links || []).find(l => canonicalUrlKey(l.url) === cleanKey);
+      if (existing) {
+        existing.title = title || existing.title;
+        existing.url = normalizeUrl(url);
+        if (description) existing.description = description;
+        if (supabaseId) existing.supabaseId = supabaseId;
+        if (onDesktop) {
+          existing.onDesktop = true;
+          existing.downloadedToDevice = true;
+          existing.fromStoreOnly = false;
+        }
+        saveState();
+        return existing;
+      }
+
+      const newItem = {
+        id: supabaseId ? `sb-${supabaseId}` : `local-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+        supabaseId: supabaseId || null,
+        title: title || "موقع",
+        url: normalizeUrl(url),
+        description: description || "",
+        viewMode: "edge",
+        iconType: "favicon",
+        isPaid: false,
+        price: 0,
+        fromStoreOnly: !onDesktop,
+        onDesktop: Boolean(onDesktop),
+        downloadedToDevice: Boolean(onDesktop),
+        owner: owner || state.store.currentUser?.username || state.account.username || "Mustafa",
+        ownerCard: "4532 •••• •••• 9000"
+      };
+
+      state.store.links.push(newItem);
+      saveState();
+      return newItem;
     }
 
     async function submitQuickSiteUpload() {
@@ -2211,6 +3430,14 @@
 
       const ownerName = state.store.currentUser?.username || state.account.username || "Mustafa";
 
+      addLocalSiteEntry({
+        title,
+        url,
+        description,
+        owner: ownerName,
+        onDesktop: true
+      });
+
       try {
         await uploadLinkToSupabase({
           title,
@@ -2223,9 +3450,11 @@
         });
         quickUploadOpen = false;
         await syncLinksFromSupabase();
-        showToast(`تم رفع "${title}" إلى السحابة — اضغط "تنزيل لسطح المكتب" عند رغبتك بإنزاله`);
+        showToast(`تم تحميل وحفظ "${title}" على الجهاز وسيبقى بعد التحديث أو إعادة الفتح`);
       } catch {
-        showToast("تعذر رفع الموقع إلى السحابة، تحقق من الاتصال أو صلاحيات الجدول");
+        quickUploadOpen = false;
+        renderStoreApp(false);
+        showToast(`تم حفظ "${title}" على الجهاز وسيبقى بعد التحديث أو إعادة الفتح`);
       }
     }
 
@@ -2273,22 +3502,31 @@
         const rows = await response.json();
         if (!Array.isArray(rows)) return;
 
-        const prevByNormUrl = new Map();
-        (state.store.links || []).forEach(l => {
-          if (!isProtectedApp(l) && l.url) {
-            prevByNormUrl.set(normalizeUrl(l.url).replace(/\/+$/, "").toLowerCase(), l);
+        const prevByKey = new Map();
+        [...readPersistedDownloadedSites(), ...(state.store.links || [])].forEach(l => {
+          if (!isProtectedApp(l) && l && l.url) {
+            const k = canonicalUrlKey(l.url);
+            const prev = prevByKey.get(k);
+            prevByKey.set(k, {
+              ...(prev || {}),
+              ...l,
+              onDesktop: Boolean(prev?.onDesktop || l.onDesktop || l.downloadedToDevice),
+              downloadedToDevice: Boolean(prev?.downloadedToDevice || l.downloadedToDevice || l.onDesktop)
+            });
           }
         });
 
-        const syncedLinks = [];
+        const mergedByKey = new Map();
+
         rows.forEach(row => {
           const normUrl = normalizeUrl(row.app_url || row.url || "");
           if (!normUrl) return;
-          const cleanNorm = normUrl.replace(/\/+$/, "").toLowerCase();
-          if (syncedLinks.some(x => normalizeUrl(x.url).replace(/\/+$/, "").toLowerCase() === cleanNorm)) return;
+          const cleanNorm = canonicalUrlKey(normUrl);
+          if (mergedByKey.has(cleanNorm)) return;
 
-          const prev = prevByNormUrl.get(cleanNorm);
-          syncedLinks.push({
+          const prev = prevByKey.get(cleanNorm);
+          const isDownloadedLocally = Boolean(prev?.onDesktop || prev?.downloadedToDevice);
+          mergedByKey.set(cleanNorm, {
             id: prev?.id || ("sb-" + (row.id || Date.now() + Math.random())),
             supabaseId: row.id || prev?.supabaseId || null,
             title: row.title || prev?.title || "تطبيق",
@@ -2299,14 +3537,31 @@
             iconType: "favicon",
             isPaid: false,
             price: 0,
-            fromStoreOnly: prev ? Boolean(prev.fromStoreOnly) : true,
-            onDesktop: prev ? Boolean(prev.onDesktop) : false,
+            fromStoreOnly: !isDownloadedLocally,
+            onDesktop: isDownloadedLocally,
+            downloadedToDevice: isDownloadedLocally,
             owner: row.owner || prev?.owner || "Zozen Store",
             ownerCard: row.owner_card || prev?.ownerCard || "4532 •••• •••• 9000"
           });
         });
 
-        state.store.links = syncedLinks;
+        prevByKey.forEach((localItem, cleanNorm) => {
+          if (!mergedByKey.has(cleanNorm) && (localItem.onDesktop || localItem.downloadedToDevice)) {
+            mergedByKey.set(cleanNorm, {
+              ...localItem,
+              url: normalizeUrl(localItem.url),
+              viewMode: "edge",
+              iconType: "favicon",
+              isPaid: false,
+              price: 0,
+              fromStoreOnly: false,
+              onDesktop: true,
+              downloadedToDevice: true
+            });
+          }
+        });
+
+        state.store.links = Array.from(mergedByKey.values());
         saveState();
         if (document.getElementById("windowModal")?.classList.contains("open") && document.getElementById("winTitle")?.textContent === "Zozen Store") {
           renderStoreApp(false);
@@ -2368,11 +3623,11 @@
               <div>طريقة الفتح: <strong>نافذة Edge مستقلة</strong></div>
               <div>الحالة في المتجر: <strong>مجاني بالكامل</strong></div>
               <div>الحساب الرافع: <strong>${escapeHtml(item.owner || "System")}</strong> ${isMine ? "(حسابك الحالي)" : ""}</div>
-              <div>سطح المكتب: <strong>${onDesktop ? "مُنزّل على سطح المكتب" : "داخل المتجر فقط — لم يُنزّل لسطح المكتب بعد"}</strong></div>
+              <div>حالة الجهاز: <strong>${onDesktop ? "محفوظ ومُنزّل على الجهاز (يبقى بعد التحديث وإعادة الفتح)" : "داخل المتجر — اضغط تنزيل لحفظه على الجهاز"}</strong></div>
             </div>
             <div style="display:flex;gap:8px;flex-wrap:wrap">
               ${!onDesktop
-                ? `<button class="btn teal" onclick="installStoreLink('${escapeHtml(item.id)}')">تنزيل لسطح المكتب</button>`
+                ? `<button class="btn teal" onclick="installStoreLink('${escapeHtml(item.id)}')">تنزيل وحفظ على الجهاز</button>`
                 : `<button class="btn ok" onclick="openStoreItemById('${escapeHtml(item.id)}')">فتح في نافذة Edge</button>`}
               ${protectedItem
                 ? `<span class="status-pill">تطبيق نظام محمي</span>`
@@ -2396,7 +3651,7 @@
                       </div>
                       <div style="display:flex;gap:6px">
                         ${!onDesk
-                          ? `<button class="btn teal" onclick="installStoreLink('${escapeHtml(s.id)}')">تنزيل لسطح المكتب</button>`
+                          ? `<button class="btn teal" onclick="installStoreLink('${escapeHtml(s.id)}')">تنزيل على الجهاز</button>`
                           : `<button class="btn ok" onclick="openStoreItemById('${escapeHtml(s.id)}')">فتح في نافذة Edge</button>`}
                         ${!isProtectedApp(s) && onDesk ? `<button class="btn danger" onclick="removeStoreLink('${escapeHtml(s.id)}')">إزالة</button>` : ""}
                       </div>
@@ -2455,6 +3710,7 @@
               <button class="btn secondary" onclick="closeStoreInnerBox()">إغلاق</button>
             </div>
             <div style="display:flex;flex-direction:column;gap:8px">
+              <div class="net-row"><strong>Zozen Arena</strong><span class="status-pill on">محمي من الحذف</span></div>
               <div class="net-row"><strong>Camera</strong><span class="status-pill on">محمي من الحذف</span></div>
               <div class="net-row"><strong>NC Phone</strong><span class="status-pill on">محمي من الحذف</span></div>
               <div class="net-row"><strong>Zozen Store</strong><span class="status-pill on">محمي من الحذف</span></div>
@@ -2468,7 +3724,7 @@
       return `
         <div class="store-inner-drawer">
           <div style="display:flex;justify-content:space-between;align-items:center">
-            <strong>مواقع المتجر غير المنزّلة على سطح المكتب</strong>
+            <strong>مواقع المتجر غير المنزّلة على الجهاز</strong>
             <button class="btn secondary" onclick="closeStoreInnerBox()">إغلاق</button>
           </div>
           ${pendingStoreItems.length
@@ -2478,10 +3734,10 @@
                     <strong>${escapeHtml(h.title)}</strong>
                     <div style="font-size:11px;color:var(--muted);direction:ltr;text-align:right">${escapeHtml(h.url || "")}</div>
                   </div>
-                  <button class="btn teal" onclick="installStoreLink('${escapeHtml(h.id)}')">تنزيل لسطح المكتب</button>
+                  <button class="btn teal" onclick="installStoreLink('${escapeHtml(h.id)}')">تنزيل على الجهاز</button>
                 </div>
               `).join("")
-            : `<div style="font-size:12px;color:var(--muted)">جميع مواقع المتجر مُنزّلة على سطح المكتب حالياً.</div>`}
+            : `<div style="font-size:12px;color:var(--muted)">جميع مواقع المتجر مُنزّلة ومحفوظة على الجهاز حالياً.</div>`}
         </div>
       `;
     }
@@ -2525,7 +3781,7 @@
               : `<img src="${getSiteFaviconUrl(resolveLaunchTargetUrl(item) || item.url)}" alt="" style="width:32px;height:32px;object-fit:contain;border-radius:6px" onerror="this.style.display='none'" />`;
 
             const desktopActionBtn = !onDesktop
-              ? `<button class="btn teal" onclick="installStoreLink('${escapeHtml(item.id)}')">تنزيل لسطح المكتب</button>`
+              ? `<button class="btn teal" onclick="installStoreLink('${escapeHtml(item.id)}')">تنزيل على الجهاز</button>`
               : `<button class="btn ok" onclick="openStoreItemById('${escapeHtml(item.id)}')">فتح في نافذة Edge</button>`;
 
             const removeDesktopBtn = protectedItem
@@ -2542,7 +3798,7 @@
                     <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
                       <strong>${escapeHtml(item.title)}</strong>
                       ${matchPct !== null ? `<span class="semantic-badge">تطابق دلالي ${matchPct}%</span>` : ""}
-                      ${!onDesktop ? `<span class="store-only-badge">في المتجر فقط</span>` : ""}
+                      ${!onDesktop ? `<span class="store-only-badge">في المتجر فقط</span>` : `<span class="status-pill on">محفوظ على الجهاز</span>`}
                     </div>
                     <div style="font-size:11px;color:var(--muted);direction:ltr;text-align:right">${escapeHtml(item.url || "")}</div>
                     ${item.description ? `<div style="font-size:11px;color:#0f766e;margin-top:2px">${escapeHtml(item.description)}</div>` : ""}
@@ -2568,10 +3824,10 @@
             ${getStoreLogoSvg(58)}
             <div>
               <div style="font-size:16px;font-weight:800;color:#0f172a">Zozen Store</div>
-              <div style="font-size:12px;color:#475569">مزامنة مباشرة من السحابة دون تخزين محلي للتطبيقات</div>
+              <div style="font-size:12px;color:#475569">يُحفظ ما تحمّله على الجهاز تلقائياً ويبقى بعد التحديث أو إعادة الفتح</div>
             </div>
           </div>
-          <span class="status-pill on">مجاني 100% — سحابة مباشرة</span>
+          <span class="status-pill on">حفظ دائم على الجهاز + سحابة</span>
         </div>
 
         <div class="store-search-bar">
@@ -2590,7 +3846,7 @@
 
         <div id="quickUploadPanel" class="quick-upload-panel ${quickUploadOpen ? "open" : ""}">
           <div style="display:flex;justify-content:space-between;align-items:center">
-            <strong>+ رفع موقع جديد إلى السحابة (يبقى في المتجر حتى تنزيله لسطح المكتب)</strong>
+            <strong>+ تحميل وحفظ موقع جديد على الجهاز</strong>
             <button type="button" class="btn secondary" onclick="toggleQuickUploadBox(false)">✕</button>
           </div>
           <div class="grid-2">
@@ -2609,7 +3865,7 @@
             <input type="text" id="quickSiteDesc" placeholder="مثال: آلة حاسبة بيانية للرياضيات والمعادلات والرسوم" />
           </label>
           <div style="display:flex;gap:8px;flex-wrap:wrap">
-            <button type="button" class="btn ok" onclick="submitQuickSiteUpload()">حفظ ورفع الموقع</button>
+            <button type="button" class="btn ok" onclick="submitQuickSiteUpload()">تحميل وحفظ الموقع</button>
             <button type="button" class="btn secondary" onclick="toggleQuickUploadBox(false)">إلغاء</button>
           </div>
         </div>
@@ -2625,12 +3881,12 @@
             <span class="store-line-label">الخط 2:</span>
             <button type="button" class="store-choice-btn" onclick="openStoreInnerBox('my_uploads')">مواقع الحساب</button>
             <button type="button" class="store-choice-btn" onclick="openStoreInnerBox('duplicates')">منع التكرار</button>
-            <button type="button" class="store-choice-btn" onclick="openStoreInnerBox('install_list')">غير المنزّلة لسطح المكتب</button>
-            <button type="button" class="store-choice-btn" onclick="syncLinksFromSupabase().then(()=>showToast('تم تحديث القائمة من السحابة'))">مزامنة السحابة</button>
+            <button type="button" class="store-choice-btn" onclick="openStoreInnerBox('install_list')">غير المنزّلة على الجهاز</button>
+            <button type="button" class="store-choice-btn" onclick="syncLinksFromSupabase().then(()=>showToast('تم تحديث القائمة مع الحفاظ على مواقع الجهاز'))">مزامنة السحابة</button>
           </div>
           <div class="store-choice-line">
             <span class="store-line-label">الخط 3:</span>
-            <button type="button" class="store-choice-btn" onclick="toggleQuickUploadBox(true)">+ رفع موقع</button>
+            <button type="button" class="store-choice-btn" onclick="toggleQuickUploadBox(true)">+ تحميل موقع</button>
             <button type="button" class="store-choice-btn" onclick="openStoreInnerBox('protected_info')">المحميات</button>
             <button type="button" class="store-choice-btn" onclick="exportStoreLinksJson()">تصدير JSON</button>
           </div>
@@ -3308,14 +4564,30 @@
       document.getElementById("clockBox").innerHTML = `<div>${escapeHtml(timeStr)}</div><div>${escapeHtml(dateStr)}</div>`;
     }
 
+    window.addEventListener("beforeunload", () => {
+      broadcastArenaEvent("leave", {});
+      disconnectArenaRealtime();
+    });
+
     window.addEventListener("online", () => {
       updateTopStatusBars();
       runNetworkDiagnostic();
       syncLinksFromSupabase();
+      if (state.arena?.mode === "online") connectArenaRealtime();
     });
     window.addEventListener("offline", () => {
       netLatencyText = "غير متصل";
       updateTopStatusBars();
+      disconnectArenaRealtime();
+      if (state.arena?.mode === "online") {
+        state.arena.mode = "offline";
+        saveState();
+        arenaSim = createArenaSimulation();
+        if (document.getElementById("windowModal")?.classList.contains("open") && document.getElementById("winTitle")?.textContent.includes("Zozen Arena")) {
+          renderArenaApp();
+        }
+        showToast("انقطع الإنترنت — تم التحويل تلقائياً إلى وضع أوفلاين بدون إنترنت");
+      }
     });
 
     setWindowScalePercent(100);
