@@ -8,7 +8,7 @@
     :root {
       --bg: radial-gradient(circle at 15% 15%, #e0f2fe 0%, #f8fafc 48%, #ffedd5 115%);
       --glass: rgba(255, 255, 255, 0.76);
-      --glass-strong: rgba(255, 255, 255, 0.94);
+      --glass-strong: rgba(255, 255, 255, 0.96);
       --border: rgba(15, 23, 42, 0.09);
       --border-strong: rgba(15, 23, 42, 0.16);
       --text: #0f172a;
@@ -16,7 +16,7 @@
       --door: #ea580c;
       --door-hover: #c2410c;
       --accent-soft: rgba(234, 88, 12, 0.12);
-      --store-bg: linear-gradient(150deg, #0c2230 0%, #133246 55%, #194257 100%);
+      --store-bg: #ffffff;
       --cursor-active: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E%3Cpath d='M4 2L20 11L12.5 13.5L10 21L4 2Z' fill='%23ea580c' stroke='%23ffffff' stroke-width='1.6' stroke-linejoin='round'/%3E%3C/svg%3E") 4 2, auto;
       --win-scale: 1;
     }
@@ -166,7 +166,7 @@
 
     .ctx-menu {
       position: fixed;
-      width: 248px;
+      width: 256px;
       background: var(--glass-strong);
       backdrop-filter: blur(22px) saturate(170%);
       border: 1px solid var(--border-strong);
@@ -362,30 +362,11 @@
       display: flex;
       flex-direction: column;
       gap: 14px;
-      background: rgba(255, 255, 255, 0.72);
+      background: #ffffff;
       position: relative;
     }
     .win-content.store-bg {
       background: var(--store-bg);
-    }
-
-    .browser-mode-banner {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      padding: 10px 12px;
-      border-radius: 12px;
-      border: 1.5px solid #0284c7;
-      background: #f0f9ff;
-      color: var(--text);
-      font-size: 12px;
-      font-weight: 700;
-    }
-    .browser-badges-pair {
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      flex-shrink: 0;
     }
 
     .store-search-bar {
@@ -395,9 +376,9 @@
       flex-wrap: wrap;
       padding: 12px 14px;
       border-radius: 16px;
-      background: rgba(240, 253, 250, 0.94);
-      border: 1px solid rgba(153, 246, 228, 0.8);
-      box-shadow: 0 8px 22px rgba(6, 24, 34, 0.18);
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.05);
     }
     .store-search-bar input {
       flex: 1;
@@ -418,12 +399,12 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      box-shadow: 0 6px 16px rgba(5, 150, 105, 0.32);
+      box-shadow: 0 6px 16px rgba(5, 150, 105, 0.25);
       transition: transform 0.14s ease, box-shadow 0.14s ease;
     }
     .plus-upload-btn:hover {
       transform: translateY(-1px) scale(1.03);
-      box-shadow: 0 8px 20px rgba(5, 150, 105, 0.42);
+      box-shadow: 0 8px 20px rgba(5, 150, 105, 0.35);
     }
 
     .quick-upload-panel {
@@ -432,9 +413,9 @@
       gap: 10px;
       padding: 15px 16px;
       border-radius: 16px;
-      background: rgba(255, 255, 255, 0.98);
+      background: #ffffff;
       border: 2px solid #10b981;
-      box-shadow: 0 14px 32px rgba(6, 24, 34, 0.28);
+      box-shadow: 0 12px 28px rgba(15, 23, 42, 0.1);
       color: var(--text);
     }
     .quick-upload-panel.open {
@@ -453,15 +434,25 @@
       color: #0f766e;
     }
 
+    .store-only-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 10.5px;
+      font-weight: 800;
+      background: #fef3c7;
+      color: #92400e;
+    }
+
     .store-lines-box {
       display: flex;
       flex-direction: column;
       gap: 8px;
       padding: 12px 14px;
       border-radius: 16px;
-      background: rgba(255, 255, 255, 0.12);
-      backdrop-filter: blur(12px);
-      border: 1px solid rgba(167, 243, 208, 0.28);
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
     }
     .store-choice-line {
       display: flex;
@@ -469,7 +460,7 @@
       gap: 8px;
       flex-wrap: wrap;
       padding-bottom: 8px;
-      border-bottom: 1px dashed rgba(255, 255, 255, 0.16);
+      border-bottom: 1px dashed #cbd5e1;
     }
     .store-choice-line:last-child {
       border-bottom: none;
@@ -478,41 +469,42 @@
     .store-line-label {
       font-size: 11px;
       font-weight: 800;
-      color: #a7f3d0;
+      color: #0f766e;
       min-width: 68px;
     }
     .store-choice-btn {
       padding: 6px 12px;
       border-radius: 10px;
-      border: 1px solid rgba(255, 255, 255, 0.22);
-      background: rgba(255, 255, 255, 0.12);
-      color: #f8fafc;
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      color: #0f172a;
       font-size: 12px;
       font-weight: 700;
       transition: all 0.15s ease;
     }
     .store-choice-btn:hover {
-      background: rgba(45, 212, 191, 0.26);
-      border-color: #5eead4;
+      background: #f0fdfa;
+      border-color: #0d9488;
+      color: #0f766e;
       transform: translateY(-1px);
     }
     .store-choice-btn.active {
       background: #0d9488;
-      border-color: #99f6e4;
+      border-color: #0f766e;
       color: #ffffff;
-      box-shadow: 0 4px 12px rgba(13, 148, 136, 0.35);
+      box-shadow: 0 4px 12px rgba(13, 148, 136, 0.25);
     }
 
     .store-inner-drawer {
-      background: rgba(248, 250, 252, 0.97);
+      background: #ffffff;
       color: var(--text);
-      border: 2px solid #2dd4bf;
+      border: 2px solid #0d9488;
       border-radius: 16px;
       padding: 14px 16px;
       display: flex;
       flex-direction: column;
       gap: 10px;
-      box-shadow: 0 14px 32px rgba(6, 24, 34, 0.32);
+      box-shadow: 0 12px 28px rgba(15, 23, 42, 0.08);
     }
 
     .settings-nav {
@@ -552,10 +544,9 @@
       gap: 12px;
       padding: 14px 18px;
       border-radius: 18px;
-      background: rgba(240, 253, 250, 0.14);
-      backdrop-filter: blur(10px);
-      border: 1px solid rgba(167, 243, 208, 0.28);
-      color: #f0fdfa;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      color: #0f172a;
     }
 
     .camera-stage {
@@ -791,18 +782,14 @@
     }
 
     .card {
-      background: rgba(255, 255, 255, 0.9);
-      border: 1px solid var(--border);
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
       border-radius: 16px;
       padding: 15px;
       display: flex;
       flex-direction: column;
       gap: 10px;
-      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.05);
-    }
-    .win-content.store-bg .card {
-      background: rgba(248, 250, 252, 0.95);
-      border-color: rgba(204, 251, 241, 0.65);
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04);
     }
 
     .status-pill {
@@ -1136,35 +1123,6 @@
       `;
     }
 
-    function getEdgeLogoSvg(size = 20) {
-      return `
-        <svg width="${size}" height="${size}" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <defs>
-            <linearGradient id="edgeGrad" x1="3" y1="4" x2="25" y2="24" gradientUnits="userSpaceOnUse">
-              <stop offset="0%" stop-color="#0078d4"/>
-              <stop offset="55%" stop-color="#00b4d8"/>
-              <stop offset="100%" stop-color="#38bdf8"/>
-            </linearGradient>
-          </defs>
-          <circle cx="14" cy="14" r="11" fill="url(#edgeGrad)"/>
-          <path d="M7.5 15.5C7.5 10.8 11.4 7.5 16.5 7.5C20.2 7.5 22.8 9.8 22.8 12.6C22.8 14.9 20.9 16.4 18.2 16.4C15.8 16.4 14.1 15 14.1 13.2C14.1 11.7 15.3 10.7 16.8 10.7" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round"/>
-          <path d="M6.5 16.5C8.2 20.5 12.2 22.5 16.8 22.2C19.8 22 22.2 20.6 23.4 18.8" stroke="#e0f2fe" stroke-width="2" stroke-linecap="round"/>
-        </svg>
-      `;
-    }
-
-    function getChromeLogoSvg(size = 20) {
-      return `
-        <svg width="${size}" height="${size}" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <circle cx="14" cy="14" r="11" fill="#ffffff" stroke="#cbd5e1" stroke-width="1"/>
-          <path d="M14 3A11 11 0 0 1 23.5 8.5H14V3Z" fill="#ef4444"/>
-          <path d="M23.5 8.5A11 11 0 0 1 14 25L18.7 16.8L23.5 8.5Z" fill="#facc15"/>
-          <path d="M14 25A11 11 0 0 1 4.5 8.5L9.3 16.8L14 25Z" fill="#22c55e"/>
-          <circle cx="14" cy="14" r="4.6" fill="#3b82f6" stroke="#ffffff" stroke-width="1.6"/>
-        </svg>
-      `;
-    }
-
     function getStoreLogoSvg(size = 34) {
       return `
         <svg width="${size}" height="${size}" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -1281,29 +1239,13 @@
       }
     ];
 
-    const DEFAULT_DESKTOP_ITEMS = [
-      { id: "d-15", title: "تثبيت النظام واختيار القرص", appKey: "install", iconType: "doors_install" },
-      { id: "d-22", title: "Camera", appKey: "camera", iconType: "camera_app", protectedApp: true },
-      { id: "d-1", title: "Doors Code", url: "https://code.visualstudio.com", description: "محرر أكواد وبرمجة وتطوير", viewMode: "edge", iconType: "favicon", isPaid: false, price: 0, owner: "System", ownerCard: "4532 •••• •••• 1001" },
-      { id: "d-2", title: "GitHub", url: "https://github.com", description: "مستودعات برمجة وكود ومشاريع", viewMode: "edge", customWindow: true, embedUrl: "", iconType: "favicon", isPaid: false, price: 0, owner: "System", ownerCard: "4532 •••• •••• 1002" },
-      { id: "d-3", title: "app.js", url: "https://nodejs.org", description: "برمجة جافاسكريبت وتطبيقات ويب", viewMode: "edge", iconType: "favicon", isPaid: false, price: 0, owner: "System", ownerCard: "4532 •••• •••• 1003" },
-      { id: "d-4", title: "Zeno Studio", url: "https://studio.firebase.google.com", description: "تطوير وبناء تطبيقات ويب", viewMode: "edge", iconType: "favicon", isPaid: false, price: 0, owner: "System", ownerCard: "4532 •••• •••• 1004" },
-      { id: "d-5", title: "Microsoft Bing Search", url: "https://www.bing.com", description: "بحث ومعلومات ونتائج ويب", viewMode: "edge", iconType: "favicon", isPaid: false, price: 0, owner: "System", ownerCard: "4532 •••• •••• 1005" },
-      { id: "d-6", title: "NC Phone", appKey: "phone", iconType: "nc_phone", protectedApp: true },
-      { id: "d-7", title: "Google Chrome", url: "https://www.google.com", description: "متصفح وب وبحث سريع", viewMode: "edge", iconType: "favicon", isPaid: false, price: 0, owner: "System", ownerCard: "4532 •••• •••• 1006" },
-      { id: "d-8", title: "Supabase", url: "https://supabase.com", description: "قواعد بيانات سحابية وبرمجة", viewMode: "edge", iconType: "favicon", isPaid: false, price: 0, owner: "System", ownerCard: "4532 •••• •••• 1007" },
-      { id: "d-9", title: "Zozen Store", appKey: "store", iconType: "zozen_store", protectedApp: true },
-      { id: "d-10", title: "Google Play Console", url: "https://play.google.com/console", description: "إدارة ونشر التطبيقات", viewMode: "edge", iconType: "favicon", isPaid: false, price: 0, owner: "System", ownerCard: "4532 •••• •••• 1008" },
-      { id: "d-11", title: "Zozen", url: ZOZEN_URL, description: "منصة ذكاء ومساعد وتطبيقات", viewMode: "edge", iconType: "zozen_bolt", isPaid: false, price: 0, owner: "Zozen", ownerCard: "4532 •••• •••• 8819", protectedApp: true },
-      { id: "d-12", title: "Google Gmail", url: "https://mail.google.com", description: "بريد إلكتروني ورسائل", viewMode: "edge", iconType: "favicon", isPaid: false, price: 0, owner: "System", ownerCard: "4532 •••• •••• 1009" },
-      { id: "d-13", title: "YouTube", url: "https://www.youtube.com", description: "فيديو ودروس ومحتوى مرئي", viewMode: "edge", iconType: "favicon", isPaid: false, price: 0, owner: "System", ownerCard: "4532 •••• •••• 1010" },
-      { id: "d-14", title: "Settings", appKey: "settings", iconType: "settings_svg" },
-      { id: "d-16", title: "Poki Games", url: "https://poki.com", description: "ألعاب متصفح فورية وممتعة", viewMode: "edge", iconType: "favicon", isPaid: false, price: 0, owner: "Games", ownerCard: "4532 •••• •••• 2001" },
-      { id: "d-17", title: "CrazyGames", url: "https://www.crazygames.com", description: "ألعاب متنوعة وتسلية", viewMode: "edge", iconType: "favicon", isPaid: false, price: 0, owner: "Games", ownerCard: "4532 •••• •••• 2002" },
-      { id: "d-18", title: "Chess.com", url: "https://www.chess.com", description: "لعبة شطرنج وتفكير وذكاء", viewMode: "edge", iconType: "favicon", isPaid: false, price: 0, owner: "Games", ownerCard: "4532 •••• •••• 2003" },
-      { id: "d-19", title: "2048 Game", url: "https://play2048.co", description: "لعبة أرقام ورياضيات وذكاء", viewMode: "edge", iconType: "favicon", isPaid: false, price: 0, owner: "Games", ownerCard: "4532 •••• •••• 2004" },
-      { id: "d-20", title: "MDN Web Docs", url: "https://developer.mozilla.org", description: "تعلم برمجة الويب ودروس جافاسكريبت", viewMode: "edge", iconType: "favicon", isPaid: false, price: 0, owner: "System", ownerCard: "4532 •••• •••• 2005" },
-      { id: "d-21", title: "Canva", url: "https://www.canva.com", description: "تصميم ورسم ومخططات بصرية", viewMode: "edge", iconType: "favicon", isPaid: false, price: 0, owner: "System", ownerCard: "4532 •••• •••• 2006" }
+    const PROTECTED_SYSTEM_ITEMS = [
+      { id: "d-15", title: "تثبيت النظام واختيار القرص", appKey: "install", iconType: "doors_install", onDesktop: true },
+      { id: "d-22", title: "Camera", appKey: "camera", iconType: "camera_app", protectedApp: true, onDesktop: true },
+      { id: "d-6", title: "NC Phone", appKey: "phone", iconType: "nc_phone", protectedApp: true, onDesktop: true },
+      { id: "d-9", title: "Zozen Store", appKey: "store", iconType: "zozen_store", protectedApp: true, onDesktop: true },
+      { id: "d-11", title: "Zozen", url: ZOZEN_URL, description: "منصة ذكاء ومساعد وتطبيقات", viewMode: "edge", iconType: "zozen_bolt", isPaid: false, price: 0, onDesktop: true, owner: "Zozen", ownerCard: "4532 •••• •••• 8819", protectedApp: true },
+      { id: "d-14", title: "Settings", appKey: "settings", iconType: "settings_svg", onDesktop: true }
     ];
 
     const BACKGROUNDS = [
@@ -1314,10 +1256,9 @@
     ];
 
     const STORE_BACKGROUNDS = [
-      { name: "تدرج مريح للعين (زمردي داكن)", css: "linear-gradient(150deg, #0c2230 0%, #133246 55%, #194257 100%)", hex: "#133246" },
-      { name: "أخضر هادئ مريح للعين", css: "linear-gradient(150deg, #0f2922 0%, #163b31 60%, #1d4d40 100%)", hex: "#163b31" },
-      { name: "أزرق غامق ملكي", css: "linear-gradient(145deg, #061226 0%, #0b2545 58%, #13315c 100%)", hex: "#0b2545" },
-      { name: "أزرق بحري غامق", css: "linear-gradient(145deg, #082f49 0%, #0c4a6e 100%)", hex: "#0c4a6e" }
+      { name: "أبيض نقي مريح", css: "#ffffff", hex: "#ffffff" },
+      { name: "رمادي فاتح جداً", css: "#f8fafc", hex: "#f8fafc" },
+      { name: "تدرج أزرق سماوي فاتح", css: "linear-gradient(150deg, #ffffff 0%, #f0f9ff 100%)", hex: "#f0f9ff" }
     ];
 
     const DEFAULT_STATE = {
@@ -1335,7 +1276,7 @@
         ringtone: "classic",
         wallpaperUrl: "",
         storeBgCss: STORE_BACKGROUNDS[0].css,
-        customStoreBgColor: "#133246",
+        customStoreBgColor: "#ffffff",
         cursorTemplate: "doors_arrow",
         cursorColor: "#ea580c",
         customCursorUrl: "",
@@ -1356,11 +1297,18 @@
       store: {
         currentUser: null,
         users: [],
-        links: DEFAULT_DESKTOP_ITEMS.filter(x => x.url).map(x => ({ ...x, viewMode: "edge", isPaid: false, price: 0 })),
+        links: PROTECTED_SYSTEM_ITEMS.filter(x => x.url).map(x => ({ ...x, viewMode: "edge", isPaid: false, price: 0, onDesktop: true, fromStoreOnly: false })),
         uninstalledIds: []
       },
       callLogs: []
     };
+
+    function normalizeUrl(raw) {
+      const t = String(raw || "").trim();
+      if (!t) return "";
+      if (/^[a-zA-Z][a-zA-Z0-9+.-]*:\/\//.test(t) || /^steam:\/\//i.test(t)) return t;
+      return "https://" + t;
+    }
 
     function isProtectedApp(item) {
       if (!item) return false;
@@ -1378,24 +1326,37 @@
       );
     }
 
+    function isItemUninstalled(item) {
+      const list = state.store.uninstalledIds || [];
+      return Boolean(item && (list.includes(item.id) || (item.supabaseId && list.includes(String(item.supabaseId)))));
+    }
+
+    function isItemOnDesktop(item) {
+      if (!item) return false;
+      if (isProtectedApp(item)) return true;
+      if (isItemUninstalled(item)) return false;
+      if (item.fromStoreOnly && item.onDesktop !== true) return false;
+      return item.onDesktop !== false;
+    }
+
     function enforceProtectedApps(targetState) {
       const s = targetState || state;
       if (!s.store) s.store = { currentUser: null, users: [], links: [], uninstalledIds: [] };
       if (!Array.isArray(s.store.uninstalledIds)) {
-        s.store.uninstalledIds = Array.isArray(s.store.hiddenStoreIds) ? [...s.store.hiddenStoreIds] : [];
+        s.store.uninstalledIds = [];
       }
-      const requiredDefaults = DEFAULT_DESKTOP_ITEMS.filter(isProtectedApp);
+      const requiredProtected = PROTECTED_SYSTEM_ITEMS.filter(isProtectedApp);
       const currentLinks = Array.isArray(s.store.links) ? s.store.links : [];
-      const nonProtectedLinks = currentLinks.filter(item => !isProtectedApp(item)).map(item => ({
+      const cloudLinks = currentLinks.filter(item => !isProtectedApp(item)).map(item => ({
         ...item,
         viewMode: "edge",
         isPaid: false,
         price: 0
       }));
-      const protectedLinks = requiredDefaults
+      const protectedLinks = requiredProtected
         .filter(d => d.url)
-        .map(d => ({ ...d, viewMode: "edge", protectedApp: true, isPaid: false, price: 0 }));
-      s.store.links = [...protectedLinks, ...nonProtectedLinks];
+        .map(d => ({ ...d, viewMode: "edge", protectedApp: true, isPaid: false, price: 0, onDesktop: true }));
+      s.store.links = [...protectedLinks, ...cloudLinks];
     }
 
     function cloneDefault() {
@@ -1405,40 +1366,12 @@
     function loadState() {
       try {
         const raw = localStorage.getItem("zozen_os_state_v10");
+        const base = cloneDefault();
         if (!raw) {
-          const fresh = cloneDefault();
-          enforceProtectedApps(fresh);
-          return fresh;
+          enforceProtectedApps(base);
+          return base;
         }
         const parsed = JSON.parse(raw);
-
-        const baseLinks = Array.isArray(parsed.store?.links) && parsed.store.links.length
-          ? parsed.store.links.map(item => {
-              const def = DEFAULT_DESKTOP_ITEMS.find(d => d.id === item.id || d.title === item.title);
-              if (def && def.id === "d-13" && /\/embed\//i.test(String(item.url || ""))) {
-                return { ...def, url: "https://www.youtube.com", embedUrl: "", directEmbed: false, viewMode: "edge", isPaid: false, price: 0 };
-              }
-              const merged = def
-                ? { ...def, ...item, description: item.description || def.description || "", customWindow: def.customWindow ?? item.customWindow, embedUrl: item.embedUrl || def.embedUrl || "" }
-                : { ...item };
-              merged.viewMode = "edge";
-              merged.isPaid = false;
-              merged.price = 0;
-              return merged;
-            })
-          : DEFAULT_STATE.store.links;
-
-        DEFAULT_DESKTOP_ITEMS.filter(x => x.url).forEach(defUrlItem => {
-          const exists = baseLinks.some(
-            l => l.id === defUrlItem.id ||
-                 (l.url && normalizeUrl(l.url).replace(/\/+$/, "").toLowerCase() === normalizeUrl(defUrlItem.url).replace(/\/+$/, "").toLowerCase())
-          );
-          if (!exists) {
-            baseLinks.push({ ...defUrlItem, viewMode: "edge", isPaid: false, price: 0 });
-          }
-        });
-
-        const base = cloneDefault();
         const nextState = {
           ...base,
           ...parsed,
@@ -1446,6 +1379,8 @@
           settings: {
             ...base.settings,
             ...(parsed.settings || {}),
+            storeBgCss: STORE_BACKGROUNDS[0].css,
+            customStoreBgColor: "#ffffff",
             bluetoothDevices: Array.isArray(parsed.settings?.bluetoothDevices) && parsed.settings.bluetoothDevices.length
               ? parsed.settings.bluetoothDevices
               : base.settings.bluetoothDevices
@@ -1454,10 +1389,8 @@
             ...base.store,
             ...(parsed.store || {}),
             users: Array.isArray(parsed.store?.users) ? parsed.store.users : [],
-            links: baseLinks,
-            uninstalledIds: Array.isArray(parsed.store?.uninstalledIds)
-              ? parsed.store.uninstalledIds
-              : (Array.isArray(parsed.store?.hiddenStoreIds) ? parsed.store.hiddenStoreIds : [])
+            links: [],
+            uninstalledIds: Array.isArray(parsed.store?.uninstalledIds) ? parsed.store.uninstalledIds : []
           },
           callLogs: Array.isArray(parsed.callLogs) ? parsed.callLogs : []
         };
@@ -1472,7 +1405,16 @@
 
     function saveState() {
       enforceProtectedApps(state);
-      localStorage.setItem("zozen_os_state_v10", JSON.stringify(state));
+      const { store, ...restState } = state;
+      const safeStore = store
+        ? {
+            currentUser: store.currentUser || null,
+            users: Array.isArray(store.users) ? store.users : [],
+            links: [],
+            uninstalledIds: Array.isArray(store.uninstalledIds) ? store.uninstalledIds : []
+          }
+        : { currentUser: null, users: [], links: [], uninstalledIds: [] };
+      localStorage.setItem("zozen_os_state_v10", JSON.stringify({ ...restState, store: safeStore }));
       refreshUI();
     }
 
@@ -1569,7 +1511,7 @@
         const bg = BACKGROUNDS[state.settings.bgIndex] || BACKGROUNDS[0];
         document.body.style.background = bg.css;
       }
-      document.documentElement.style.setProperty("--store-bg", state.settings.storeBgCss || STORE_BACKGROUNDS[0].css);
+      document.documentElement.style.setProperty("--store-bg", state.settings.storeBgCss || "#ffffff");
       applyCursor();
     }
 
@@ -1664,12 +1606,6 @@
       }
     }
 
-    function normalizeUrl(raw) {
-      const t = String(raw || "").trim();
-      if (!t) return "";
-      return /^https?:\/\//i.test(t) ? t : "https://" + t;
-    }
-
     function resolveLaunchTargetUrl(item) {
       if (!item) return "";
       const directOverride = normalizeUrl(item.launchUrl || item.playUrl || item.embedUrl || "");
@@ -1680,6 +1616,12 @@
     function openUrlInEdgeWindow(rawUrl, title = "") {
       const targetUrl = normalizeUrl(rawUrl);
       if (!targetUrl) return;
+
+      if (/^steam:\/\//i.test(targetUrl)) {
+        window.location.href = targetUrl;
+        showToast(`تم إرسال أمر التشغيل المباشر: ${title || targetUrl}`);
+        return;
+      }
 
       const width = Math.min(1280, Math.max(820, window.screen.availWidth - 120));
       const height = Math.min(820, Math.max(560, window.screen.availHeight - 100));
@@ -1714,16 +1656,12 @@
 
     function getSiteFaviconUrl(url) {
       try {
-        const origin = new URL(normalizeUrl(url)).origin;
-        return `https://www.google.com/s2/favicons?sz=128&domain_url=${encodeURIComponent(origin)}`;
+        const parsed = new URL(normalizeUrl(url));
+        if (!/^https?:$/i.test(parsed.protocol)) return "";
+        return `https://www.google.com/s2/favicons?sz=128&domain_url=${encodeURIComponent(parsed.origin)}`;
       } catch {
         return "";
       }
-    }
-
-    function isItemUninstalled(item) {
-      const list = state.store.uninstalledIds || [];
-      return Boolean(item && (list.includes(item.id) || (item.supabaseId && list.includes(String(item.supabaseId)))));
     }
 
     function setDesktopSort(mode) {
@@ -1740,17 +1678,16 @@
     function refreshSystemView() {
       refreshUI();
       runNetworkDiagnostic();
-      showToast("تم تحديث سطح المكتب والنظام");
+      syncLinksFromSupabase();
+      showToast("تم تحديث سطح المكتب والمزامنة مع السحابة");
     }
 
     function getVisibleDesktopItems() {
-      const extraStoreOnly = state.store.links.filter(
-        l => !DEFAULT_DESKTOP_ITEMS.some(d => d.url && normalizeUrl(d.url).toLowerCase() === normalizeUrl(l.url).toLowerCase())
+      const cloudItems = state.store.links.filter(
+        l => !PROTECTED_SYSTEM_ITEMS.some(d => d.url && normalizeUrl(d.url).toLowerCase() === normalizeUrl(l.url).toLowerCase())
       );
 
-      let allItems = [...DEFAULT_DESKTOP_ITEMS, ...extraStoreOnly].filter(
-        item => isProtectedApp(item) || !isItemUninstalled(item)
-      );
+      let allItems = [...PROTECTED_SYSTEM_ITEMS, ...cloudItems].filter(isItemOnDesktop);
 
       if (desktopSortMode === "name_asc") {
         allItems = allItems.slice().sort((a, b) => String(a.title || "").localeCompare(String(b.title || ""), "ar"));
@@ -1837,7 +1774,7 @@
         const primaryAction = item.appKey
           ? `openApp('${escapeHtml(item.appKey)}')`
           : (targetUninstalled ? `installStoreLink('${escapeHtml(item.id)}')` : `openStoreItemById('${escapeHtml(item.id)}')`);
-        const primaryLabel = targetUninstalled ? `Install (${escapeHtml(item.title)})` : `فتح ${escapeHtml(item.title)} في نافذة Edge`;
+        const primaryLabel = targetUninstalled ? `تنزيل (${escapeHtml(item.title)})` : `فتح ${escapeHtml(item.title)} في نافذة Edge`;
         const primarySign = targetUninstalled ? "⬇" : "▶";
 
         targetSection = `
@@ -1847,7 +1784,7 @@
           </button>
           ${!isProtectedApp(item) && !targetUninstalled && item.url ? `
             <button type="button" class="ctx-btn" onclick="removeStoreLink('${escapeHtml(item.id)}');closeContextMenu()">
-              <span class="ctx-label-wrap"><span class="ctx-sign">🗑</span><span>حذف من سطح المكتب (يبقى Install)</span></span>
+              <span class="ctx-label-wrap"><span class="ctx-sign">🗑</span><span>إزالة من سطح المكتب (يبقى في المتجر)</span></span>
               <span class="ctx-shortcut">Del</span>
             </button>
           ` : ""}
@@ -1858,7 +1795,7 @@
       menu.innerHTML = `
         ${targetSection}
         <button type="button" class="ctx-btn" onclick="refreshSystemView();closeContextMenu()">
-          <span class="ctx-label-wrap"><span class="ctx-sign">↻</span><span>تحديث</span></span>
+          <span class="ctx-label-wrap"><span class="ctx-sign">↻</span><span>تحديث ومزامنة السحابة</span></span>
           <span class="ctx-shortcut">F5</span>
         </button>
         <div class="ctx-divider"></div>
@@ -1901,7 +1838,7 @@
       `;
 
       menu.classList.add("open");
-      const menuW = 252;
+      const menuW = 256;
       const menuH = menu.offsetHeight || 280;
       const safeX = Math.max(8, Math.min(x, window.innerWidth - menuW - 8));
       const safeY = Math.max(38, Math.min(y, window.innerHeight - menuH - 68));
@@ -2013,10 +1950,7 @@
       dock.innerHTML = `
         <button class="dock-chip" onclick="openDualBootInstaller()">${DOORS_INSTALL_ICON_SVG} تثبيت النظام</button>
         <button class="dock-chip" onclick="openApp('camera')">${getCameraIconSvg(16)} Camera</button>
-        <button class="dock-chip" onclick="handleSiteLaunch({ title: 'Doors Code', url: 'https://code.visualstudio.com', viewMode: 'edge', isPaid: false })">&lt;/&gt; Doors Code</button>
-        <button class="dock-chip" onclick="handleSiteLaunch({ title: 'Zeno Studio', url: 'https://studio.firebase.google.com', viewMode: 'edge', isPaid: false })">Zeno Studio</button>
-        <button class="dock-chip" onclick="handleSiteLaunch({ title: 'Google Chrome', url: 'https://www.google.com', viewMode: 'edge', isPaid: false })">Google Chrome</button>
-        <button class="dock-chip" onclick="handleSiteLaunch({ title: 'Search', url: 'https://www.bing.com', viewMode: 'edge', isPaid: false })">Search</button>
+        <button class="dock-chip" onclick="openApp('phone')">${getNcPhoneIconSvg(16)} NC Phone</button>
         <button class="dock-chip active-store" onclick="openApp('store')">${getStoreLogoSvg(18)} Zozen Store</button>
         <button class="dock-chip" onclick="openApp('settings')">Settings</button>
       `;
@@ -2312,10 +2246,11 @@
       }
 
       const confirmed = window.confirm(
-        `هل أنت متأكد من حذف "${target.title}" من سطح المكتب؟ سيبقى في المتجر بحالة Install.`
+        `هل أنت متأكد من إزالة "${target.title}" من سطح المكتب؟ سيبقى داخل المتجر ويمكن تنزيله لاحقاً.`
       );
       if (!confirmed) return;
 
+      target.onDesktop = false;
       if (!Array.isArray(state.store.uninstalledIds)) {
         state.store.uninstalledIds = [];
       }
@@ -2327,17 +2262,21 @@
       if (document.getElementById("windowModal")?.classList.contains("open") && document.getElementById("winTitle")?.textContent === "Zozen Store") {
         renderStoreApp(false);
       }
-      showToast(`تم حذف "${target.title}" من سطح المكتب — يظهر Install في المتجر`);
+      showToast(`تمت إزالة "${target.title}" من سطح المكتب — متاح للتنزيل من المتجر`);
     }
 
     function installStoreLink(linkId) {
       const target = state.store.links.find(l => l.id === linkId);
+      if (target) {
+        target.onDesktop = true;
+        target.fromStoreOnly = false;
+      }
       state.store.uninstalledIds = (state.store.uninstalledIds || []).filter(
         id => id !== linkId && (!target?.supabaseId || id !== String(target.supabaseId))
       );
       saveState();
       renderStoreApp(false);
-      showToast(target ? `تم تثبيت "${target.title}" على سطح المكتب` : "تم التثبيت");
+      showToast(target ? `تم تنزيل "${target.title}" إلى سطح المكتب` : "تم التنزيل إلى سطح المكتب");
     }
 
     function toggleQuickUploadBox(forceState) {
@@ -2370,39 +2309,23 @@
       }
 
       const ownerName = state.store.currentUser?.username || state.account.username || "Mustafa";
-      const newItem = {
-        id: "st-" + Date.now(),
-        title,
-        url,
-        description,
-        viewMode: "edge",
-        iconType: "favicon",
-        isPaid: false,
-        price: 0,
-        owner: ownerName,
-        ownerCard: "4532 •••• •••• 9000"
-      };
-
-      state.store.links.unshift(newItem);
-      quickUploadOpen = false;
-      saveState();
-      renderStoreApp(false);
-      showToast(`تمت إضافة "${title}" وربطه بالبحث الدلالي`);
 
       try {
-        const createdRows = await uploadLinkToSupabase({
+        await uploadLinkToSupabase({
           title,
           app_url: url,
+          description,
           is_paid: false,
           price: 0,
           owner: ownerName,
           owner_card: "4532 •••• •••• 9000"
         });
-        if (Array.isArray(createdRows) && createdRows[0]?.id) {
-          newItem.supabaseId = createdRows[0].id;
-          saveState();
-        }
-      } catch {}
+        quickUploadOpen = false;
+        await syncLinksFromSupabase();
+        showToast(`تم رفع "${title}" إلى السحابة — اضغط "تنزيل لسطح المكتب" عند رغبتك بإنزاله`);
+      } catch {
+        showToast("تعذر رفع الموقع إلى السحابة، تحقق من الاتصال أو صلاحيات الجدول");
+      }
     }
 
     function runMiniSemanticStoreSearch(queryVal) {
@@ -2449,69 +2372,42 @@
         const rows = await response.json();
         if (!Array.isArray(rows)) return;
 
-        let changed = false;
-        const remoteIds = new Set(rows.map(r => String(r.id ?? "")).filter(Boolean));
-        const remoteUrls = new Set(
-          rows.map(r => normalizeUrl(r.app_url || r.url || "").replace(/\/+$/, "").toLowerCase()).filter(Boolean)
-        );
-
-        const beforeCount = state.store.links.length;
-        state.store.links = state.store.links.filter(item => {
-          if (isProtectedApp(item)) return true;
-          if (!item.supabaseId) return true;
-          const idMatch = remoteIds.has(String(item.supabaseId));
-          const urlMatch = remoteUrls.has(normalizeUrl(item.url).replace(/\/+$/, "").toLowerCase());
-          return idMatch || urlMatch;
+        const prevByNormUrl = new Map();
+        (state.store.links || []).forEach(l => {
+          if (!isProtectedApp(l) && l.url) {
+            prevByNormUrl.set(normalizeUrl(l.url).replace(/\/+$/, "").toLowerCase(), l);
+          }
         });
-        if (state.store.links.length !== beforeCount) {
-          changed = true;
-        }
 
+        const syncedLinks = [];
         rows.forEach(row => {
           const normUrl = normalizeUrl(row.app_url || row.url || "");
           if (!normUrl) return;
           const cleanNorm = normUrl.replace(/\/+$/, "").toLowerCase();
+          if (syncedLinks.some(x => normalizeUrl(x.url).replace(/\/+$/, "").toLowerCase() === cleanNorm)) return;
 
-          const existing = state.store.links.find(
-            l => normalizeUrl(l.url).replace(/\/+$/, "").toLowerCase() === cleanNorm
-          );
-          if (existing) {
-            if (row.id && !existing.supabaseId) {
-              existing.supabaseId = row.id;
-              changed = true;
-            }
-            const resolvedLaunch = normalizeUrl(row.launch_url || row.play_url || "");
-            if (resolvedLaunch && existing.launchUrl !== resolvedLaunch) {
-              existing.launchUrl = resolvedLaunch;
-              changed = true;
-            }
-            if (existing.isPaid) {
-              existing.isPaid = false;
-              existing.price = 0;
-              changed = true;
-            }
-            return;
-          }
-
-          state.store.links.push({
-            id: "sb-" + (row.id || Date.now() + Math.random()),
-            supabaseId: row.id || null,
-            title: row.title || "تطبيق",
+          const prev = prevByNormUrl.get(cleanNorm);
+          syncedLinks.push({
+            id: prev?.id || ("sb-" + (row.id || Date.now() + Math.random())),
+            supabaseId: row.id || prev?.supabaseId || null,
+            title: row.title || prev?.title || "تطبيق",
             url: normUrl,
-            launchUrl: normalizeUrl(row.launch_url || row.play_url || ""),
-            description: row.description || "",
+            launchUrl: normalizeUrl(row.launch_url || row.play_url || "") || prev?.launchUrl || "",
+            description: row.description || prev?.description || "",
             viewMode: "edge",
             iconType: "favicon",
             isPaid: false,
             price: 0,
-            owner: row.owner || "Zozen Store",
-            ownerCard: row.owner_card || "4532 •••• •••• 9000"
+            fromStoreOnly: prev ? Boolean(prev.fromStoreOnly) : true,
+            onDesktop: prev ? Boolean(prev.onDesktop) : false,
+            owner: row.owner || prev?.owner || "Zozen Store",
+            ownerCard: row.owner_card || prev?.ownerCard || "4532 •••• •••• 9000"
           });
-          changed = true;
         });
 
-        if (changed) {
-          saveState();
+        state.store.links = syncedLinks;
+        saveState();
+        if (document.getElementById("windowModal")?.classList.contains("open") && document.getElementById("winTitle")?.textContent === "Zozen Store") {
           renderStoreApp(false);
         }
       } catch {}
@@ -2555,7 +2451,7 @@
         if (!item) return "";
         const isMine = curUser && String(item.owner || "").toLowerCase() === curUser.username.toLowerCase();
         const protectedItem = isProtectedApp(item);
-        const uninstalled = !protectedItem && isItemUninstalled(item);
+        const onDesktop = isItemOnDesktop(item);
         const targetLaunch = resolveLaunchTargetUrl(item);
 
         return `
@@ -2571,15 +2467,15 @@
               <div>طريقة الفتح: <strong>نافذة Edge مستقلة</strong></div>
               <div>الحالة في المتجر: <strong>مجاني بالكامل</strong></div>
               <div>الحساب الرافع: <strong>${escapeHtml(item.owner || "System")}</strong> ${isMine ? "(حسابك الحالي)" : ""}</div>
-              <div>التثبيت: <strong>${uninstalled ? "محذوف من سطح المكتب — متاح Install" : "مثبت على سطح المكتب"}</strong></div>
+              <div>سطح المكتب: <strong>${onDesktop ? "مُنزّل على سطح المكتب" : "داخل المتجر فقط — لم يُنزّل لسطح المكتب بعد"}</strong></div>
             </div>
             <div style="display:flex;gap:8px;flex-wrap:wrap">
-              ${uninstalled
-                ? `<button class="btn teal" onclick="installStoreLink('${escapeHtml(item.id)}')">Install</button>`
+              ${!onDesktop
+                ? `<button class="btn teal" onclick="installStoreLink('${escapeHtml(item.id)}')">تنزيل لسطح المكتب</button>`
                 : `<button class="btn ok" onclick="openStoreItemById('${escapeHtml(item.id)}')">فتح في نافذة Edge</button>`}
               ${protectedItem
                 ? `<span class="status-pill">تطبيق نظام محمي</span>`
-                : (!uninstalled ? `<button class="btn danger" onclick="removeStoreLink('${escapeHtml(item.id)}')">حذف من سطح المكتب</button>` : "")}
+                : (onDesktop ? `<button class="btn danger" onclick="removeStoreLink('${escapeHtml(item.id)}')">إزالة من سطح المكتب</button>` : "")}
             </div>
           </div>
         `;
@@ -2590,7 +2486,7 @@
           ? `<div style="font-size:12px;color:var(--muted)">سجّل الدخول في المتجر أولاً لعرض المواقع المرفوعة على حسابك.</div>`
           : (mySites.length
               ? mySites.map(s => {
-                  const uninst = !isProtectedApp(s) && isItemUninstalled(s);
+                  const onDesk = isItemOnDesktop(s);
                   return `
                     <div class="net-row">
                       <div>
@@ -2598,10 +2494,10 @@
                         <div style="font-size:11px;color:var(--muted);direction:ltr;text-align:right">${escapeHtml(s.url || "")}</div>
                       </div>
                       <div style="display:flex;gap:6px">
-                        ${uninst
-                          ? `<button class="btn teal" onclick="installStoreLink('${escapeHtml(s.id)}')">Install</button>`
+                        ${!onDesk
+                          ? `<button class="btn teal" onclick="installStoreLink('${escapeHtml(s.id)}')">تنزيل لسطح المكتب</button>`
                           : `<button class="btn ok" onclick="openStoreItemById('${escapeHtml(s.id)}')">فتح في نافذة Edge</button>`}
-                        ${!isProtectedApp(s) && !uninst ? `<button class="btn danger" onclick="removeStoreLink('${escapeHtml(s.id)}')">حذف</button>` : ""}
+                        ${!isProtectedApp(s) && onDesk ? `<button class="btn danger" onclick="removeStoreLink('${escapeHtml(s.id)}')">إزالة</button>` : ""}
                       </div>
                     </div>
                   `;
@@ -2667,24 +2563,24 @@
         `;
       }
 
-      const uninstItems = state.store.links.filter(l => !isProtectedApp(l) && isItemUninstalled(l));
+      const pendingStoreItems = state.store.links.filter(l => !isProtectedApp(l) && !isItemOnDesktop(l));
       return `
         <div class="store-inner-drawer">
           <div style="display:flex;justify-content:space-between;align-items:center">
-            <strong>المواقع بحالة Install (محذوفة من سطح المكتب ومحفوظة في المتجر)</strong>
+            <strong>مواقع المتجر غير المنزّلة على سطح المكتب</strong>
             <button class="btn secondary" onclick="closeStoreInnerBox()">إغلاق</button>
           </div>
-          ${uninstItems.length
-            ? uninstItems.map(h => `
+          ${pendingStoreItems.length
+            ? pendingStoreItems.map(h => `
                 <div class="net-row">
                   <div>
                     <strong>${escapeHtml(h.title)}</strong>
                     <div style="font-size:11px;color:var(--muted);direction:ltr;text-align:right">${escapeHtml(h.url || "")}</div>
                   </div>
-                  <button class="btn teal" onclick="installStoreLink('${escapeHtml(h.id)}')">Install</button>
+                  <button class="btn teal" onclick="installStoreLink('${escapeHtml(h.id)}')">تنزيل لسطح المكتب</button>
                 </div>
               `).join("")
-            : `<div style="font-size:12px;color:var(--muted)">لا توجد تطبيقات بحالة Install حالياً.</div>`}
+            : `<div style="font-size:12px;color:var(--muted)">جميع مواقع المتجر مُنزّلة على سطح المكتب حالياً.</div>`}
         </div>
       `;
     }
@@ -2722,18 +2618,18 @@
         ? rankedEntries.map(({ item, score }) => {
             const isZozen = isZozenUrl(item.url);
             const protectedItem = isProtectedApp(item);
-            const uninstalled = !protectedItem && isItemUninstalled(item);
+            const onDesktop = isItemOnDesktop(item);
             const iconHtml = isZozen
               ? `<span style="width:34px;height:34px;border-radius:9px;background:linear-gradient(145deg,#f97316,#ea580c);display:grid;place-items:center">${BOLT_SVG}</span>`
-              : `<img src="${getSiteFaviconUrl(resolveLaunchTargetUrl(item) || item.url)}" alt="" style="width:32px;height:32px;object-fit:contain;border-radius:6px" />`;
+              : `<img src="${getSiteFaviconUrl(resolveLaunchTargetUrl(item) || item.url)}" alt="" style="width:32px;height:32px;object-fit:contain;border-radius:6px" onerror="this.style.display='none'" />`;
 
-            const actionBtn = uninstalled
-              ? `<button class="btn teal" onclick="installStoreLink('${escapeHtml(item.id)}')">Install</button>`
+            const desktopActionBtn = !onDesktop
+              ? `<button class="btn teal" onclick="installStoreLink('${escapeHtml(item.id)}')">تنزيل لسطح المكتب</button>`
               : `<button class="btn ok" onclick="openStoreItemById('${escapeHtml(item.id)}')">فتح في نافذة Edge</button>`;
 
-            const deleteBtn = protectedItem
+            const removeDesktopBtn = protectedItem
               ? `<span style="font-size:11px;color:var(--muted);font-weight:700">محمي</span>`
-              : (!uninstalled ? `<button class="btn danger" onclick="removeStoreLink('${escapeHtml(item.id)}')">حذف</button>` : "");
+              : (onDesktop ? `<button class="btn danger" onclick="removeStoreLink('${escapeHtml(item.id)}')">إزالة</button>` : "");
 
             const matchPct = score !== null ? Math.min(99, Math.max(15, Math.round(score * 100))) : null;
 
@@ -2745,6 +2641,7 @@
                     <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
                       <strong>${escapeHtml(item.title)}</strong>
                       ${matchPct !== null ? `<span class="semantic-badge">تطابق دلالي ${matchPct}%</span>` : ""}
+                      ${!onDesktop ? `<span class="store-only-badge">في المتجر فقط</span>` : ""}
                     </div>
                     <div style="font-size:11px;color:var(--muted);direction:ltr;text-align:right">${escapeHtml(item.url || "")}</div>
                     ${item.description ? `<div style="font-size:11px;color:#0f766e;margin-top:2px">${escapeHtml(item.description)}</div>` : ""}
@@ -2755,25 +2652,25 @@
                     </div>
                   </div>
                 </div>
-                <div style="display:flex;align-items:center;gap:6px">
-                  ${actionBtn}
-                  ${deleteBtn}
+                <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+                  ${desktopActionBtn}
+                  ${removeDesktopBtn}
                 </div>
               </div>
             `;
           }).join("")
-        : `<div class="card"><span style="font-size:12.5px;color:var(--muted)">لا توجد نتائج دلالية مطابقة لعبارة "${escapeHtml(storeSearchQuery)}".</span></div>`;
+        : `<div class="card"><span style="font-size:12.5px;color:var(--muted)">لا توجد تطبيقات في المتجر حالياً أو لا توجد نتائج مطابقة لعبارة "${escapeHtml(storeSearchQuery)}".</span></div>`;
 
       content.innerHTML = `
         <div class="store-hero-mark" aria-label="شعار Zozen Store">
           <div style="display:flex;align-items:center;gap:12px">
             ${getStoreLogoSvg(58)}
             <div>
-              <div style="font-size:16px;font-weight:800">Zozen Store</div>
-              <div style="font-size:12px;color:#ccfbf1">بحث دلالي مصغّر + رفع سريع بزر (+) + نافذة Edge مستقلة</div>
+              <div style="font-size:16px;font-weight:800;color:#0f172a">Zozen Store</div>
+              <div style="font-size:12px;color:#475569">مزامنة مباشرة من السحابة دون تخزين محلي للتطبيقات</div>
             </div>
           </div>
-          <span class="status-pill on">مجاني 100% — نافذة Edge</span>
+          <span class="status-pill on">مجاني 100% — سحابة مباشرة</span>
         </div>
 
         <div class="store-search-bar">
@@ -2792,7 +2689,7 @@
 
         <div id="quickUploadPanel" class="quick-upload-panel ${quickUploadOpen ? "open" : ""}">
           <div style="display:flex;justify-content:space-between;align-items:center">
-            <strong>+ رفع موقع جديد إلى المتجر</strong>
+            <strong>+ رفع موقع جديد إلى السحابة (يبقى في المتجر حتى تنزيله لسطح المكتب)</strong>
             <button type="button" class="btn secondary" onclick="toggleQuickUploadBox(false)">✕</button>
           </div>
           <div class="grid-2">
@@ -2823,7 +2720,7 @@
             <span class="store-line-label">الخط 2:</span>
             <button type="button" class="store-choice-btn" onclick="openStoreInnerBox('my_uploads')">مواقع الحساب</button>
             <button type="button" class="store-choice-btn" onclick="openStoreInnerBox('duplicates')">منع التكرار</button>
-            <button type="button" class="store-choice-btn" onclick="openStoreInnerBox('install_list')">قائمة Install</button>
+            <button type="button" class="store-choice-btn" onclick="openStoreInnerBox('install_list')">غير المنزّلة لسطح المكتب</button>
             <button type="button" class="store-choice-btn" onclick="syncLinksFromSupabase().then(()=>showToast('تم تحديث القائمة من السحابة'))">مزامنة السحابة</button>
           </div>
           <div class="store-choice-line">
@@ -2842,7 +2739,7 @@
               <select onchange="changeStoreBg(this.value)">${storeBgOptions}</select>
             </label>
             <label>لون خلفية المتجر المخصص
-              <input type="color" value="${escapeHtml(state.settings.customStoreBgColor || "#133246")}" onchange="changeCustomStoreBgColor(this.value)" />
+              <input type="color" value="${escapeHtml(state.settings.customStoreBgColor || "#ffffff")}" onchange="changeCustomStoreBgColor(this.value)" />
             </label>
           </div>
         </div>
@@ -2873,7 +2770,7 @@
 
     function changeCustomStoreBgColor(hexColor) {
       state.settings.customStoreBgColor = hexColor;
-      state.settings.storeBgCss = `linear-gradient(150deg, ${hexColor} 0%, #0c2230 100%)`;
+      state.settings.storeBgCss = hexColor;
       saveState();
       applyAppearance();
     }
@@ -3137,29 +3034,30 @@
       showToast(dev.connected ? `تم الاتصال بـ ${dev.name}` : `تم فصل ${dev.name}`);
     }
 
+    function selectNetworkOption(ssid) {
+      state.settings.selectedNetwork = ssid;
+      saveState();
+      runNetworkDiagnostic();
+      showToast(`تم اختيار الشبكة: ${ssid}`);
+    }
+
     function openInternetConnectBox() {
       activeConnectBoxMode = "internet";
-      document.getElementById("connectModal").classList.add("open");
       renderConnectModalContent();
+      document.getElementById("connectModal").classList.add("open");
       runNetworkDiagnostic();
     }
 
     function openBluetoothConnectBox() {
       activeConnectBoxMode = "bluetooth";
-      document.getElementById("connectModal").classList.add("open");
       renderConnectModalContent();
+      document.getElementById("connectModal").classList.add("open");
     }
 
     function closeConnectModal() {
       activeConnectBoxMode = null;
-      document.getElementById("connectModal").classList.remove("open");
-    }
-
-    function selectNetworkChannel(name) {
-      state.settings.selectedNetwork = name;
-      saveState();
-      showToast(`تم الاتصال بشبكة ${name}`);
-      renderConnectModalContent();
+      const el = document.getElementById("connectModal");
+      if (el) el.classList.remove("open");
     }
 
     function renderConnectModalContent() {
@@ -3168,282 +3066,228 @@
       if (!titleEl || !bodyEl) return;
 
       if (activeConnectBoxMode === "internet") {
-        const online = navigator.onLine;
-        const selectedNet = state.settings.selectedNetwork || "Doors Fiber 5G";
-        const channels = [
-          { name: "Doors Fiber 5G", meta: "شبكة عالية السرعة" },
-          { name: "Zozen Cloud Relay", meta: "نافذة Edge مستقلة" },
-          { name: "Local Bridge :3099", meta: "جسر محلي" }
-        ];
-
         titleEl.innerHTML = `
-          <span class="connect-badge-icon" style="background:linear-gradient(145deg,#38bdf8,#0284c7)">${INTERNET_ICON_SVG}</span>
-          <span>اتصال الإنترنت والشبكة</span>
+          <span class="connect-badge-icon" style="background:#0284c7">${INTERNET_ICON_SVG}</span>
+          <span>إعدادات الاتصال بالإنترنت</span>
         `;
-
-        const channelsHtml = channels.map(ch => {
-          const active = selectedNet === ch.name && online;
-          return `
-            <div class="net-row">
-              <div>
-                <strong>${escapeHtml(ch.name)}</strong>
-                <div style="font-size:11px;color:var(--muted)">${escapeHtml(ch.meta)}</div>
-              </div>
-              <button class="btn ${active ? "secondary" : "blue"}" onclick="selectNetworkChannel('${escapeHtml(ch.name)}')">
-                ${active ? "متصل" : "اتصال"}
-              </button>
-            </div>
-          `;
-        }).join("");
-
+        const curNet = state.settings.selectedNetwork || "Doors Fiber 5G";
+        const networks = ["Doors Fiber 5G", "Zozen Home Wi-Fi", "Mobile Hotspot"];
         bodyEl.innerHTML = `
-          <div class="net-row">
-            <div>
-              <span class="status-pill ${online ? "on" : "off"}">${online ? "متصل بالإنترنت" : "غير متصل"}</span>
-              <div style="font-size:11.5px;color:var(--muted);margin-top:5px">الاستجابة: <strong>${escapeHtml(netLatencyText)}</strong></div>
-            </div>
-            <button class="btn ok" onclick="runNetworkDiagnostic()">${isScanningNet ? "جاري الفحص..." : "فحص الاتصال"}</button>
+          <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px">
+            <span class="status-pill ${navigator.onLine ? "on" : "off"}">${navigator.onLine ? "متصل بالإنترنت" : "غير متصل بالإنترنت"}</span>
+            <span style="font-size:12px;font-weight:700;color:var(--muted)">الاستجابة: ${escapeHtml(netLatencyText)}</span>
           </div>
-          <div style="font-size:12px;color:var(--muted)">وضع الفتح: <strong>نافذة Edge مستقلة</strong></div>
-          <div style="display:flex;flex-direction:column;gap:8px">${channelsHtml}</div>
+          <div style="display:flex;flex-direction:column;gap:8px">
+            ${networks.map(net => `
+              <div class="net-row">
+                <div>
+                  <strong>${escapeHtml(net)}</strong>
+                  <div style="font-size:11px;color:var(--muted)">${curNet === net ? "الشبكة النشطة" : "شبكة متاحة"}</div>
+                </div>
+                <button class="btn ${curNet === net ? "ok" : "blue"}" onclick="selectNetworkOption('${escapeHtml(net)}')">${curNet === net ? "متصل" : "اتصال"}</button>
+              </div>
+            `).join("")}
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button class="btn blue" onclick="runNetworkDiagnostic()">${isScanningNet ? "جاري الفحص..." : "فحص الاتصال والسرعة"}</button>
+            <button class="btn secondary" onclick="closeConnectModal();openSettingsTabDirect('internet')">فتح الإعدادات الكاملة</button>
+          </div>
         `;
         return;
       }
 
-      if (activeConnectBoxMode === "bluetooth") {
-        const enabled = Boolean(state.settings.bluetoothEnabled);
-        const devices = state.settings.bluetoothDevices || [];
-
-        titleEl.innerHTML = `
-          <span class="connect-badge-icon" style="background:linear-gradient(145deg,#60a5fa,#2563eb)">${BLUETOOTH_ICON_SVG}</span>
-          <span>اتصال البلوتوث والأجهزة</span>
-        `;
-
-        const devHtml = devices.map(d => `
-          <div class="bt-row">
-            <div>
-              <strong>${escapeHtml(d.name)}</strong>
-              <div style="font-size:11px;color:var(--muted)">${escapeHtml(d.type)} — ${d.connected ? "متصل" : "جاهز للاقتران"}</div>
-            </div>
-            <button class="btn ${d.connected ? "danger" : "ok"}" onclick="toggleBluetoothDevice('${escapeHtml(d.id)}')">
-              ${d.connected ? "قطع الاتصال" : "اتصال"}
-            </button>
+      titleEl.innerHTML = `
+        <span class="connect-badge-icon" style="background:#2563eb">${BLUETOOTH_ICON_SVG}</span>
+        <span>إعدادات البلوتوث والأجهزة</span>
+      `;
+      const btOn = Boolean(state.settings.bluetoothEnabled);
+      const devs = state.settings.bluetoothDevices || [];
+      bodyEl.innerHTML = `
+        <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px">
+          <span class="status-pill ${btOn ? "on" : "off"}">${btOn ? "البلوتوث مفعل" : "البلوتوث متوقف"}</span>
+          <div style="display:flex;gap:6px">
+            <button class="btn ${btOn ? "danger" : "ok"}" onclick="toggleBluetoothPower()">${btOn ? "إيقاف" : "تشغيل"}</button>
+            <button class="btn blue" onclick="scanBluetoothDevices()">${isScanningBt ? "جاري البحث..." : "بحث"}</button>
           </div>
-        `).join("");
-
-        bodyEl.innerHTML = `
-          <div class="bt-row">
-            <div style="display:flex;align-items:center;gap:8px">
-              <span class="status-pill ${enabled ? "on" : "off"}">${enabled ? "البلوتوث مفعل" : "البلوتوث متوقف"}</span>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:8px">
+          ${devs.map(d => `
+            <div class="bt-row">
+              <div>
+                <strong>${escapeHtml(d.name)}</strong>
+                <div style="font-size:11px;color:var(--muted)">النوع: ${escapeHtml(d.type)}</div>
+              </div>
+              <button class="btn ${d.connected ? "danger" : "ok"}" onclick="toggleBluetoothDevice('${escapeHtml(d.id)}')">${d.connected ? "قطع الاتصال" : "اتصال"}</button>
             </div>
-            <div style="display:flex;gap:6px">
-              <button class="btn ${enabled ? "danger" : "ok"}" onclick="toggleBluetoothPower()">
-                ${enabled ? "إيقاف" : "تشغيل"}
-              </button>
-              <button class="btn blue" onclick="scanBluetoothDevices()">${isScanningBt ? "يبحث..." : "بحث"}</button>
-            </div>
-          </div>
-          <div style="display:flex;flex-direction:column;gap:8px">${devHtml}</div>
-        `;
-      }
+          `).join("")}
+        </div>
+        <button class="btn secondary" onclick="closeConnectModal();openSettingsTabDirect('bluetooth')">فتح الإعدادات الكاملة</button>
+      `;
     }
 
-    function renderSettingsColorsTab() {
-      const bgOpts = BACKGROUNDS.map((b, i) =>
+    function openSettingsTabDirect(tabKey) {
+      activeSettingsTab = tabKey;
+      renderSettingsApp();
+    }
+
+    function buildAppearanceTabHtml() {
+      const bgOptions = BACKGROUNDS.map((b, i) =>
         `<option value="${i}" ${state.settings.bgIndex === i ? "selected" : ""}>${b.name}</option>`
       ).join("");
 
-      const storeBgOpts = STORE_BACKGROUNDS.map(sb =>
-        `<option value="${escapeHtml(sb.css)}" ${state.settings.storeBgCss === sb.css ? "selected" : ""}>${sb.name}</option>`
+      const cursorTplOptions = CURSOR_TEMPLATES.map(t =>
+        `<option value="${t.id}" ${(state.settings.cursorTemplate || "doors_arrow") === t.id ? "selected" : ""}>${t.name}</option>`
       ).join("");
 
-      const cursorOpts = CURSOR_TEMPLATES.map(ct =>
-        `<option value="${escapeHtml(ct.id)}" ${(state.settings.cursorTemplate || "doors_arrow") === ct.id ? "selected" : ""}>${escapeHtml(ct.name)}</option>`
-      ).join("");
-
-      const currentDesktopHex = /^#[0-9a-fA-F]{6}$/.test(state.settings.customBgColor || "")
+      const activeCustomBg = /^#[0-9a-fA-F]{6}$/.test(state.settings.customBgColor || "")
         ? state.settings.customBgColor
         : (BACKGROUNDS[state.settings.bgIndex]?.hex || "#e0f2fe");
 
-      const currentCursorHex = /^#[0-9a-fA-F]{6}$/.test(state.settings.cursorColor || "")
-        ? state.settings.cursorColor
-        : "#ea580c";
-
       return `
         <div class="grid-2">
           <div class="card">
-            <strong>ألوان وخلفيات النظام والمتجر</strong>
-            <label>خلفية النظام الجاهزة
-              <select id="bgSelect" onchange="previewPresetDesktopBg(this.value)">${bgOpts}</select>
+            <strong>الألوان والخلفية</strong>
+            <label>لون خلفية النظام
+              <select id="bgSelect" onchange="previewBgChoice()">${bgOptions}</select>
             </label>
-            <label>لون خلفية النظام المخصص (تغيير فوري)
-              <input type="color" id="customBgColorInput" value="${escapeHtml(currentDesktopHex)}" oninput="applyLiveDesktopColor(this.value)" />
+            <label>لون خلفية مخصص
+              <input type="color" id="customBgColorInput" value="${escapeHtml(activeCustomBg)}" onchange="previewCustomBgColor()" />
             </label>
-            <label>خلفية المتجر المريحة للعين
-              <select id="settingsStoreBgSelect">${storeBgOpts}</select>
+            <label>رابط صورة خلفية (اختياري)
+              <input type="url" id="wallpaperUrlInput" value="${escapeHtml(state.settings.wallpaperUrl || "")}" placeholder="https://..." />
             </label>
-            <label>لون خلفية المتجر المخصص
-              <input type="color" id="customStoreColorInput" value="${escapeHtml(state.settings.customStoreBgColor || "#133246")}" oninput="applyLiveStoreColor(this.value)" />
-            </label>
-            <label>رابط خلفية مخصصة
-              <input type="text" id="wallpaperUrlInput" value="${escapeHtml(state.settings.wallpaperUrl || "")}" />
-            </label>
-            <div style="display:flex;gap:8px;flex-wrap:wrap">
-              <button class="btn" onclick="saveVisualOnly()">حفظ الألوان والخلفيات</button>
-              <button class="btn secondary" onclick="resetDesktopColorToPreset()">إعادة اللون الافتراضي</button>
-            </div>
-          </div>
-
-          <div class="card">
-            <strong>لون وشكل مؤشر الماوس</strong>
-            <label>قالب شكل الماوس
-              <select id="cursorTemplateSelect" onchange="previewCursorLive()">${cursorOpts}</select>
-            </label>
-            <label>لون الماوس فقط (تغيير فوري)
-              <input type="color" id="cursorColorInput" value="${escapeHtml(currentCursorHex)}" oninput="previewCursorLive()" />
-            </label>
-            <label>شكل ماوس مخصص بالكامل (رابط صورة أو كود &lt;svg&gt;)
-              <input type="text" id="customCursorUrlInput" placeholder="https://... أو <svg>...</svg>" value="${escapeHtml(state.settings.customCursorUrl || "")}" oninput="previewCursorLive()" />
-            </label>
-            <div style="display:flex;gap:8px;flex-wrap:wrap">
-              <button class="btn ok" onclick="saveCursorSettings()">حفظ الماوس</button>
-              <button class="btn secondary" onclick="resetCursorSettings()">إعادة الماوس الافتراضي</button>
-            </div>
-          </div>
-        </div>
-      `;
-    }
-
-    function renderSettingsAccountTab() {
-      return `
-        <div class="card" style="max-width:620px">
-          <strong>الحساب والصورة الشخصية</strong>
-          <div style="display:flex;align-items:center;gap:12px">
-            <div id="settingsAvatarPreview">${renderAvatarHtml("avatar-preview-lg")}</div>
-            <div style="display:flex;flex-direction:column;gap:6px;flex:1">
-              <label style="margin:0">رفع صورة شخصية من الجهاز
-                <input type="file" id="accAvatarFileInput" accept="image/*" onchange="handleAvatarFileUpload(this)" />
-              </label>
-              <div style="display:flex;gap:6px;flex-wrap:wrap">
-                <button type="button" class="btn secondary" onclick="clearAccountAvatar()">إزالة الصورة</button>
-              </div>
-            </div>
-          </div>
-          <label>رابط الصورة الشخصية (اختياري)
-            <input type="text" id="accAvatarUrlInput" placeholder="https://" value="${escapeHtml(state.account.avatarUrl || "")}" />
-          </label>
-          <label>اسم المستخدم
-            <input type="text" id="accUsernameInput" value="${escapeHtml(state.account.username || "")}" />
-          </label>
-          <label>البريد الإلكتروني
-            <input type="email" id="accEmailInput" value="${escapeHtml(state.account.email || "")}" />
-          </label>
-          <label>كلمة المرور
-            <input type="password" id="accPasswordInput" value="${escapeHtml(state.account.password || "")}" />
-          </label>
-          <button class="btn ok" onclick="saveAccountSettings()">حفظ الحساب والصورة</button>
-        </div>
-      `;
-    }
-
-    function renderSettingsCallsTab() {
-      const phone = ensurePhoneNumber();
-      const logsHtml = state.callLogs.length
-        ? state.callLogs.slice().reverse().map(c => `
-            <div style="padding:8px 10px;border-radius:10px;background:#ffffff;border:1px solid var(--border);font-size:12px;display:flex;justify-content:space-between">
-              <strong>${escapeHtml(c.target)}</strong>
-              <span style="color:var(--muted)">${escapeHtml(c.time)}</span>
-            </div>
-          `).join("")
-        : `<div style="font-size:12px;color:var(--muted)">لا توجد مكالمات مسجلة</div>`;
-
-      return `
-        <div class="grid-2">
-          <div class="card">
-            <strong>النغمات والرقم</strong>
             <label>نغمة الرنين
               <select id="ringtoneSelect">
                 <option value="classic" ${state.settings.ringtone === "classic" ? "selected" : ""}>كلاسيكية</option>
-                <option value="modern" ${state.settings.ringtone === "modern" ? "selected" : ""}>حديثة</option>
+                <option value="modern" ${state.settings.ringtone === "modern" ? "selected" : ""}>عصرية</option>
                 <option value="soft" ${state.settings.ringtone === "soft" ? "selected" : ""}>هادئة</option>
               </select>
             </label>
             <div style="display:flex;gap:8px;flex-wrap:wrap">
-              <button class="btn" onclick="saveRingtoneOnly()">حفظ النغمة</button>
-              <button class="btn secondary" onclick="playRingtone(document.getElementById('ringtoneSelect').value)">${BELL_SVG} تجربة النغمة</button>
-            </div>
-            <label>رقم الهاتف الحالي
-              <input type="text" id="settingsPhoneInput" value="${escapeHtml(phone)}" />
-            </label>
-            <div style="display:flex;gap:8px;flex-wrap:wrap">
-              <button class="btn ok" onclick="savePhoneFromSettings()">حفظ الرقم</button>
-              <button class="btn secondary" onclick="generateNewPhoneFromSettings()">توليد رقم جديد</button>
+              <button class="btn" onclick="saveSettings()">حفظ الألوان</button>
+              <button class="btn secondary" onclick="resetBgToDefault()">استعادة الافتراضي</button>
             </div>
           </div>
 
           <div class="card">
-            <strong>الاتصالات وسجل المكالمات</strong>
-            <label>رقم أو اسم للاتصال
-              <input type="text" id="settingsCallTarget" placeholder="+964..." />
+            <strong>شكل ولون مؤشر الماوس</strong>
+            <label>شكل المؤشر
+              <select id="cursorTemplateSelect" onchange="previewCursorLive()">${cursorTplOptions}</select>
             </label>
-            <button class="btn ok" onclick="startCallFromSettings()">${CALL_SVG} بدء اتصال</button>
-            <div style="display:flex;flex-direction:column;gap:6px;max-height:170px;overflow:auto">${logsHtml}</div>
+            <label>لون المؤشر
+              <input type="color" id="cursorColorInput" value="${escapeHtml(state.settings.cursorColor || "#ea580c")}" oninput="previewCursorLive()" />
+            </label>
+            <label>رابط مؤشر مخصص أو كود SVG (اختياري)
+              <input type="text" id="customCursorUrlInput" value="${escapeHtml(state.settings.customCursorUrl || "")}" placeholder="https://.../cursor.png أو <svg>...</svg>" oninput="previewCursorLive()" />
+            </label>
+            <div style="display:flex;gap:8px;flex-wrap:wrap">
+              <button class="btn" onclick="saveSettings()">حفظ المؤشر</button>
+              <button class="btn secondary" onclick="resetCursorDefault()">مؤشر Doors الافتراضي</button>
+            </div>
           </div>
         </div>
       `;
     }
 
-    function renderSettingsInternetTab() {
-      const online = navigator.onLine;
+    function buildAccountTabHtml() {
+      return `
+        <div class="card" style="max-width:560px">
+          <strong>الحساب والصورة الشخصية</strong>
+          <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap">
+            <div id="settingsAvatarPreview">${renderAvatarHtml("avatar-preview-lg")}</div>
+            <div style="display:flex;flex-direction:column;gap:6px">
+              <label style="margin:0">رفع صورة من الجهاز
+                <input type="file" id="accAvatarFileInput" accept="image/*" onchange="handleAvatarFileUpload(this)" />
+              </label>
+              <button type="button" class="btn secondary" onclick="clearAccountAvatar()">إزالة الصورة الشخصية</button>
+            </div>
+          </div>
+          <label>رابط الصورة الشخصية (اختياري)
+            <input type="text" id="accAvatarUrlInput" value="${escapeHtml(state.account.avatarUrl || "")}" placeholder="https://..." />
+          </label>
+          <label>اسم المستخدم
+            <input type="text" id="accUsernameInput" value="${escapeHtml(state.account.username || "Mustafa")}" />
+          </label>
+          <label>البريد الإلكتروني
+            <input type="email" id="accEmailInput" value="${escapeHtml(state.account.email || "")}" placeholder="name@example.com" />
+          </label>
+          <label>رقم الهاتف
+            <input type="text" id="accPhoneInput" value="${escapeHtml(ensurePhoneNumber())}" />
+          </label>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button class="btn ok" onclick="saveAccountSettings()">حفظ بيانات الحساب</button>
+            <button class="btn blue" onclick="openApp('phone')">فتح NC Phone</button>
+          </div>
+        </div>
+      `;
+    }
+
+    function buildInternetTabHtml() {
+      const curNet = state.settings.selectedNetwork || "Doors Fiber 5G";
+      const networks = ["Doors Fiber 5G", "Zozen Home Wi-Fi", "Mobile Hotspot"];
       return `
         <div class="grid-2">
           <div class="card">
             <strong>حالة الإنترنت والشبكة</strong>
-            <span class="status-pill ${online ? "on" : "off"}">${online ? "متصل بالشبكة" : "غير متصل بالشبكة"}</span>
-            <div style="font-size:12.5px;color:var(--muted)">الاستجابة المقاسة: <strong>${escapeHtml(netLatencyText)}</strong></div>
-            <div style="font-size:12.5px;color:var(--muted)">طريقة فتح المواقع: <strong>نافذة Edge مستقلة</strong></div>
-            <button class="btn blue" onclick="runNetworkDiagnostic()">فحص الاتصال الآن</button>
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+              <span class="status-pill ${navigator.onLine ? "on" : "off"}">${navigator.onLine ? "متصل بالإنترنت" : "غير متصل بالإنترنت"}</span>
+              <span class="status-pill">الاستجابة: ${escapeHtml(netLatencyText)}</span>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:8px">
+              ${networks.map(net => `
+                <div class="net-row">
+                  <div>
+                    <strong>${escapeHtml(net)}</strong>
+                    <div style="font-size:11px;color:var(--muted)">${curNet === net ? "الشبكة المحددة" : "متاحة للاتصال"}</div>
+                  </div>
+                  <button class="btn ${curNet === net ? "ok" : "blue"}" onclick="selectNetworkOption('${escapeHtml(net)}')">${curNet === net ? "محدد" : "اختيار"}</button>
+                </div>
+              `).join("")}
+            </div>
+            <button class="btn blue" onclick="runNetworkDiagnostic()">${isScanningNet ? "جاري الفحص..." : "إعادة فحص الاتصال"}</button>
           </div>
 
           <div class="card">
-            <strong>تثبيت النظام والروابط</strong>
-            <div style="font-size:12.5px;color:var(--muted)">جميع الروابط والمواقع تُطلب في نافذة Edge مستقلة.</div>
-            <button class="btn secondary" onclick="openDualBootInstaller()">${DOORS_INSTALL_ICON_SVG} تثبيت النظام واختيار القرص</button>
+            <strong>وضع فتح المواقع</strong>
+            <label>طريقة الفتح الافتراضية
+              <select id="proxyModeSelect">
+                <option value="edge" selected>نافذة Edge مستقلة</option>
+              </select>
+            </label>
+            <button class="btn" onclick="saveSettings()">حفظ إعدادات الإنترنت</button>
           </div>
         </div>
       `;
     }
 
-    function renderSettingsBluetoothTab() {
-      const enabled = Boolean(state.settings.bluetoothEnabled);
-      const devices = state.settings.bluetoothDevices || [];
-      const devHtml = devices.map(d => `
-        <div class="card" style="flex-direction:row;align-items:center;justify-content:space-between;padding:12px">
-          <div>
-            <strong>${escapeHtml(d.name)}</strong>
-            <div style="font-size:11.5px;color:var(--muted)">${escapeHtml(d.type)} — ${d.connected ? "متصل" : "غير متصل"}</div>
-          </div>
-          <button class="btn ${d.connected ? "danger" : "ok"}" onclick="toggleBluetoothDevice('${escapeHtml(d.id)}')">
-            ${d.connected ? "قطع الاتصال" : "اتصال"}
-          </button>
-        </div>
-      `).join("");
-
+    function buildBluetoothTabHtml() {
+      const btOn = Boolean(state.settings.bluetoothEnabled);
+      const devs = state.settings.bluetoothDevices || [];
       return `
         <div class="card">
           <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px">
-            <div style="display:flex;align-items:center;gap:10px">
-              <strong>البلوتوث</strong>
-              <span class="status-pill ${enabled ? "on" : "off"}">${enabled ? "مفعل" : "متوقف"}</span>
+            <div>
+              <strong>البلوتوث والأجهزة المتصلة</strong>
+              <div style="font-size:11.5px;color:var(--muted)">إدارة حالة البلوتوث والاتصال بالأجهزة</div>
             </div>
             <div style="display:flex;gap:8px;flex-wrap:wrap">
-              <button class="btn ${enabled ? "danger" : "ok"}" onclick="toggleBluetoothPower()">
-                ${enabled ? "إيقاف البلوتوث" : "تشغيل البلوتوث"}
-              </button>
-              <button class="btn blue" onclick="scanBluetoothDevices()">بحث عن أجهزة</button>
+              <span class="status-pill ${btOn ? "on" : "off"}">${btOn ? "البلوتوث مفعل" : "البلوتوث متوقف"}</span>
+              <button class="btn ${btOn ? "danger" : "ok"}" onclick="toggleBluetoothPower()">${btOn ? "إيقاف البلوتوث" : "تشغيل البلوتوث"}</button>
+              <button class="btn blue" onclick="scanBluetoothDevices()">${isScanningBt ? "جاري البحث..." : "بحث عن أجهزة"}</button>
             </div>
           </div>
-          <div class="grid-2">${devHtml}</div>
+
+          <div style="display:flex;flex-direction:column;gap:8px;margin-top:4px">
+            ${devs.map(d => `
+              <div class="bt-row">
+                <div>
+                  <strong>${escapeHtml(d.name)}</strong>
+                  <div style="font-size:11px;color:var(--muted)">النوع: ${escapeHtml(d.type)} — ${d.connected ? "متصل" : "غير متصل"}</div>
+                </div>
+                <button class="btn ${d.connected ? "danger" : "ok"}" onclick="toggleBluetoothDevice('${escapeHtml(d.id)}')">${d.connected ? "قطع الاتصال" : "اتصال"}</button>
+              </div>
+            `).join("")}
+          </div>
         </div>
       `;
     }
@@ -3452,166 +3296,129 @@
       const modal = document.getElementById("windowModal");
       const content = document.getElementById("winContent");
       content.classList.remove("store-bg");
-      document.getElementById("winTitle").textContent = "Settings";
+      document.getElementById("winTitle").textContent = "Settings — Doors OS Pro";
 
-      const tabs = [
-        { id: "colors", label: "الألوان" },
-        { id: "account", label: "الحساب" },
-        { id: "calls", label: "النغمات والاتصالات" },
-        { id: "internet", label: "الإنترنت" },
-        { id: "bluetooth", label: "البلوتوث" }
-      ];
-
-      const navHtml = tabs.map(t =>
-        `<button type="button" class="settings-tab-btn ${activeSettingsTab === t.id ? "active" : ""}" onclick="setSettingsTab('${t.id}')">${t.label}</button>`
-      ).join("");
-
-      let bodyHtml = "";
-      if (activeSettingsTab === "account") bodyHtml = renderSettingsAccountTab();
-      else if (activeSettingsTab === "calls") bodyHtml = renderSettingsCallsTab();
-      else if (activeSettingsTab === "internet") bodyHtml = renderSettingsInternetTab();
-      else if (activeSettingsTab === "bluetooth") bodyHtml = renderSettingsBluetoothTab();
-      else bodyHtml = renderSettingsColorsTab();
+      let tabBody = "";
+      if (activeSettingsTab === "account") tabBody = buildAccountTabHtml();
+      else if (activeSettingsTab === "internet") tabBody = buildInternetTabHtml();
+      else if (activeSettingsTab === "bluetooth") tabBody = buildBluetoothTabHtml();
+      else tabBody = buildAppearanceTabHtml();
 
       content.innerHTML = `
-        <div class="settings-nav" role="tablist">${navHtml}</div>
-        <div>${bodyHtml}</div>
+        <div class="settings-nav" role="tablist">
+          <button type="button" class="settings-tab-btn ${activeSettingsTab === "colors" ? "active" : ""}" onclick="setSettingsTab('colors')">الألوان والمؤشر</button>
+          <button type="button" class="settings-tab-btn ${activeSettingsTab === "account" ? "active" : ""}" onclick="setSettingsTab('account')">الحساب والصورة</button>
+          <button type="button" class="settings-tab-btn ${activeSettingsTab === "internet" ? "active" : ""}" onclick="setSettingsTab('internet')">الإنترنت</button>
+          <button type="button" class="settings-tab-btn ${activeSettingsTab === "bluetooth" ? "active" : ""}" onclick="setSettingsTab('bluetooth')">البلوتوث</button>
+          <button type="button" class="settings-tab-btn" onclick="openDualBootInstaller()">تثبيت النظام والقرص</button>
+        </div>
+        ${tabBody}
       `;
       modal.classList.add("open");
     }
 
-    function saveVisualOnly() {
-      state.settings.bgIndex = Number(document.getElementById("bgSelect").value || 0);
-      const customBg = document.getElementById("customBgColorInput")?.value;
-      if (customBg && state.settings.customBgColor) {
-        state.settings.customBgColor = customBg;
-      }
-      const sBg = document.getElementById("settingsStoreBgSelect");
-      const customStoreBg = document.getElementById("customStoreColorInput")?.value;
-      if (customStoreBg && customStoreBg !== (STORE_BACKGROUNDS.find(x => x.css === sBg?.value)?.hex)) {
-        state.settings.customStoreBgColor = customStoreBg;
-        state.settings.storeBgCss = `linear-gradient(150deg, ${customStoreBg} 0%, #0c2230 100%)`;
-      } else if (sBg) {
-        state.settings.storeBgCss = sBg.value;
-      }
-      state.settings.wallpaperUrl = document.getElementById("wallpaperUrlInput").value.trim();
-      saveState();
-      showToast("تم حفظ الألوان والخلفيات");
+    function previewBgChoice() {
+      const idx = Number(document.getElementById("bgSelect").value);
+      state.settings.bgIndex = idx;
+      state.settings.customBgColor = "";
+      state.settings.wallpaperUrl = "";
+      const colorInp = document.getElementById("customBgColorInput");
+      if (colorInp && BACKGROUNDS[idx]) colorInp.value = BACKGROUNDS[idx].hex;
+      applyAppearance();
     }
 
-    function saveRingtoneOnly() {
-      state.settings.ringtone = document.getElementById("ringtoneSelect").value;
-      saveState();
-      showToast("تم حفظ نغمة الرنين");
+    function previewCustomBgColor() {
+      const hex = document.getElementById("customBgColorInput").value;
+      state.settings.customBgColor = hex;
+      state.settings.wallpaperUrl = "";
+      applyAppearance();
     }
 
-    function savePhoneFromSettings() {
-      const val = document.getElementById("settingsPhoneInput")?.value.trim();
-      if (!val) return;
-      state.account.phone = val;
+    function resetBgToDefault() {
+      state.settings.bgIndex = 0;
+      state.settings.customBgColor = "";
+      state.settings.wallpaperUrl = "";
       saveState();
       renderSettingsApp();
-      showToast("تم حفظ رقم الهاتف");
+      showToast("تمت استعادة خلفية النظام الافتراضية");
     }
 
-    function generateNewPhoneFromSettings() {
-      state.account.phone = "";
-      ensurePhoneNumber();
-      renderSettingsApp();
-      showToast("تم توليد رقم جديد");
-    }
-
-    function startCallFromSettings() {
-      const target = document.getElementById("settingsCallTarget")?.value.trim();
-      if (!target) return;
-      playRingtone();
-      state.callLogs.push({ target, time: new Date().toLocaleTimeString("ar-IQ") });
-      saveState();
-      renderSettingsApp();
-    }
-
-    function saveCursorSettings() {
-      const tplEl = document.getElementById("cursorTemplateSelect");
-      const colorEl = document.getElementById("cursorColorInput");
-      const customEl = document.getElementById("customCursorUrlInput");
-      if (tplEl) state.settings.cursorTemplate = tplEl.value;
-      if (colorEl) state.settings.cursorColor = colorEl.value;
-      if (customEl) state.settings.customCursorUrl = customEl.value.trim();
-      saveState();
-      showToast("تم حفظ إعدادات الماوس");
-    }
-
-    function resetCursorSettings() {
+    function resetCursorDefault() {
       state.settings.cursorTemplate = "doors_arrow";
       state.settings.cursorColor = "#ea580c";
       state.settings.customCursorUrl = "";
       saveState();
       renderSettingsApp();
-      showToast("تمت إعادة الماوس الافتراضي");
+      showToast("تمت استعادة مؤشر Doors الافتراضي");
     }
 
-    function applyLiveDesktopColor(hexColor) {
-      state.settings.customBgColor = hexColor;
-      state.settings.wallpaperUrl = "";
-      const wpInput = document.getElementById("wallpaperUrlInput");
-      if (wpInput) wpInput.value = "";
-      document.body.style.background = hexColor;
-    }
+    function saveSettings() {
+      const bgEl = document.getElementById("bgSelect");
+      const customBgEl = document.getElementById("customBgColorInput");
+      const wpEl = document.getElementById("wallpaperUrlInput");
+      const ringEl = document.getElementById("ringtoneSelect");
+      const curTplEl = document.getElementById("cursorTemplateSelect");
+      const curColorEl = document.getElementById("cursorColorInput");
+      const customCurEl = document.getElementById("customCursorUrlInput");
+      const proxyEl = document.getElementById("proxyModeSelect");
 
-    function previewPresetDesktopBg(idx) {
-      state.settings.bgIndex = Number(idx || 0);
-      state.settings.customBgColor = "";
-      const bg = BACKGROUNDS[state.settings.bgIndex] || BACKGROUNDS[0];
-      const colorInput = document.getElementById("customBgColorInput");
-      if (colorInput) colorInput.value = bg.hex;
-      applyAppearance();
-    }
+      if (bgEl) state.settings.bgIndex = Number(bgEl.value);
+      if (customBgEl && (!wpEl || !wpEl.value.trim())) {
+        const chosenHex = customBgEl.value;
+        const matchedPreset = BACKGROUNDS.find(b => b.hex.toLowerCase() === chosenHex.toLowerCase());
+        state.settings.customBgColor = matchedPreset ? "" : chosenHex;
+      }
+      if (wpEl) state.settings.wallpaperUrl = wpEl.value.trim();
+      if (ringEl) state.settings.ringtone = ringEl.value;
+      if (curTplEl) state.settings.cursorTemplate = curTplEl.value;
+      if (curColorEl) state.settings.cursorColor = curColorEl.value;
+      if (customCurEl) state.settings.customCursorUrl = customCurEl.value.trim();
+      if (proxyEl) state.settings.proxyMode = "edge";
 
-    function resetDesktopColorToPreset() {
-      state.settings.customBgColor = "";
-      state.settings.wallpaperUrl = "";
       saveState();
       renderSettingsApp();
-      showToast("تمت إعادة لون الخلفية");
-    }
-
-    function applyLiveStoreColor(hexColor) {
-      state.settings.customStoreBgColor = hexColor;
-      state.settings.storeBgCss = `linear-gradient(150deg, ${hexColor} 0%, #0c2230 100%)`;
-      document.documentElement.style.setProperty("--store-bg", state.settings.storeBgCss);
+      showToast("تم حفظ الإعدادات بنجاح");
     }
 
     function saveAccountSettings() {
-      const username = document.getElementById("accUsernameInput").value.trim();
-      const email = document.getElementById("accEmailInput").value.trim();
-      const password = document.getElementById("accPasswordInput").value;
-      const avatarUrl = document.getElementById("accAvatarUrlInput")?.value.trim() ?? state.account.avatarUrl;
-      if (!username) return;
-      state.account.hasAccount = true;
-      state.account.username = username;
-      state.account.email = email;
-      state.account.password = password;
-      state.account.avatarUrl = avatarUrl;
-      ensurePhoneNumber();
+      const u = document.getElementById("accUsernameInput")?.value.trim();
+      const e = document.getElementById("accEmailInput")?.value.trim();
+      const p = document.getElementById("accPhoneInput")?.value.trim();
+      const av = document.getElementById("accAvatarUrlInput")?.value.trim();
+
+      if (u) state.account.username = u;
+      if (typeof e === "string") state.account.email = e;
+      if (p) state.account.phone = p;
+      if (typeof av === "string") state.account.avatarUrl = av;
+
       saveState();
-      showToast("تم تحديث الحساب والصورة الشخصية");
       renderSettingsApp();
+      showToast("تم حفظ بيانات الحساب والصورة الشخصية");
     }
 
     function updateClock() {
       const now = new Date();
       const timeStr = now.toLocaleTimeString("ar-IQ", { hour: "2-digit", minute: "2-digit" });
-      const dateStr = now.toLocaleDateString("en-GB");
-      document.getElementById("clockBox").innerHTML = `${timeStr}<br/>${dateStr}`;
+      const dateStr = now.toLocaleDateString("ar-IQ", { month: "short", day: "numeric" });
+      document.getElementById("clockBox").innerHTML = `<div>${escapeHtml(timeStr)}</div><div>${escapeHtml(dateStr)}</div>`;
     }
 
-    window.addEventListener("online", () => runNetworkDiagnostic());
-    window.addEventListener("offline", () => updateTopStatusBars());
+    window.addEventListener("online", () => {
+      updateTopStatusBars();
+      runNetworkDiagnostic();
+      syncLinksFromSupabase();
+    });
+    window.addEventListener("offline", () => {
+      netLatencyText = "غير متصل";
+      updateTopStatusBars();
+    });
 
-    setInterval(updateClock, 1000);
-    updateClock();
+    setWindowScalePercent(100);
     refreshUI();
+    updateClock();
+    setInterval(updateClock, 15000);
     runNetworkDiagnostic();
+    syncLinksFromSupabase();
   </script>
 </body>
 </html>
