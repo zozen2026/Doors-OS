@@ -6,19 +6,14 @@
   <title>Doors OS Pro — Zozen App Launcher</title>
   <style>
     :root {
-      --bg: radial-gradient(circle at 15% 15%, #e0f2fe 0%, #f8fafc 48%, #ffedd5 115%);
-      --glass: rgba(255, 255, 255, 0.76);
-      --glass-strong: rgba(255, 255, 255, 0.96);
-      --border: rgba(15, 23, 42, 0.09);
-      --border-strong: rgba(15, 23, 42, 0.16);
+      --bg-card: rgba(255, 255, 255, 0.92);
+      --border: rgba(15, 23, 42, 0.12);
       --text: #0f172a;
-      --muted: #475569;
-      --door: #ea580c;
-      --door-hover: #c2410c;
-      --accent-soft: rgba(234, 88, 12, 0.12);
+      --muted: #64748b;
+      --accent: #ea580c;
       --store-bg: #ffffff;
-      --cursor-active: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E%3Cpath d='M4 2L20 11L12.5 13.5L10 21L4 2Z' fill='%23ea580c' stroke='%23ffffff' stroke-width='1.6' stroke-linejoin='round'/%3E%3C/svg%3E") 4 2, auto;
       --win-scale: 1;
+      --cursor-active: auto;
     }
 
     * {
@@ -28,135 +23,142 @@
 
     body {
       margin: 0;
-      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
-      background: var(--bg);
+      min-height: 100vh;
+      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif;
       color: var(--text);
-      height: 100dvh;
       display: flex;
       flex-direction: column;
+      background: radial-gradient(circle at 15% 15%, #e0f2fe 0%, #f8fafc 48%, #ffedd5 115%);
       overflow: hidden;
-      user-select: none;
     }
 
-    .top-bar {
-      height: 32px;
-      padding: 0 18px;
+    .topbar {
+      height: 34px;
+      background: rgba(15, 23, 42, 0.88);
+      color: #f8fafc;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
-      font-size: 11.5px;
-      font-weight: 600;
-      color: var(--muted);
-      background: var(--glass);
-      backdrop-filter: blur(14px) saturate(150%);
-      border-bottom: 1px solid var(--border);
-      z-index: 20;
+      padding: 0 12px;
+      font-size: 12px;
+      gap: 10px;
+      z-index: 30;
     }
-    .os-badge {
+
+    .top-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .top-pill {
+      background: rgba(255, 255, 255, 0.12);
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .top-btn {
+      background: rgba(255, 255, 255, 0.14);
+      color: #fff;
+      border: 0;
+      border-radius: 6px;
+      padding: 3px 8px;
+      font-size: 11px;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .top-btn:hover {
+      background: rgba(255, 255, 255, 0.24);
+    }
+
+    .user-badge {
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      color: var(--text);
       font-weight: 700;
     }
-    .os-dot {
-      width: 7px;
-      height: 7px;
+
+    .user-avatar-mini {
+      width: 20px;
+      height: 20px;
       border-radius: 50%;
-      background: #16a34a;
-      box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.18);
-    }
-    .top-status-group {
-      display: flex;
-      align-items: center;
-      gap: 10px;
+      background: #ea580c;
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-size: 11px;
+      font-weight: 800;
+      object-fit: cover;
     }
 
     .desktop {
       flex: 1;
-      padding: 20px 24px 86px 24px;
-      overflow: auto;
+      padding: 18px;
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
       grid-auto-rows: 108px;
-      gap: 12px 14px;
+      gap: 14px;
       align-content: start;
+      overflow-y: auto;
     }
 
     .desk-item {
+      background: transparent;
+      border: 1px solid transparent;
+      border-radius: 12px;
+      padding: 8px 6px;
       display: flex;
       flex-direction: column;
       align-items: center;
-      justify-content: center;
-      gap: 7px;
-      padding: 8px 6px;
-      border-radius: 16px;
-      background: transparent;
-      border: 1px solid transparent;
-      transition: background 0.18s ease, border-color 0.18s ease, transform 0.18s ease, box-shadow 0.18s ease;
+      gap: 6px;
+      color: var(--text);
+      text-align: center;
     }
+
     .desk-item:hover {
-      background: var(--glass-strong);
-      border-color: var(--border-strong);
-      transform: translateY(-3px);
-      box-shadow: 0 10px 24px rgba(15, 23, 42, 0.08);
-    }
-    .desk-item:active {
-      transform: translateY(-1px) scale(0.98);
+      background: rgba(255, 255, 255, 0.65);
+      border-color: var(--border);
     }
 
     .desk-icon-box {
-      width: 52px;
-      height: 52px;
-      border-radius: 16px;
-      background: linear-gradient(165deg, #ffffff 0%, #f1f5f9 100%);
-      border: 1px solid rgba(255, 255, 255, 0.9);
-      box-shadow: 0 10px 20px rgba(15, 23, 42, 0.09), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+      width: 48px;
+      height: 48px;
+      border-radius: 14px;
+      background: #fff;
+      border: 1px solid var(--border);
       display: grid;
       place-items: center;
-      overflow: hidden;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08);
     }
+
+    .desk-icon-box.zozen-bolt-box {
+      background: linear-gradient(145deg, #f97316, #ea580c);
+      border-color: #c2410c;
+    }
+
+    .desk-icon-box.camera-app-box {
+      background: linear-gradient(145deg, #38bdf8, #0284c7);
+      border-color: #0369a1;
+    }
+
     .desk-icon-box img {
       width: 28px;
       height: 28px;
       object-fit: contain;
-      pointer-events: none;
-    }
-    .zozen-bolt-box {
-      background: linear-gradient(145deg, #fb923c 0%, #ea580c 55%, #9a3412 100%) !important;
-      box-shadow: 0 12px 22px rgba(234, 88, 12, 0.28) !important;
-    }
-    .zozen-store-box {
-      background: linear-gradient(145deg, #0c2230 0%, #194257 100%) !important;
-      box-shadow: 0 12px 22px rgba(12, 34, 48, 0.28) !important;
-    }
-    .nc-phone-box {
-      background: linear-gradient(145deg, #86efac 0%, #4ade80 100%) !important;
-      border-color: #bbf7d0 !important;
-      box-shadow: 0 10px 20px rgba(74, 222, 128, 0.32) !important;
-    }
-    .camera-app-box {
-      background: linear-gradient(145deg, #38bdf8 0%, #0284c7 100%) !important;
-      border-color: #bae6fd !important;
-      box-shadow: 0 10px 20px rgba(2, 132, 199, 0.3) !important;
-    }
-    .doors-install-box {
-      background: linear-gradient(145deg, #fff7ed 0%, #ffedd5 100%) !important;
-      border-color: rgba(234, 88, 12, 0.35) !important;
     }
 
     .desk-label {
       font-size: 11.5px;
-      font-weight: 600;
-      color: var(--text);
-      text-align: center;
+      font-weight: 700;
       line-height: 1.25;
-      max-width: 98px;
-      padding: 2px 6px;
-      border-radius: 6px;
-      background: rgba(255, 255, 255, 0.52);
-      backdrop-filter: blur(4px);
+      max-width: 92px;
       overflow: hidden;
       text-overflow: ellipsis;
       display: -webkit-box;
@@ -164,170 +166,215 @@
       -webkit-box-orient: vertical;
     }
 
-    .ctx-menu {
-      position: fixed;
-      width: 256px;
-      background: var(--glass-strong);
-      backdrop-filter: blur(22px) saturate(170%);
-      border: 1px solid var(--border-strong);
-      border-radius: 15px;
-      padding: 6px;
-      box-shadow: 0 20px 46px rgba(15, 23, 42, 0.22);
-      display: none;
-      flex-direction: column;
-      gap: 2px;
-      z-index: 85;
-    }
-    .ctx-menu.open { display: flex; }
-
-    .ctx-btn {
+    .dock {
+      height: 52px;
+      background: rgba(255, 255, 255, 0.85);
+      backdrop-filter: blur(10px);
+      border-top: 1px solid var(--border);
+      padding: 6px 12px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
-      padding: 8px 11px;
+      gap: 10px;
+      z-index: 30;
+    }
+
+    .door-btn {
+      background: linear-gradient(135deg, #ea580c, #c2410c);
+      color: #fff;
+      border: 0;
       border-radius: 10px;
-      border: none;
-      background: transparent;
+      padding: 7px 12px;
+      font-weight: 800;
+      font-size: 12.5px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .dock-chips {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      overflow-x: auto;
+      flex: 1;
+    }
+
+    .dock-chip {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 6px 10px;
+      font-size: 11.5px;
+      font-weight: 700;
       color: var(--text);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+    }
+
+    .dock-chip.active-store {
+      border-color: #0d9488;
+      background: #f0fdfa;
+    }
+
+    .clock-box {
+      font-size: 11px;
+      font-weight: 700;
+      text-align: left;
+      line-height: 1.25;
+      min-width: 66px;
+    }
+
+    .door-menu {
+      position: fixed;
+      bottom: 58px;
+      right: 12px;
+      width: 250px;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      box-shadow: 0 16px 40px rgba(15, 23, 42, 0.18);
+      padding: 8px;
+      display: none;
+      flex-direction: column;
+      gap: 4px;
+      z-index: 50;
+    }
+
+    .door-menu.open {
+      display: flex;
+    }
+
+    .door-menu-item {
+      background: transparent;
+      border: 0;
+      border-radius: 9px;
+      padding: 8px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text);
+      text-align: right;
+    }
+
+    .door-menu-item:hover {
+      background: #f1f5f9;
+    }
+
+    .door-menu-left {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .ctx-menu {
+      position: fixed;
+      width: 268px;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      box-shadow: 0 14px 34px rgba(15, 23, 42, 0.2);
+      padding: 6px;
+      display: none;
+      flex-direction: column;
+      gap: 2px;
+      z-index: 80;
+    }
+
+    .ctx-menu.open {
+      display: flex;
+    }
+
+    .ctx-btn {
+      background: transparent;
+      border: 0;
+      border-radius: 8px;
+      padding: 7px 9px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
       font-size: 12px;
       font-weight: 600;
+      color: var(--text);
       text-align: right;
-      transition: background 0.14s ease, color 0.14s ease;
     }
+
     .ctx-btn:hover {
-      background: var(--accent-soft);
-      color: var(--door);
+      background: #f1f5f9;
     }
+
     .ctx-label-wrap {
       display: inline-flex;
       align-items: center;
       gap: 7px;
     }
-    .ctx-sign {
-      font-size: 12px;
-      line-height: 1;
-      flex-shrink: 0;
-    }
+
     .ctx-shortcut {
-      font-size: 10px;
-      font-weight: 700;
+      font-size: 10.5px;
       color: var(--muted);
-      background: rgba(15, 23, 42, 0.06);
-      padding: 2px 6px;
-      border-radius: 6px;
-      direction: ltr;
-      flex-shrink: 0;
     }
+
     .ctx-divider {
       height: 1px;
       background: var(--border);
-      margin: 4px 6px;
+      margin: 4px 0;
     }
 
-    .window-modal {
-      position: fixed;
-      inset: 42px 32px 76px 32px;
-      background: var(--glass-strong);
-      backdrop-filter: blur(20px) saturate(160%);
-      border: 1px solid var(--border-strong);
-      border-radius: 20px;
-      box-shadow: 0 28px 70px rgba(15, 23, 42, 0.22);
-      display: none;
-      flex-direction: column;
-      z-index: 40;
-      overflow: hidden;
-      transform: scale(var(--win-scale));
-      transform-origin: center center;
-      transition: transform 0.15s ease, inset 0.18s ease, border-radius 0.18s ease;
-    }
-    .window-modal.open { display: flex; }
-    .window-modal.maximized {
-      inset: 32px 0 64px 0;
-      border-radius: 0;
-      --win-scale: 1;
-    }
-
-    .connect-overlay {
+    .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(15, 23, 42, 0.36);
-      backdrop-filter: blur(6px);
+      background: rgba(15, 23, 42, 0.45);
       display: none;
       align-items: center;
       justify-content: center;
       padding: 16px;
-      z-index: 75;
+      z-index: 60;
     }
-    .connect-overlay.open { display: flex; }
 
-    .connect-box {
-      width: 100%;
-      max-width: 460px;
-      background: var(--glass-strong);
-      backdrop-filter: blur(22px) saturate(170%);
-      border: 1px solid var(--border-strong);
-      border-radius: 22px;
-      box-shadow: 0 30px 75px rgba(15, 23, 42, 0.28);
-      overflow: hidden;
+    .modal-backdrop.open {
       display: flex;
-      flex-direction: column;
     }
-    .connect-head {
-      padding: 14px 18px;
-      background: rgba(248, 250, 252, 0.9);
-      border-bottom: 1px solid var(--border);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-    }
-    .connect-title-wrap {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      font-weight: 800;
-      font-size: 14px;
-    }
-    .connect-badge-icon {
-      width: 34px;
-      height: 34px;
-      border-radius: 11px;
-      display: grid;
-      place-items: center;
-      color: #ffffff;
-    }
-    .connect-body {
-      padding: 16px 18px;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-      max-height: 72dvh;
-      overflow: auto;
-    }
-    .net-row, .bt-row {
-      padding: 11px 13px;
-      border-radius: 14px;
-      background: rgba(255, 255, 255, 0.88);
+
+    .win-box {
+      width: min(920px, 96vw);
+      max-height: 88vh;
+      background: #f8fafc;
       border: 1px solid var(--border);
+      border-radius: 16px;
+      box-shadow: 0 24px 60px rgba(15, 23, 42, 0.28);
       display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
+      flex-direction: column;
+      overflow: hidden;
+      transform: scale(var(--win-scale));
+      transform-origin: center center;
+    }
+
+    .modal-backdrop.maximized .win-box {
+      width: 100vw;
+      height: calc(100vh - 86px);
+      max-height: none;
+      border-radius: 10px;
+      transform: none;
     }
 
     .win-header {
-      min-height: 48px;
-      padding: 8px 16px;
-      background: rgba(248, 250, 252, 0.85);
+      background: #fff;
       border-bottom: 1px solid var(--border);
+      padding: 10px 14px;
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 10px;
       flex-wrap: wrap;
-      gap: 8px;
-      font-weight: 700;
-      font-size: 13.5px;
+    }
+
+    .win-title {
+      font-weight: 800;
+      font-size: 14px;
     }
 
     .win-controls {
@@ -337,36 +384,170 @@
       flex-wrap: wrap;
     }
 
-    .size-slider {
-      width: 92px;
-      accent-color: var(--door);
-      padding: 0;
-      border: none;
-      background: transparent;
-    }
-    .size-badge {
-      font-size: 11px;
-      font-weight: 700;
-      color: var(--muted);
-      min-width: 40px;
-      text-align: center;
-      background: rgba(15, 23, 42, 0.05);
-      padding: 3px 6px;
-      border-radius: 6px;
-    }
-
     .win-content {
       flex: 1;
-      padding: 16px;
-      overflow: auto;
+      padding: 14px;
+      overflow-y: auto;
       display: flex;
       flex-direction: column;
-      gap: 14px;
-      background: #ffffff;
-      position: relative;
+      gap: 12px;
+      background: #f8fafc;
     }
+
     .win-content.store-bg {
-      background: var(--store-bg);
+      background: var(--store-bg, #ffffff);
+    }
+
+    .connect-box {
+      width: min(460px, 94vw);
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      box-shadow: 0 20px 50px rgba(15, 23, 42, 0.25);
+      overflow: hidden;
+    }
+
+    .connect-header {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-weight: 800;
+      font-size: 13.5px;
+    }
+
+    .connect-badge-icon {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      display: inline-grid;
+      place-items: center;
+    }
+
+    .connect-body {
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 12px;
+    }
+
+    label {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid #cbd5e1;
+      font-family: inherit;
+      font-size: 12.5px;
+      background: #fff;
+      color: var(--text);
+    }
+
+    input[type="color"] {
+      padding: 3px;
+      height: 36px;
+    }
+
+    .btn {
+      border: 0;
+      border-radius: 8px;
+      padding: 7px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #fff;
+      background: var(--accent);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      text-decoration: none;
+    }
+
+    .btn.secondary {
+      background: #e2e8f0;
+      color: #0f172a;
+    }
+
+    .btn.ok {
+      background: #16a34a;
+    }
+
+    .btn.blue {
+      background: #0284c7;
+    }
+
+    .btn.teal {
+      background: #0d9488;
+    }
+
+    .btn.danger {
+      background: #dc2626;
+    }
+
+    .status-pill {
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      background: #e2e8f0;
+      color: #334155;
+    }
+
+    .status-pill.on {
+      background: #dcfce7;
+      color: #166534;
+    }
+
+    .status-pill.off {
+      background: #fee2e2;
+      color: #991b1b;
+    }
+
+    .net-row, .bt-row {
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: #fff;
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .store-hero-mark {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding: 12px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: rgba(248, 250, 252, 0.9);
     }
 
     .store-search-bar {
@@ -374,50 +555,50 @@
       align-items: center;
       gap: 8px;
       flex-wrap: wrap;
-      padding: 12px 14px;
-      border-radius: 16px;
-      background: #f8fafc;
-      border: 1px solid #e2e8f0;
-      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.05);
-    }
-    .store-search-bar input {
-      flex: 1;
-      min-width: 210px;
-      background: #ffffff;
     }
 
     .plus-upload-btn {
-      width: 42px;
-      height: 38px;
-      border-radius: 12px;
-      border: none;
-      background: linear-gradient(145deg, #10b981, #059669);
-      color: #ffffff;
-      font-size: 22px;
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      border: 0;
+      background: #0d9488;
+      color: #fff;
+      font-size: 20px;
       font-weight: 800;
-      line-height: 1;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      box-shadow: 0 6px 16px rgba(5, 150, 105, 0.25);
-      transition: transform 0.14s ease, box-shadow 0.14s ease;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
     }
-    .plus-upload-btn:hover {
-      transform: translateY(-1px) scale(1.03);
-      box-shadow: 0 8px 20px rgba(5, 150, 105, 0.35);
+
+    .semantic-badge {
+      background: #e0f2fe;
+      color: #0369a1;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 10.5px;
+      font-weight: 700;
+    }
+
+    .store-only-badge {
+      background: #fef3c7;
+      color: #92400e;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 10.5px;
+      font-weight: 700;
     }
 
     .quick-upload-panel {
       display: none;
       flex-direction: column;
       gap: 10px;
-      padding: 15px 16px;
-      border-radius: 16px;
-      background: #ffffff;
-      border: 2px solid #10b981;
-      box-shadow: 0 12px 28px rgba(15, 23, 42, 0.1);
-      color: var(--text);
+      padding: 12px;
+      border-radius: 12px;
+      background: #f0fdfa;
+      border: 1px solid #99f6e4;
     }
+
     .quick-upload-panel.open {
       display: flex;
     }
@@ -425,633 +606,284 @@
     .upload-rules-note {
       font-size: 11px;
       color: #475569;
-      background: #f8fafc;
-      border: 1px solid #e2e8f0;
-      border-radius: 10px;
+      background: #fff;
       padding: 8px 10px;
-      line-height: 1.6;
-    }
-
-    .semantic-badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      padding: 2px 8px;
-      border-radius: 999px;
-      font-size: 10.5px;
-      font-weight: 800;
-      background: #ccfbf1;
-      color: #0f766e;
-    }
-
-    .store-only-badge {
-      display: inline-flex;
-      align-items: center;
-      padding: 2px 8px;
-      border-radius: 999px;
-      font-size: 10.5px;
-      font-weight: 800;
-      background: #fef3c7;
-      color: #92400e;
+      border-radius: 8px;
+      border: 1px dashed #cbd5e1;
+      line-height: 1.5;
     }
 
     .store-lines-box {
       display: flex;
       flex-direction: column;
-      gap: 8px;
-      padding: 12px 14px;
-      border-radius: 16px;
-      background: #f8fafc;
-      border: 1px solid #cbd5e1;
+      gap: 6px;
+      padding: 10px;
+      border-radius: 12px;
+      background: rgba(241, 245, 249, 0.85);
+      border: 1px solid var(--border);
     }
+
     .store-choice-line {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 6px;
       flex-wrap: wrap;
-      padding-bottom: 8px;
-      border-bottom: 1px dashed #cbd5e1;
     }
-    .store-choice-line:last-child {
-      border-bottom: none;
-      padding-bottom: 0;
-    }
+
     .store-line-label {
       font-size: 11px;
       font-weight: 800;
-      color: #0f766e;
-      min-width: 68px;
+      color: var(--muted);
+      min-width: 52px;
     }
+
     .store-choice-btn {
-      padding: 6px 12px;
-      border-radius: 10px;
-      border: 1px solid #cbd5e1;
-      background: #ffffff;
-      color: #0f172a;
-      font-size: 12px;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 5px 10px;
+      font-size: 11.5px;
       font-weight: 700;
-      transition: all 0.15s ease;
+      color: var(--text);
     }
-    .store-choice-btn:hover {
-      background: #f0fdfa;
-      border-color: #0d9488;
-      color: #0f766e;
-      transform: translateY(-1px);
-    }
+
     .store-choice-btn.active {
-      background: #0d9488;
-      border-color: #0f766e;
-      color: #ffffff;
-      box-shadow: 0 4px 12px rgba(13, 148, 136, 0.25);
+      background: #0f172a;
+      color: #fff;
+      border-color: #0f172a;
     }
 
     .store-inner-drawer {
-      background: #ffffff;
-      color: var(--text);
-      border: 2px solid #0d9488;
-      border-radius: 16px;
-      padding: 14px 16px;
+      background: #fff;
+      border: 1px solid #94a3b8;
+      border-radius: 12px;
+      padding: 12px;
       display: flex;
       flex-direction: column;
       gap: 10px;
-      box-shadow: 0 12px 28px rgba(15, 23, 42, 0.08);
     }
 
     .settings-nav {
       display: flex;
-      align-items: center;
-      gap: 8px;
+      gap: 6px;
       flex-wrap: wrap;
-      padding-bottom: 10px;
+      padding-bottom: 8px;
       border-bottom: 1px solid var(--border);
     }
+
     .settings-tab-btn {
-      padding: 8px 14px;
-      border-radius: 12px;
-      border: 1px solid var(--border);
-      background: rgba(255, 255, 255, 0.8);
-      color: var(--text);
-      font-size: 12.5px;
-      font-weight: 700;
-      transition: all 0.15s ease;
-    }
-    .settings-tab-btn:hover {
-      border-color: var(--border-strong);
-      background: #ffffff;
-    }
-    .settings-tab-btn.active {
-      background: var(--door);
-      color: #ffffff;
-      border-color: var(--door);
-      box-shadow: 0 6px 16px rgba(234, 88, 12, 0.25);
-    }
-
-    .store-hero-mark {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 12px;
-      padding: 14px 18px;
-      border-radius: 18px;
-      background: #f8fafc;
-      border: 1px solid #e2e8f0;
+      background: #e2e8f0;
       color: #0f172a;
+      border: 0;
+      border-radius: 8px;
+      padding: 7px 12px;
+      font-size: 12px;
+      font-weight: 700;
     }
 
-    .camera-stage {
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
-    .camera-viewport {
-      width: 100%;
-      max-height: 360px;
-      aspect-ratio: 16 / 9;
-      border-radius: 14px;
+    .settings-tab-btn.active {
       background: #0f172a;
-      border: 1px solid var(--border-strong);
-      object-fit: cover;
-    }
-    .camera-snapshot-img {
-      max-width: 100%;
-      max-height: 220px;
-      border-radius: 12px;
-      border: 1px solid var(--border-strong);
-      object-fit: contain;
-    }
-
-    .door-menu {
-      position: fixed;
-      bottom: 72px;
-      right: 18px;
-      width: 286px;
-      background: var(--glass-strong);
-      backdrop-filter: blur(20px) saturate(160%);
-      border: 1px solid var(--border-strong);
-      border-radius: 18px;
-      padding: 10px;
-      box-shadow: 0 22px 48px rgba(15, 23, 42, 0.2);
-      display: none;
-      flex-direction: column;
-      gap: 4px;
-      z-index: 60;
-    }
-    .door-menu.open { display: flex; }
-
-    .door-divider {
-      height: 1px;
-      background: var(--border);
-      margin: 4px 6px;
-    }
-
-    .door-menu-btn {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      padding: 9px 12px;
-      border-radius: 12px;
-      border: none;
-      background: transparent;
-      color: var(--text);
-      font-size: 12.5px;
-      font-weight: 600;
-      text-align: right;
-      transition: background 0.15s ease, color 0.15s ease, transform 0.12s ease;
-    }
-    .door-menu-btn-main {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-    .door-menu-tag {
-      font-size: 10.5px;
-      font-weight: 700;
-      padding: 2px 7px;
-      border-radius: 999px;
-      background: rgba(15, 23, 42, 0.06);
-      color: var(--muted);
-    }
-    .door-menu-btn:hover {
-      background: var(--accent-soft);
-      color: var(--door);
-      transform: translateX(-2px);
-    }
-
-    .taskbar-wrap {
-      position: fixed;
-      bottom: 10px;
-      left: 14px;
-      right: 14px;
-      z-index: 50;
-      display: flex;
-      justify-content: center;
-      pointer-events: none;
-    }
-    .taskbar {
-      width: 100%;
-      max-width: 1320px;
-      min-height: 52px;
-      background: var(--glass);
-      backdrop-filter: blur(20px) saturate(160%);
-      border: 1px solid var(--border-strong);
-      border-radius: 18px;
-      padding: 6px 12px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      box-shadow: 0 14px 36px rgba(15, 23, 42, 0.14);
-      pointer-events: auto;
-    }
-    .taskbar-left {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex: 1;
-      overflow-x: auto;
-      scrollbar-width: none;
-    }
-    .taskbar-left::-webkit-scrollbar { display: none; }
-
-    .door-btn {
-      width: 38px;
-      height: 36px;
-      border-radius: 12px;
-      border: 1px solid rgba(255, 255, 255, 0.5);
-      background: linear-gradient(145deg, #fb923c, #ea580c 60%, #c2410c);
-      color: #ffffff;
-      display: grid;
-      place-items: center;
-      flex-shrink: 0;
-      box-shadow: 0 6px 16px rgba(234, 88, 12, 0.34), inset 0 1px 1px rgba(255, 255, 255, 0.45);
-      transition: transform 0.15s ease, box-shadow 0.15s ease;
-    }
-    .door-btn:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 8px 20px rgba(234, 88, 12, 0.42);
-    }
-    .door-btn:active { transform: scale(0.95); }
-
-    .dock-chip {
-      height: 32px;
-      padding: 0 12px;
-      border-radius: 11px;
-      border: 1px solid var(--border);
-      background: rgba(255, 255, 255, 0.78);
-      color: var(--text);
-      font-size: 11.5px;
-      font-weight: 600;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      white-space: nowrap;
-      transition: transform 0.14s ease, border-color 0.14s ease, background 0.14s ease;
-    }
-    .dock-chip:hover {
-      background: #ffffff;
-      border-color: var(--border-strong);
-      transform: translateY(-2px);
-    }
-    .dock-chip.active-store {
-      background: linear-gradient(145deg, #0c2230 0%, #194257 100%);
-      border-color: #2dd4bf;
-      color: #ffffff;
-      box-shadow: 0 4px 12px rgba(12, 34, 48, 0.28);
-    }
-
-    .taskbar-right {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      flex-shrink: 0;
-      font-size: 11px;
-    }
-
-    .user-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
-      font-weight: 700;
-      color: var(--text);
-      padding: 4px 10px;
-      border-radius: 999px;
-      border: 1px solid var(--border);
-      background: rgba(255, 255, 255, 0.85);
-      transition: background 0.14s ease, border-color 0.14s ease;
-    }
-    .user-pill:hover {
-      background: #fff7ed;
-      border-color: #fdba74;
-    }
-
-    .user-avatar-mini {
-      width: 22px;
-      height: 22px;
-      border-radius: 50%;
-      object-fit: cover;
-      border: 1.5px solid #ea580c;
-      background: #ffedd5;
-      display: grid;
-      place-items: center;
-      font-size: 11px;
-      font-weight: 800;
-      color: #9a3412;
-      flex-shrink: 0;
+      color: #fff;
     }
 
     .avatar-preview-lg {
-      width: 68px;
-      height: 68px;
+      width: 64px;
+      height: 64px;
       border-radius: 50%;
-      object-fit: cover;
-      border: 2px solid #ea580c;
-      background: #ffedd5;
+      background: #ea580c;
+      color: #fff;
       display: grid;
       place-items: center;
       font-size: 24px;
       font-weight: 800;
-      color: #9a3412;
-      overflow: hidden;
-      flex-shrink: 0;
+      object-fit: cover;
+      border: 2px solid #fff;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.14);
     }
 
-    .clock-box {
-      text-align: left;
-      line-height: 1.25;
-      color: var(--muted);
-      font-weight: 600;
-      padding: 2px 6px;
+    .camera-stage {
+      gap: 12px;
     }
 
-    .grid-2 {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
-      gap: 14px;
-    }
-
-    .card {
-      background: #ffffff;
-      border: 1px solid #e2e8f0;
-      border-radius: 16px;
-      padding: 15px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04);
-    }
-
-    .status-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 5px 10px;
-      border-radius: 999px;
-      font-size: 11.5px;
-      font-weight: 700;
-      background: #f1f5f9;
-      color: var(--text);
-      width: fit-content;
-    }
-    .status-pill.on {
-      background: #dcfce7;
-      color: #166534;
-    }
-    .status-pill.off {
-      background: #fee2e2;
-      color: #991b1b;
-    }
-
-    label {
-      font-size: 12px;
-      font-weight: 600;
-      color: var(--muted);
-      display: flex;
-      flex-direction: column;
-      gap: 5px;
-    }
-
-    input, select, textarea {
-      padding: 9px 12px;
-      border-radius: 10px;
-      border: 1px solid #cbd5e1;
-      font-family: inherit;
-      font-size: 12.5px;
-      background: #ffffff;
-      color: var(--text);
-      transition: border-color 0.15s ease, box-shadow 0.15s ease;
-    }
-    input:focus, select:focus, textarea:focus {
-      outline: none;
-      border-color: #0d9488;
-      box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.15);
-    }
-    input[type="color"] {
-      padding: 3px 6px;
-      height: 38px;
+    .camera-viewport {
       width: 100%;
+      max-height: 360px;
+      background: #0f172a;
+      border-radius: 12px;
+      object-fit: cover;
     }
 
-    .btn {
-      padding: 7px 13px;
+    .camera-snapshot-img {
+      max-width: 280px;
       border-radius: 10px;
-      border: none;
-      background: var(--door);
-      color: #ffffff;
-      font-weight: 700;
-      font-size: 12.5px;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      transition: opacity 0.15s ease, transform 0.12s ease;
+      border: 1px solid var(--border);
     }
-    .btn:hover { opacity: 0.94; transform: translateY(-1px); }
-    .btn.secondary { background: #e2e8f0; color: #0f172a; }
-    .btn.blue { background: #0284c7; color: #ffffff; }
-    .btn.teal { background: #0d9488; color: #ffffff; }
-    .btn.ok { background: #16a34a; color: #ffffff; }
-    .btn.danger { background: #dc2626; color: #ffffff; }
 
     .toast {
       position: fixed;
-      top: 42px;
+      bottom: 64px;
       left: 50%;
-      transform: translateX(-50%);
-      background: rgba(15, 23, 42, 0.94);
-      backdrop-filter: blur(10px);
-      color: #ffffff;
-      padding: 9px 18px;
-      border-radius: 12px;
+      transform: translateX(-50%) translateY(12px);
+      background: rgba(15, 23, 42, 0.92);
+      color: #fff;
+      padding: 8px 16px;
+      border-radius: 999px;
       font-size: 12px;
       font-weight: 700;
-      z-index: 90;
-      display: none;
-      box-shadow: 0 12px 28px rgba(15, 23, 42, 0.25);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s, transform 0.2s;
+      z-index: 95;
     }
-    .toast.show { display: block; }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
   </style>
 </head>
 <body>
-  <div class="toast" id="toast"></div>
-
-  <div class="top-bar">
-    <span class="os-badge"><span class="os-dot"></span> Doors OS Pro</span>
-    <div class="top-status-group">
-      <span id="topDriveBadge">القرص: D:</span>
-      <span id="topNetStatus">الإنترنت: فحص...</span>
-      <span id="topBtStatus">البلوتوث: متوقف</span>
+  <header class="topbar">
+    <div class="top-group">
+      <span class="user-badge">
+        <span id="crownBadgeSlot"></span>
+        <span id="userAvatarSlot"></span>
+        <span id="userDisplayName">Mustafa</span>
+      </span>
+      <span id="topDriveBadge" class="top-pill">القرص: D:</span>
+      <span id="topNetStatus" class="top-pill">الإنترنت: جاري الفحص...</span>
+      <span id="topBtStatus" class="top-pill">البلوتوث: متوقف</span>
     </div>
-  </div>
-
-  <main class="desktop" id="desktop"></main>
-
-  <div class="ctx-menu" id="contextMenu" role="menu"></div>
-
-  <section class="window-modal" id="windowModal">
-    <div class="win-header">
-      <span id="winTitle"></span>
-      <div class="win-controls">
-        <button class="btn secondary" onclick="stepWindowSize(-0.1)" title="تصغير النافذة">-</button>
-        <button class="btn secondary" onclick="stepWindowSize(0.1)" title="تكبير النافذة">+</button>
-        <input type="range" class="size-slider" id="winSizeSlider" min="50" max="100" step="5" value="100" oninput="setWindowScalePercent(this.value)" title="تغيير مساحة العرض" />
-        <span class="size-badge" id="winSizeLabel">100%</span>
-        <button class="btn secondary" onclick="toggleMaximizeWindow()" title="توسيع أو تصغير (Alt+Enter)">⛶</button>
-        <button class="btn secondary" onclick="openApp('settings')" title="الإعدادات (Ctrl+,)" id="winSettingsBtn"></button>
-        <button class="btn danger" onclick="closeWindow()" title="إغلاق (Esc)">✕</button>
-      </div>
+    <div class="top-group">
+      <button type="button" class="top-btn" onclick="openInternetConnectBox()">الشبكة</button>
+      <button type="button" class="top-btn" onclick="openBluetoothConnectBox()">البلوتوث</button>
+      <button type="button" class="top-btn" onclick="refreshSystemView()">تحديث</button>
     </div>
-    <div class="win-content" id="winContent"></div>
-  </section>
+  </header>
 
-  <div class="connect-overlay" id="connectModal" onclick="if(event.target===this)closeConnectModal()">
-    <div class="connect-box">
-      <div class="connect-head">
-        <div class="connect-title-wrap" id="connectModalTitle"></div>
-        <button class="btn danger" onclick="closeConnectModal()" title="إغلاق">✕</button>
-      </div>
-      <div class="connect-body" id="connectModalBody"></div>
-    </div>
-  </div>
+  <main id="desktop" class="desktop" aria-label="سطح المكتب"></main>
 
-  <div class="door-menu" id="doorMenu">
-    <button class="door-menu-btn" onclick="openZozenIframe();toggleDoorMenu()">
-      <span class="door-menu-btn-main"><span id="menuZozenIcon"></span><span>Zozen</span></span>
-      <span class="door-menu-tag">نافذة Edge • Alt+Z</span>
+  <nav id="doorMenu" class="door-menu" aria-label="قائمة النظام">
+    <button type="button" class="door-menu-item" onclick="openZozenIframe();toggleDoorMenu()">
+      <span class="door-menu-left"><span id="menuZozenIcon"></span><span>Zozen</span></span>
+      <span class="ctx-shortcut">Alt+Z</span>
     </button>
-    <button class="door-menu-btn" onclick="openApp('store');toggleDoorMenu()">
-      <span class="door-menu-btn-main"><span id="menuStoreIcon"></span><span>Zozen Store</span></span>
-      <span class="door-menu-tag">Alt+S</span>
+    <button type="button" class="door-menu-item" onclick="openApp('store');toggleDoorMenu()">
+      <span class="door-menu-left"><span id="menuStoreIcon"></span><span>Zozen Store</span></span>
+      <span class="ctx-shortcut">Alt+S</span>
     </button>
-    <button class="door-menu-btn" onclick="openApp('phone');toggleDoorMenu()">
-      <span class="door-menu-btn-main"><span id="menuPhoneIcon"></span><span>NC Phone</span></span>
-      <span class="door-menu-tag">Alt+P</span>
+    <button type="button" class="door-menu-item" onclick="openApp('phone');toggleDoorMenu()">
+      <span class="door-menu-left"><span id="menuPhoneIcon"></span><span>NC Phone</span></span>
+      <span class="ctx-shortcut">Alt+P</span>
     </button>
-    <button class="door-menu-btn" onclick="openApp('camera');toggleDoorMenu()">
-      <span class="door-menu-btn-main"><span id="menuCameraIcon"></span><span>Camera</span></span>
-      <span class="door-menu-tag">Alt+C</span>
+    <button type="button" class="door-menu-item" onclick="openApp('camera');toggleDoorMenu()">
+      <span class="door-menu-left"><span id="menuCameraIcon"></span><span>Camera</span></span>
+      <span class="ctx-shortcut">Alt+C</span>
     </button>
-    <div class="door-divider"></div>
-    <button class="door-menu-btn" onclick="openInternetConnectBox();toggleDoorMenu()">
-      <span class="door-menu-btn-main"><span id="menuInternetIcon"></span><span>الإنترنت</span></span>
-      <span class="door-menu-tag" id="doorMenuNetTag">اتصال</span>
+    <div class="ctx-divider"></div>
+    <button type="button" class="door-menu-item" onclick="openInternetConnectBox();toggleDoorMenu()">
+      <span class="door-menu-left"><span id="menuInternetIcon"></span><span>الإنترنت</span></span>
+      <span id="doorMenuNetTag" class="ctx-shortcut">...</span>
     </button>
-    <button class="door-menu-btn" onclick="openBluetoothConnectBox();toggleDoorMenu()">
-      <span class="door-menu-btn-main"><span id="menuBluetoothIcon"></span><span>البلوتوث</span></span>
-      <span class="door-menu-tag" id="doorMenuBtTag">متوقف</span>
+    <button type="button" class="door-menu-item" onclick="openBluetoothConnectBox();toggleDoorMenu()">
+      <span class="door-menu-left"><span id="menuBluetoothIcon"></span><span>البلوتوث</span></span>
+      <span id="doorMenuBtTag" class="ctx-shortcut">...</span>
     </button>
-    <div class="door-divider"></div>
-    <button class="door-menu-btn" onclick="openDualBootInstaller();toggleDoorMenu()">
-      <span class="door-menu-btn-main"><span id="menuInstallIcon"></span><span>تثبيت النظام واختيار القرص</span></span>
-      <span class="door-menu-tag" id="doorMenuDriveTag">D:</span>
+    <button type="button" class="door-menu-item" onclick="openDualBootInstaller();toggleDoorMenu()">
+      <span class="door-menu-left"><span id="menuInstallIcon"></span><span>تثبيت النظام</span></span>
+      <span id="doorMenuDriveTag" class="ctx-shortcut">D:</span>
     </button>
-    <button class="door-menu-btn" onclick="openApp('settings');toggleDoorMenu()">
-      <span class="door-menu-btn-main"><span id="menuSettingsIcon"></span><span>Settings</span></span>
-      <span class="door-menu-tag">Ctrl+,</span>
+    <button type="button" class="door-menu-item" onclick="openApp('settings');toggleDoorMenu()">
+      <span class="door-menu-left"><span id="menuSettingsIcon"></span><span>Settings</span></span>
+      <span class="ctx-shortcut">Ctrl+,</span>
     </button>
-  </div>
+  </nav>
 
-  <div class="taskbar-wrap">
-    <footer class="taskbar">
-      <div class="taskbar-left">
-        <button class="door-btn" id="doorBtn" onclick="toggleDoorMenu()" aria-label="باب Doors OS البرتقالي (Win)" title="قائمة Doors (Win)">
-          <svg width="20" height="22" viewBox="0 0 28 30" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <defs>
-              <linearGradient id="taskDoorGrad" x1="4" y1="2" x2="24" y2="28" gradientUnits="userSpaceOnUse">
-                <stop offset="0%" stop-color="#fb923c"/>
-                <stop offset="60%" stop-color="#ea580c"/>
-                <stop offset="100%" stop-color="#9a3412"/>
-              </linearGradient>
-            </defs>
-            <rect x="4" y="2" width="20" height="26" rx="2.5" fill="url(#taskDoorGrad)" stroke="#fed7aa" stroke-width="1.6"/>
-            <rect x="7.5" y="5.5" width="5.5" height="8" rx="1" fill="#fdba74" stroke="#ffedd5" stroke-width="0.9"/>
-            <rect x="15" y="5.5" width="5.5" height="8" rx="1" fill="#fdba74" stroke="#ffedd5" stroke-width="0.9"/>
-            <rect x="7.5" y="16" width="13" height="8.5" rx="1.2" fill="#c2410c" stroke="#ffedd5" stroke-width="0.9"/>
-            <circle cx="20.5" cy="15" r="1.5" fill="#ffffff"/>
-            <rect x="19.8" y="15" width="1.4" height="3.2" rx="0.6" fill="#ffedd5"/>
-          </svg>
-        </button>
-        <div id="dockChips" style="display:flex;align-items:center;gap:6px"></div>
-      </div>
+  <div id="contextMenu" class="ctx-menu" role="menu"></div>
 
-      <div class="taskbar-right">
-        <div class="user-pill" onclick="openApp('settings')" id="userPill" title="إعدادات الحساب والصورة الشخصية">
-          <span id="userAvatarSlot"></span>
-          <span id="userDisplayName">Mustafa</span>
-          <span id="crownBadgeSlot"></span>
+  <div id="windowModal" class="modal-backdrop" onclick="if(event.target===this)closeWindow()">
+    <div class="win-box" role="dialog" aria-modal="true">
+      <div class="win-header">
+        <div id="winTitle" class="win-title">نافذة النظام</div>
+        <div class="win-controls">
+          <button type="button" class="top-btn" style="color:#0f172a;background:#e2e8f0" onclick="stepWindowSize(-0.1)" title="تصغير">-</button>
+          <input id="winSizeSlider" type="range" min="50" max="100" step="5" value="100" oninput="setWindowScalePercent(this.value)" style="width:76px" title="حجم النافذة" />
+          <span id="winSizeLabel" style="font-size:11px;font-weight:700;min-width:34px;text-align:center">100%</span>
+          <button type="button" class="top-btn" style="color:#0f172a;background:#e2e8f0" onclick="stepWindowSize(0.1)" title="تكبير">+</button>
+          <button type="button" id="winSettingsBtn" class="top-btn" style="background:#f1f5f9;padding:3px 6px" onclick="openApp('settings')" title="الإعدادات"></button>
+          <button type="button" class="top-btn" style="color:#0f172a;background:#e2e8f0" onclick="toggleMaximizeWindow()" title="ملء النافذة">⛶</button>
+          <button type="button" class="top-btn" style="color:#fff;background:#dc2626" onclick="closeWindow()" title="إغلاق">✕</button>
         </div>
-        <div class="clock-box" id="clockBox"></div>
       </div>
-    </footer>
+      <div id="winContent" class="win-content"></div>
+    </div>
   </div>
+
+  <div id="connectModal" class="modal-backdrop" onclick="if(event.target===this)closeConnectModal()">
+    <div class="connect-box" role="dialog" aria-modal="true">
+      <div class="connect-header">
+        <div id="connectModalTitle" style="display:flex;align-items:center;gap:8px"></div>
+        <button type="button" class="top-btn" style="color:#0f172a;background:#e2e8f0" onclick="closeConnectModal()">✕</button>
+      </div>
+      <div id="connectModalBody" class="connect-body"></div>
+    </div>
+  </div>
+
+  <footer class="dock">
+    <button type="button" id="doorBtn" class="door-btn" onclick="toggleDoorMenu()">
+      <span>⊞</span>
+      <span>Doors</span>
+    </button>
+    <div id="dockChips" class="dock-chips"></div>
+    <div id="clockBox" class="clock-box"></div>
+  </footer>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
   <script>
-    const SUPABASE_REST_URL = "https://lzvtnfdgynwczrkwlwhf.supabase.co/rest/v1";
-    const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imx6dnRuZmRneW53Y3pya3dsd2hmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODkxNDIxMTEsImV4cCI6MjEwNDcxODExMX0.w2hNlJ4SszyMBkUVjr1qiWNTTPxHMHkM9YOFtVP-pVI";
-
     const ZOZEN_URL = "https://zozen.vercel.app";
-    let activeSettingsTab = "colors";
-    let activeConnectBoxMode = null;
-    let netLatencyText = "غير مقاس";
-    let isScanningNet = false;
-    let isScanningBt = false;
-    let storeFilterMode = "all";
-    let storeInnerBox = null;
-    let blockedDuplicateAttempts = [];
-    let storeSearchQuery = "";
-    let quickUploadOpen = false;
-    let desktopSortMode = "default";
-    let contextTargetItem = null;
-    let cameraStreamRef = null;
-    let lastCapturedPhotoUrl = "";
-    const PROTECTED_APP_KEYS = new Set(["zozen", "store", "phone", "camera"]);
+    const SUPABASE_REST_URL = "https://example.supabase.co/rest/v1";
+    const SUPABASE_ANON_KEY = "YOUR_SUPABASE_ANON_KEY";
+    const PROTECTED_APP_KEYS = new Set(["camera", "phone", "calls", "store", "zozen"]);
 
     const SEMANTIC_SYNONYMS = {
-      "رياضيات": ["حسابات", "معادلات", "بياني", "math", "calculator", "graph", "wolfram", "desmos"],
-      "حسابات": ["رياضيات", "ارقام", "معادلات", "math", "calculate", "wolframalpha"],
-      "رسم": ["مخططات", "تصميم", "لوحة", "draw", "sketch", "excalidraw", "figma", "canva"],
-      "مخططات": ["رسم", "تخطيط", "ملاحظات", "diagram", "flowchart", "excalidraw"],
-      "فضاء": ["نظام شمسي", "كواكب", "فلك", "nasa", "solar", "space", "eyes"],
-      "تعلم": ["دروس", "شرح", "تعليم", "اكاديمية", "learn", "course", "khanacademy", "docs"],
-      "برمجة": ["كود", "تطوير", "ويب", "javascript", "html", "css", "github", "mdn", "code", "node", "supabase"],
-      "ملاحظات": ["بحث", "تلخيص", "مصادر", "مكتبة", "notes", "notebooklm", "archive", "bookmarks"],
-      "العاب": ["لعب", "ذكاء", "شطرنج", "game", "games", "poki", "crazygames", "chess", "2048"],
-      "بريد": ["رسائل", "ايميل", "mail", "gmail", "يوتيوب", "فيديو", "youtube"]
+      math: ["رياضيات", "حساب", "معادلات", "بياني", "هندسة", "calculator", "graph"],
+      draw: ["رسم", "تصميم", "لوحة", "فن", "canvas", "paint", "sketch"],
+      chart: ["مخططات", "رسوم بيانية", "إحصاء", "بيانات", "diagram"],
+      space: ["فضاء", "فلك", "نجوم", "كواكب", "astronomy", "nasa"],
+      code: ["برمجة", "كود", "تطوير", "مطور", "programming", "developer"],
+      games: ["ألعاب", "لعب", "ترفيه", "game", "play"]
     };
+
+    let desktopSortMode = "default";
+    let contextTargetItem = null;
+    let activeConnectBoxMode = null;
+    let isScanningNet = false;
+    let netLatencyText = "قيد الفحص";
+    let isScanningBt = false;
+    let cameraStreamRef = null;
+    let lastCapturedPhotoUrl = "";
+    let storeInnerBox = null;
+    let quickUploadOpen = false;
+    let blockedDuplicateAttempts = [];
+    let storeSearchQuery = "";
+    let storeFilterMode = "all";
+    let activeSettingsTab = "colors";
 
     function tokenizeSemantic(text) {
       return String(text || "")
         .toLowerCase()
-        .replace(/[^\p{L}\p{N}\s./:-]+/gu, " ")
-        .split(/[\s./:_-]+/)
-        .filter(w => w.length >= 2);
+        .replace(/[^\p{L}\p{N}\s]+/gu, " ")
+        .split(/\s+/)
+        .map(t => t.trim())
+        .filter(t => t.length > 1);
     }
 
     function expandWithSemantics(tokens) {
       const expanded = new Map();
       const addWeight = (term, weight) => {
-        expanded.set(term, (expanded.get(term) || 0) + weight);
+        if (!term) return;
+        expanded.set(term, Math.max(expanded.get(term) || 0, weight));
       };
 
       for (const tok of tokens) {
@@ -1901,7 +1733,7 @@
       `;
 
       menu.classList.add("open");
-      const menuW = 256;
+      const menuW = 268;
       const menuH = menu.offsetHeight || 280;
       const safeX = Math.max(8, Math.min(x, window.innerWidth - menuW - 8));
       const safeY = Math.max(38, Math.min(y, window.innerHeight - menuH - 68));
