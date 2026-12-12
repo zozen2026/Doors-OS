@@ -217,6 +217,11 @@
       border-color: #0369a1;
     }
 
+    .desk-icon-box.studio-app-box {
+      background: linear-gradient(145deg, #a855f7, #7e22ce);
+      border-color: #6b21a8;
+    }
+
     .desk-icon-box.arena-app-box {
       background: linear-gradient(145deg, #10b981, #047857);
       border-color: #065f46;
@@ -330,7 +335,7 @@
       position: fixed;
       bottom: 58px;
       right: 12px;
-      width: 262px;
+      width: 268px;
       background: #fff;
       border: 1px solid var(--border);
       border-radius: 14px;
@@ -818,6 +823,176 @@
       border: 1px solid var(--border);
     }
 
+    .cam-controls-bar {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      flex-wrap: wrap;
+      padding: 8px 0;
+    }
+
+    .cam-white-circle-btn {
+      width: 58px;
+      height: 58px;
+      border-radius: 50%;
+      background: #ffffff;
+      border: 4px solid #cbd5e1;
+      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.22);
+      display: grid;
+      place-items: center;
+      transition: transform 0.12s, border-color 0.15s, background 0.15s;
+    }
+
+    .cam-white-circle-btn:hover {
+      transform: scale(1.05);
+      border-color: #0284c7;
+    }
+
+    .cam-white-circle-btn.recording {
+      border-color: #dc2626;
+      background: #fef2f2;
+    }
+
+    .cam-pause-bars-btn {
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      background: #ffffff;
+      border: 3px solid #0f172a;
+      box-shadow: 0 6px 16px rgba(15, 23, 42, 0.18);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      transition: transform 0.12s, background 0.15s, border-color 0.15s;
+    }
+
+    .cam-pause-bars-btn:hover {
+      transform: scale(1.05);
+    }
+
+    .cam-pause-bars-btn.paused {
+      background: #fef3c7;
+      border-color: #d97706;
+    }
+
+    .pause-bar-line {
+      width: 4px;
+      height: 18px;
+      border-radius: 2px;
+      background: #0f172a;
+      display: inline-block;
+    }
+
+    .studio-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 12px;
+    }
+
+    .studio-media-card {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.05);
+    }
+
+    .studio-media-thumb {
+      width: 100%;
+      height: 145px;
+      border-radius: 8px;
+      object-fit: cover;
+      background: #0f172a;
+    }
+
+    /* باب الدخول ونموذج الحساب الأبيض ذو الحواف الدائرية */
+    .entry-door-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 120;
+      background: radial-gradient(circle at 20% 20%, #0f172a 0%, #1e293b 65%, #020617 100%);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      overflow: hidden;
+    }
+
+    .entry-door-overlay.open {
+      display: flex;
+    }
+
+    .door-leaf-stage {
+      position: relative;
+      width: min(440px, 94vw);
+      min-height: 430px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .door-panel-card {
+      position: absolute;
+      inset: 0;
+      border-radius: 28px;
+      background: linear-gradient(155deg, #ffffff 0%, #f1f5f9 100%);
+      border: 2px solid rgba(255, 255, 255, 0.7);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      padding: 24px;
+      text-align: center;
+      transition: transform 0.75s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.55s ease;
+      z-index: 3;
+    }
+
+    .entry-door-overlay.door-opened .door-panel-card {
+      transform: perspective(900px) rotateY(-105deg) translateX(-45px);
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .door-knob-btn {
+      width: 68px;
+      height: 68px;
+      border-radius: 50%;
+      border: 0;
+      background: linear-gradient(135deg, #ea580c, #c2410c);
+      color: #fff;
+      font-size: 24px;
+      font-weight: 800;
+      box-shadow: 0 10px 24px rgba(234, 88, 12, 0.4);
+    }
+
+    .auth-rounded-card {
+      width: 100%;
+      background: #ffffff;
+      border-radius: 26px;
+      padding: 22px 20px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.38);
+      border: 1px solid rgba(15, 23, 42, 0.08);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      opacity: 0;
+      transform: scale(0.95);
+      transition: opacity 0.45s ease 0.25s, transform 0.45s ease 0.25s;
+      z-index: 2;
+    }
+
+    .entry-door-overlay.door-opened .auth-rounded-card {
+      opacity: 1;
+      transform: scale(1);
+    }
+
     .arena-toolbar {
       display: flex;
       align-items: center;
@@ -936,7 +1111,7 @@
       opacity: 0;
       pointer-events: none;
       transition: opacity 0.2s, transform 0.2s;
-      z-index: 95;
+      z-index: 140;
     }
 
     .toast.show {
@@ -946,6 +1121,48 @@
   </style>
 </head>
 <body>
+  <!-- باب الدخول ونموذج إنشاء الحساب / تسجيل الدخول -->
+  <div id="entryDoorOverlay" class="entry-door-overlay" aria-modal="true" role="dialog">
+    <div class="door-leaf-stage">
+      <div class="door-panel-card">
+        <div style="font-size:13px;font-weight:800;color:#ea580c">DOORS OS PRO</div>
+        <div style="font-size:20px;font-weight:800;color:#0f172a">باب الدخول إلى النظام</div>
+        <div style="font-size:12px;color:#475569;line-height:1.6">
+          اضغط لفتح الباب والانتقال إلى نافذة إنشاء الحساب أو تسجيل الدخول عبر جدول <code>accounts</code>.
+        </div>
+        <button type="button" class="door-knob-btn" onclick="openEntryDoor()">🚪</button>
+        <button type="button" class="btn" onclick="openEntryDoor()">فتح الباب</button>
+      </div>
+
+      <div class="auth-rounded-card">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+          <div>
+            <div style="font-size:16px;font-weight:800;color:#0f172a">حساب Doors OS</div>
+            <div style="font-size:11.5px;color:#64748b">إنشاء حساب جديد أو تسجيل دخول بحفظ دائم للجلسة</div>
+          </div>
+          <span class="status-pill on">Supabase accounts</span>
+        </div>
+
+        <label>اسم المستخدم
+          <input type="text" id="doorAuthUsername" placeholder="مثال: Mustafa" autocomplete="username" />
+        </label>
+        <label>البريد الإلكتروني أو رقم الهاتف
+          <input type="text" id="doorAuthIdentifier" placeholder="name@example.com أو +964..." autocomplete="email" />
+        </label>
+        <label>كلمة المرور
+          <input type="password" id="doorAuthPassword" placeholder="••••••••" autocomplete="current-password" />
+        </label>
+
+        <div id="doorAuthFeedback" style="font-size:11.5px;color:#0284c7;min-height:16px;font-weight:700"></div>
+
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button type="button" class="btn ok" style="flex:1" onclick="handleDoorSignUp()">إنشاء حساب</button>
+          <button type="button" class="btn blue" style="flex:1" onclick="handleDoorLogin()">تسجيل دخول</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <header class="topbar">
     <div class="top-group">
       <span class="user-badge">
@@ -958,6 +1175,7 @@
       <span id="topBtStatus" class="top-pill">البلوتوث: متوقف</span>
     </div>
     <div class="top-group">
+      <button type="button" class="top-btn" onclick="openApp('studio')">الاستوديو</button>
       <button type="button" class="top-btn" onclick="openApp('terminal')">Terminal</button>
       <button type="button" class="top-btn" onclick="openInternetConnectBox()">الشبكة</button>
       <button type="button" class="top-btn" onclick="openBluetoothConnectBox()">البلوتوث</button>
@@ -979,6 +1197,10 @@
     <button type="button" class="door-menu-item" onclick="openApp('store');toggleDoorMenu()">
       <span class="door-menu-left"><span id="menuStoreIcon"></span><span>Zozen Store</span></span>
       <span class="ctx-shortcut">Alt+S</span>
+    </button>
+    <button type="button" class="door-menu-item" onclick="openApp('studio');toggleDoorMenu()">
+      <span class="door-menu-left"><span id="menuStudioIcon"></span><span>الاستوديو</span></span>
+      <span class="ctx-shortcut">Alt+V</span>
     </button>
     <button type="button" class="door-menu-item" onclick="openApp('terminal');toggleDoorMenu()">
       <span class="door-menu-left"><span id="menuTerminalIcon"></span><span>وحدة الطرفية (Terminal)</span></span>
@@ -1057,9 +1279,11 @@
     const SUPABASE_REST_URL = "https://lzvtnfdgynwczrkwlwhf.supabase.co/rest/v1";
     const SUPABASE_WS_URL = "wss://lzvtnfdgynwczrkwlwhf.supabase.co/realtime/v1/websocket";
     const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imx6dnRuZmRneW53Y3pya3dsd2hmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODkxNDIxMTEsImV4cCI6MjEwNDcxODExMX0.w2hNlJ4SszyMBkUVjr1qiWNTTPxHMHkM9YOFtVP-pVI";
-    const STORAGE_KEY = "zozen_os_state_v17";
+    const STORAGE_KEY = "zozen_os_state_v18";
     const LOCAL_DOWNLOADS_KEY = "zozen_downloaded_sites_v1";
-    const PROTECTED_APP_KEYS = new Set(["arena", "camera", "phone", "calls", "store", "zozen", "terminal"]);
+    const SESSION_STORAGE_KEY = "doors_os_active_session_v1";
+    const STUDIO_MEDIA_KEY = "doors_os_studio_media_v1";
+    const PROTECTED_APP_KEYS = new Set(["arena", "camera", "studio", "phone", "calls", "store", "zozen", "terminal"]);
 
     const POPULAR_BUNDLED_APPS = [
       {
@@ -1217,10 +1441,9 @@
     const DEFAULT_MOBILE_FOLDERS = [
       {
         id: "folder-youtube-suite",
-        name: "YouTube",
+        name: "Google",
         kind: "apps",
         appUrls: [
-          "https://www.youtube.com",
           "https://www.google.com",
           "https://maps.google.com",
           "https://gemini.google.com",
@@ -1267,7 +1490,12 @@
     let netLatencyText = "قيد الفحص";
     let isScanningBt = false;
     let cameraStreamRef = null;
+    let mediaRecorderRef = null;
+    let recordedVideoChunks = [];
+    let isRecordingVideo = false;
+    let isVideoPaused = false;
     let lastCapturedPhotoUrl = "";
+    let studioMediaList = [];
     let storeInnerBox = null;
     let quickUploadOpen = false;
     let blockedDuplicateAttempts = [];
@@ -1277,10 +1505,9 @@
     let activeFolderModalId = null;
     let activeFileEditorId = null;
     let terminalHistory = [
-      { type: "out", text: "Doors OS Pro Terminal [v17.0] — Type 'help' to list commands." }
+      { type: "out", text: "Doors OS Pro Terminal [v18.0] — Type 'help' to list commands." }
     ];
 
-    // Drag & Drop state on Desktop
     let dragState = null;
 
     const ARENA_CLIENT_ID = "client_" + Math.random().toString(36).slice(2, 10);
@@ -1400,6 +1627,16 @@
           <path d="M11 9L13 6H19L21 9" stroke="#ffffff" stroke-width="1.8" stroke-linejoin="round"/>
           <circle cx="16" cy="17.5" r="5" fill="#0284c7" stroke="#e0f2fe" stroke-width="1.4"/>
           <circle cx="23.5" cy="13" r="1.3" fill="#0284c7"/>
+        </svg>
+      `;
+    }
+
+    function getStudioIconSvg(size = 28) {
+      return `
+        <svg width="${size}" height="${size}" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect x="3" y="5" width="26" height="22" rx="6" fill="#ffffff" stroke="#6b21a8" stroke-width="1.6"/>
+          <circle cx="11.5" cy="12.5" r="2.5" fill="#a855f7"/>
+          <path d="M6 22L12.5 15.5L17.5 20.5L21.5 16.5L26 22H6Z" fill="#7e22ce"/>
         </svg>
       `;
     }
@@ -1534,6 +1771,7 @@
       { id: "d-15", title: "تثبيت النظام واختيار القرص", appKey: "install", iconType: "doors_install", onDesktop: true },
       { id: "d-25", title: "Zozen Arena", appKey: "arena", iconType: "arena_app", protectedApp: true, onDesktop: true },
       { id: "d-22", title: "Camera", appKey: "camera", iconType: "camera_app", protectedApp: true, onDesktop: true },
+      { id: "d-29", title: "الاستوديو", appKey: "studio", iconType: "studio_app", protectedApp: true, onDesktop: true },
       { id: "d-6", title: "NC Phone", appKey: "phone", iconType: "nc_phone", protectedApp: true, onDesktop: true },
       { id: "d-9", title: "Zozen Store", appKey: "store", iconType: "zozen_store", protectedApp: true, onDesktop: true },
       { id: "d-11", title: "Zozen", url: ZOZEN_URL, description: "منصة ذكاء ومساعد وتطبيقات", viewMode: "edge", iconType: "zozen_bolt", isPaid: false, price: 0, onDesktop: true, owner: "Zozen", ownerCard: "4532 •••• •••• 8819", protectedApp: true },
@@ -1556,8 +1794,10 @@
 
     const DEFAULT_STATE = {
       account: {
-        hasAccount: true,
+        hasAccount: false,
+        sessionActive: false,
         username: "Mustafa",
+        identifier: "",
         email: "",
         password: "",
         phone: "",
@@ -1609,6 +1849,297 @@
       },
       callLogs: []
     };
+
+    // ==================== إدارة الجلسة وحسابات Supabase (accounts) ====================
+    function readPersistedSession() {
+      try {
+        const raw = localStorage.getItem(SESSION_STORAGE_KEY) || sessionStorage.getItem(SESSION_STORAGE_KEY);
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        if (parsed && parsed.loggedIn && parsed.username) {
+          return parsed;
+        }
+        return null;
+      } catch {
+        return null;
+      }
+    }
+
+    function writePersistedSession(sessionObj) {
+      try {
+        const serialized = JSON.stringify(sessionObj);
+        localStorage.setItem(SESSION_STORAGE_KEY, serialized);
+        sessionStorage.setItem(SESSION_STORAGE_KEY, serialized);
+      } catch {}
+    }
+
+    function activateAccountSession(accountData) {
+      const cleanName = String(accountData.username || "").trim() || "Mustafa";
+      const cleanIdentifier = String(accountData.identifier || accountData.email || "").trim();
+      const cleanPassword = String(accountData.password || "");
+
+      state.account = {
+        ...state.account,
+        hasAccount: true,
+        sessionActive: true,
+        username: cleanName,
+        identifier: cleanIdentifier,
+        email: cleanIdentifier.includes("@") ? cleanIdentifier : (state.account.email || ""),
+        password: cleanPassword || state.account.password || "",
+        avatarUrl: accountData.avatarUrl || state.account.avatarUrl || ""
+      };
+
+      const sessionPayload = {
+        loggedIn: true,
+        username: cleanName,
+        identifier: cleanIdentifier,
+        avatarUrl: state.account.avatarUrl || "",
+        savedAt: Date.now()
+      };
+      writePersistedSession(sessionPayload);
+      saveState();
+
+      const overlay = document.getElementById("entryDoorOverlay");
+      if (overlay) {
+        overlay.classList.remove("open");
+        overlay.classList.remove("door-opened");
+      }
+      showToast(`مرحباً بك ${cleanName} — تم حفظ الجلسة بنجاح`);
+    }
+
+    function openEntryDoor() {
+      const overlay = document.getElementById("entryDoorOverlay");
+      if (overlay) {
+        overlay.classList.add("door-opened");
+        setTimeout(() => {
+          document.getElementById("doorAuthUsername")?.focus();
+        }, 320);
+      }
+    }
+
+    function showEntryDoorIfNeeded() {
+      const persisted = readPersistedSession();
+      if (persisted && persisted.loggedIn) {
+        state.account.hasAccount = true;
+        state.account.sessionActive = true;
+        if (persisted.username) state.account.username = persisted.username;
+        if (persisted.identifier) state.account.identifier = persisted.identifier;
+        if (persisted.avatarUrl) state.account.avatarUrl = persisted.avatarUrl;
+        const overlay = document.getElementById("entryDoorOverlay");
+        if (overlay) overlay.classList.remove("open");
+        return;
+      }
+
+      if (state.account?.sessionActive && state.account?.hasAccount) {
+        writePersistedSession({
+          loggedIn: true,
+          username: state.account.username || "Mustafa",
+          identifier: state.account.identifier || state.account.email || "",
+          avatarUrl: state.account.avatarUrl || "",
+          savedAt: Date.now()
+        });
+        const overlay = document.getElementById("entryDoorOverlay");
+        if (overlay) overlay.classList.remove("open");
+        return;
+      }
+
+      const overlay = document.getElementById("entryDoorOverlay");
+      if (overlay) {
+        overlay.classList.remove("door-opened");
+        overlay.classList.add("open");
+      }
+    }
+
+    async function fetchSupabaseAccount(identifier, username) {
+      const cleanId = encodeURIComponent(String(identifier || "").trim());
+      const cleanUser = encodeURIComponent(String(username || "").trim());
+      const filterQuery = cleanId
+        ? `or=(email.eq.${cleanId},username.eq.${cleanUser})`
+        : `username.eq.${cleanUser}`;
+
+      const res = await fetch(`${SUPABASE_REST_URL}/accounts?${filterQuery}&select=*&limit=1`, {
+        headers: {
+          "apikey": SUPABASE_ANON_KEY,
+          "Authorization": `Bearer ${SUPABASE_ANON_KEY}`
+        }
+      });
+      if (!res.ok) {
+        throw new Error(`accounts query failed: ${res.status}`);
+      }
+      const rows = await res.json();
+      return Array.isArray(rows) && rows.length ? rows[0] : null;
+    }
+
+    async function insertSupabaseAccount(payload) {
+      const res = await fetch(`${SUPABASE_REST_URL}/accounts`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "apikey": SUPABASE_ANON_KEY,
+          "Authorization": `Bearer ${SUPABASE_ANON_KEY}`,
+          "Prefer": "return=representation"
+        },
+        body: JSON.stringify(payload)
+      });
+      if (!res.ok) {
+        const errTxt = await res.text().catch(() => "");
+        throw new Error(`accounts insert failed: ${res.status} ${errTxt}`);
+      }
+      const rows = await res.json();
+      return Array.isArray(rows) && rows.length ? rows[0] : payload;
+    }
+
+    async function handleDoorSignUp() {
+      const username = (document.getElementById("doorAuthUsername")?.value || "").trim();
+      const identifier = (document.getElementById("doorAuthIdentifier")?.value || "").trim();
+      const password = (document.getElementById("doorAuthPassword")?.value || "").trim();
+      const feedback = document.getElementById("doorAuthFeedback");
+
+      if (!username || !password) {
+        if (feedback) feedback.textContent = "أدخل اسم المستخدم وكلمة المرور لإنشاء الحساب.";
+        return;
+      }
+
+      if (feedback) feedback.textContent = "جاري إنشاء الحساب وحفظه في جدول accounts...";
+
+      const accountRecord = {
+        username,
+        email: identifier || `${username.toLowerCase().replace(/\s+/g, "_")}@doors.local`,
+        password
+      };
+
+      try {
+        const existing = await fetchSupabaseAccount(accountRecord.email, username);
+        if (existing) {
+          if (feedback) feedback.textContent = "الحساب موجود مسبقاً في جدول accounts — تم تسجيل الدخول وحفظ الجلسة.";
+          activateAccountSession({
+            username: existing.username || username,
+            identifier: existing.email || accountRecord.email,
+            password
+          });
+          return;
+        }
+        await insertSupabaseAccount(accountRecord);
+        if (feedback) feedback.textContent = "تم إنشاء الحساب في جدول accounts وحفظ الجلسة.";
+        activateAccountSession({
+          username,
+          identifier: accountRecord.email,
+          password
+        });
+      } catch {
+        // حفظ محلي للجلسة في حال عدم توفر اتصال أو صلاحية جدول accounts
+        if (feedback) feedback.textContent = "تم حفظ الحساب والجلسة محلياً بنجاح.";
+        activateAccountSession({
+          username,
+          identifier: accountRecord.email,
+          password
+        });
+      }
+    }
+
+    async function handleDoorLogin() {
+      const username = (document.getElementById("doorAuthUsername")?.value || "").trim();
+      const identifier = (document.getElementById("doorAuthIdentifier")?.value || "").trim();
+      const password = (document.getElementById("doorAuthPassword")?.value || "").trim();
+      const feedback = document.getElementById("doorAuthFeedback");
+
+      if (!username && !identifier) {
+        if (feedback) feedback.textContent = "أدخل اسم المستخدم أو البريد الإلكتروني لتسجيل الدخول.";
+        return;
+      }
+
+      if (feedback) feedback.textContent = "جاري فحص الحساب في جدول accounts...";
+
+      try {
+        const found = await fetchSupabaseAccount(identifier, username);
+        if (found) {
+          if (password && found.password && String(found.password) !== password) {
+            if (feedback) feedback.textContent = "كلمة المرور غير مطابقة للحساب في جدول accounts.";
+            return;
+          }
+          activateAccountSession({
+            username: found.username || username || identifier,
+            identifier: found.email || identifier,
+            password: password || found.password || ""
+          });
+          return;
+        }
+      } catch {}
+
+      activateAccountSession({
+        username: username || identifier,
+        identifier: identifier || username,
+        password
+      });
+    }
+
+    // ==================== تخزين وسائط الاستوديو ====================
+    function loadStudioMedia() {
+      try {
+        const raw = localStorage.getItem(STUDIO_MEDIA_KEY);
+        if (!raw) return [];
+        const parsed = JSON.parse(raw);
+        return Array.isArray(parsed) ? parsed : [];
+      } catch {
+        return [];
+      }
+    }
+
+    function saveStudioMedia() {
+      try {
+        localStorage.setItem(STUDIO_MEDIA_KEY, JSON.stringify(studioMediaList));
+      } catch {}
+    }
+
+    function addMediaToStudio({ type, title, dataUrl }) {
+      if (!dataUrl) return;
+      const entry = {
+        id: "media_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 5),
+        type: type === "video" ? "video" : "photo",
+        title: title || (type === "video" ? "فيديو الكاميرا" : "صورة الكاميرا"),
+        dataUrl,
+        createdAt: new Date().toLocaleString("ar-IQ")
+      };
+      studioMediaList.unshift(entry);
+      saveStudioMedia();
+      return entry;
+    }
+
+    function deleteStudioMedia(mediaId) {
+      studioMediaList = studioMediaList.filter(m => m.id !== mediaId);
+      saveStudioMedia();
+      renderStudioApp();
+      showToast("تم حذف العنصر من الاستوديو");
+    }
+
+    function playCameraShutterSound(kind = "photo") {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        const ctx = new AudioCtx();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        if (kind === "video_start") {
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(520, ctx.currentTime);
+          osc.frequency.setValueAtTime(780, ctx.currentTime + 0.08);
+        } else if (kind === "video_stop") {
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(740, ctx.currentTime);
+          osc.frequency.setValueAtTime(460, ctx.currentTime + 0.08);
+        } else {
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(880, ctx.currentTime);
+        }
+        gain.gain.setValueAtTime(0.14, ctx.currentTime);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.18);
+        setTimeout(() => {
+          try { ctx.close(); } catch {}
+        }, 320);
+      } catch {}
+    }
 
     function normalizeUrl(raw) {
       const t = String(raw || "").trim();
@@ -1687,6 +2218,8 @@
         title === "phone" ||
         title === "nc phone" ||
         title === "camera" ||
+        title === "الاستوديو" ||
+        title === "studio" ||
         title === "terminal" ||
         url.includes("zozen.vercel.app")
       );
@@ -1740,18 +2273,22 @@
           if (!Array.isArray(f.appUrls)) f.appUrls = [];
         });
         const ytFolder = s.folders.find(f => f.id === "folder-youtube-suite");
+        const ytKey = canonicalUrlKey("https://www.youtube.com");
+        const metaKeys = new Set([
+          canonicalUrlKey("https://www.facebook.com"),
+          canonicalUrlKey("https://www.instagram.com"),
+          canonicalUrlKey("https://web.whatsapp.com")
+        ]);
         if (ytFolder) {
-          if (!String(ytFolder.name || "").trim()) ytFolder.name = "YouTube";
-          const currentUrls = new Set((ytFolder.appUrls || []).map(canonicalUrlKey));
-          const metaKeys = new Set([
-            canonicalUrlKey("https://www.facebook.com"),
-            canonicalUrlKey("https://www.instagram.com"),
-            canonicalUrlKey("https://web.whatsapp.com")
-          ]);
-          ytFolder.appUrls = (ytFolder.appUrls || []).filter(u => !metaKeys.has(canonicalUrlKey(u)));
+          ytFolder.name = "Google";
+          ytFolder.appUrls = (ytFolder.appUrls || []).filter(u => {
+            const k = canonicalUrlKey(u);
+            return k !== ytKey && !metaKeys.has(k);
+          });
+          const currentUrls = new Set(ytFolder.appUrls.map(canonicalUrlKey));
           DEFAULT_MOBILE_FOLDERS[0].appUrls.forEach(u => {
             const k = canonicalUrlKey(u);
-            if (!currentUrls.has(k) && !metaKeys.has(k)) {
+            if (!currentUrls.has(k) && k !== ytKey && !metaKeys.has(k)) {
               ytFolder.appUrls.push(u);
               currentUrls.add(k);
             }
@@ -2020,15 +2557,23 @@
 
     function loadState() {
       try {
-        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem("zozen_os_state_v16") || localStorage.getItem("zozen_os_state_v15") || localStorage.getItem("zozen_os_state_v14") || localStorage.getItem("zozen_os_state_v13") || localStorage.getItem("zozen_os_state_v12") || localStorage.getItem("zozen_os_state_v11") || localStorage.getItem("zozen_os_state_v10");
+        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem("zozen_os_state_v17") || localStorage.getItem("zozen_os_state_v16") || localStorage.getItem("zozen_os_state_v15") || localStorage.getItem("zozen_os_state_v14") || localStorage.getItem("zozen_os_state_v13") || localStorage.getItem("zozen_os_state_v12") || localStorage.getItem("zozen_os_state_v11") || localStorage.getItem("zozen_os_state_v10");
         const base = cloneDefault();
         const savedDownloads = readPersistedDownloadedSites();
+        const savedSession = readPersistedSession();
 
         if (!raw) {
           base.store.links = [
             ...base.store.links,
             ...savedDownloads.filter(d => !isProtectedApp(d))
           ];
+          if (savedSession && savedSession.loggedIn) {
+            base.account.hasAccount = true;
+            base.account.sessionActive = true;
+            base.account.username = savedSession.username || base.account.username;
+            base.account.identifier = savedSession.identifier || "";
+            base.account.avatarUrl = savedSession.avatarUrl || "";
+          }
           enforceProtectedApps(base);
           return base;
         }
@@ -2052,10 +2597,19 @@
           });
         });
 
+        const mergedAccount = { ...base.account, ...(parsed.account || {}) };
+        if (savedSession && savedSession.loggedIn) {
+          mergedAccount.hasAccount = true;
+          mergedAccount.sessionActive = true;
+          if (savedSession.username) mergedAccount.username = savedSession.username;
+          if (savedSession.identifier) mergedAccount.identifier = savedSession.identifier;
+          if (savedSession.avatarUrl) mergedAccount.avatarUrl = savedSession.avatarUrl;
+        }
+
         const nextState = {
           ...base,
           ...parsed,
-          account: { ...base.account, ...(parsed.account || {}) },
+          account: mergedAccount,
           settings: {
             ...base.settings,
             ...(parsed.settings || {}),
@@ -2117,6 +2671,7 @@
     }
 
     let state = loadState();
+    studioMediaList = loadStudioMedia();
     let currentWinScale = 1;
 
     function escapeHtml(s) {
@@ -2252,6 +2807,9 @@
 
       const menuStore = document.getElementById("menuStoreIcon");
       if (menuStore) menuStore.innerHTML = getStoreLogoSvg(22);
+
+      const menuStudio = document.getElementById("menuStudioIcon");
+      if (menuStudio) menuStudio.innerHTML = `<span style="width:22px;height:22px;border-radius:7px;background:linear-gradient(145deg,#a855f7,#7e22ce);display:grid;place-items:center">${getStudioIconSvg(16)}</span>`;
 
       const menuTerminal = document.getElementById("menuTerminalIcon");
       if (menuTerminal) menuTerminal.innerHTML = getTerminalIconSvg(22);
@@ -2652,7 +3210,6 @@
         btn.style.left = `${nextX}px`;
         btn.style.top = `${nextY}px`;
 
-        // Check drop target over other desktop icons
         const allBtns = Array.from(desktopEl.querySelectorAll(".desk-item"));
         let foundTarget = null;
         let foundBtn = null;
@@ -2757,6 +3314,10 @@
             box.classList.add("arena-app-box");
             box.innerHTML = getArenaIconSvg(34);
             btn.onclick = () => openApp("arena");
+          } else if (item.iconType === "studio_app") {
+            box.classList.add("studio-app-box");
+            box.innerHTML = getStudioIconSvg(34);
+            btn.onclick = () => openApp("studio");
           } else if (item.iconType === "terminal_app") {
             box.style.background = "#0f172a";
             box.innerHTML = getTerminalIconSvg(28);
@@ -2804,7 +3365,6 @@
       });
     }
 
-    // External OS file drop onto Desktop
     (function setupExternalDesktopDrop() {
       const desktopEl = document.getElementById("desktop");
       if (!desktopEl) return;
@@ -2966,6 +3526,10 @@
           <span class="ctx-shortcut">${desktopSortMode === "default" ? "✓" : "1-N"}</span>
         </button>
         <div class="ctx-divider"></div>
+        <button type="button" class="ctx-btn" onclick="openApp('studio');closeContextMenu()">
+          <span class="ctx-label-wrap"><span class="ctx-sign">🎬</span><span>الاستوديو</span></span>
+          <span class="ctx-shortcut">Alt+V</span>
+        </button>
         <button type="button" class="ctx-btn" onclick="openApp('terminal');closeContextMenu()">
           <span class="ctx-label-wrap"><span class="ctx-sign">>_</span><span>وحدة الطرفية (Terminal)</span></span>
           <span class="ctx-shortcut">Alt+T</span>
@@ -3116,6 +3680,9 @@
         } else if (k === "c") {
           e.preventDefault();
           openApp("camera");
+        } else if (k === "v") {
+          e.preventDefault();
+          openApp("studio");
         } else if (k === "d") {
           e.preventDefault();
           toggleDoorMenu();
@@ -3131,6 +3698,7 @@
       const dock = document.getElementById("dockChips");
       dock.innerHTML = `
         <button class="dock-chip" onclick="openApp('arena')">${getArenaIconSvg(16)} Zozen Arena</button>
+        <button class="dock-chip" onclick="openApp('studio')">${getStudioIconSvg(16)} الاستوديو</button>
         <button class="dock-chip" onclick="openApp('terminal')">${getTerminalIconSvg(16)} Terminal</button>
         <button class="dock-chip" onclick="openDualBootInstaller()">${DOORS_INSTALL_ICON_SVG} تثبيت / جهاز ثانوي</button>
         <button class="dock-chip" onclick="openApp('camera')">${getCameraIconSvg(16)} Camera</button>
@@ -3185,6 +3753,12 @@
     }
 
     function stopCameraStream() {
+      if (mediaRecorderRef && mediaRecorderRef.state !== "inactive") {
+        try { mediaRecorderRef.stop(); } catch {}
+      }
+      mediaRecorderRef = null;
+      isRecordingVideo = false;
+      isVideoPaused = false;
       if (cameraStreamRef) {
         try {
           cameraStreamRef.getTracks().forEach(track => track.stop());
@@ -3272,12 +3846,337 @@
       if (appKey !== "camera") stopCameraStream();
       if (appKey !== "arena") stopArenaLoop();
       if (appKey === "arena") return renderArenaApp();
+      if (appKey === "studio") return renderStudioApp();
       if (appKey === "terminal") return renderTerminalApp();
       if (appKey === "phone" || appKey === "calls") return renderPhoneApp();
       if (appKey === "camera") return renderCameraApp();
       if (appKey === "store") return renderStoreApp(true);
       if (appKey === "settings") return renderSettingsApp();
       if (appKey === "install") return openDualBootInstaller();
+    }
+
+    // ==================== الكاميرا والاستوديو ====================
+    function updateCameraCaptureUi() {
+      const circleBtn = document.getElementById("camWhiteCircleBtn");
+      const pauseBtn = document.getElementById("camPauseBarsBtn");
+      const statusTxt = document.getElementById("cameraRecStatusText");
+
+      if (circleBtn) {
+        circleBtn.classList.toggle("recording", isRecordingVideo);
+        circleBtn.innerHTML = isRecordingVideo
+          ? `<span style="width:18px;height:18px;border-radius:4px;background:#dc2626;display:inline-block"></span>`
+          : `<span style="width:42px;height:42px;border-radius:50%;background:#ffffff;display:inline-block"></span>`;
+      }
+
+      if (pauseBtn) {
+        pauseBtn.style.display = isRecordingVideo ? "inline-flex" : "none";
+        pauseBtn.classList.toggle("paused", isVideoPaused);
+      }
+
+      if (statusTxt) {
+        if (!isRecordingVideo) {
+          statusTxt.textContent = "جاهز: اضغط الدائرة البيضاء لالتقاط صورة أو ابدأ تسجيل فيديو";
+        } else if (isVideoPaused) {
+          statusTxt.textContent = "الفيديو متوقف مؤقتاً — اضغط (||) للاستئناف أو الزر الأحمر للحفظ في الاستوديو";
+        } else {
+          statusTxt.textContent = "جاري تسجيل الفيديو... اضغط (||) للإيقاف المؤقت أو الزر الأحمر لإغلاق وحفظ الفيديو";
+        }
+      }
+    }
+
+    function handleCameraWhiteCircleClick() {
+      const modeEl = document.getElementById("cameraCaptureModeSelect");
+      const mode = modeEl?.value || "photo";
+
+      if (mode === "video") {
+        if (!isRecordingVideo) {
+          startCameraVideoRecording();
+        } else {
+          stopAndSaveCameraVideo();
+        }
+        return;
+      }
+
+      captureCameraPhoto();
+    }
+
+    function startCameraVideoRecording() {
+      if (!cameraStreamRef) {
+        return showToast("شغّل الكاميرا أولاً لبدء تسجيل الفيديو");
+      }
+      if (typeof MediaRecorder === "undefined") {
+        return showToast("المتصفح الحالي لا يدعم تسجيل الفيديو المباشر");
+      }
+
+      recordedVideoChunks = [];
+      isVideoPaused = false;
+
+      try {
+        const recorder = new MediaRecorder(cameraStreamRef);
+        recorder.ondataavailable = (ev) => {
+          if (ev.data && ev.data.size > 0) {
+            recordedVideoChunks.push(ev.data);
+          }
+        };
+        recorder.onstop = () => {
+          const blob = new Blob(recordedVideoChunks, { type: recorder.mimeType || "video/webm" });
+          recordedVideoChunks = [];
+          isRecordingVideo = false;
+          isVideoPaused = false;
+          updateCameraCaptureUi();
+
+          if (blob.size > 0) {
+            const reader = new FileReader();
+            reader.onload = () => {
+              const dataUrl = String(reader.result || "");
+              const saved = addMediaToStudio({
+                type: "video",
+                title: `فيديو_${new Date().toLocaleTimeString("ar-IQ").replace(/:/g, "-")}.webm`,
+                dataUrl
+              });
+              showToast(`تم إغلاق الفيديو وحفظه في الاستوديو: ${saved.title}`);
+            };
+            reader.readAsDataURL(blob);
+          }
+        };
+        recorder.start();
+        mediaRecorderRef = recorder;
+        isRecordingVideo = true;
+        playCameraShutterSound("video_start");
+        updateCameraCaptureUi();
+        showToast("بدأ تسجيل الفيديو مع صوت التنبيه");
+      } catch {
+        showToast("تعذر بدء تسجيل الفيديو من الكاميرا");
+      }
+    }
+
+    function togglePauseCameraVideo() {
+      if (!mediaRecorderRef || !isRecordingVideo) return;
+      try {
+        if (!isVideoPaused && mediaRecorderRef.state === "recording") {
+          mediaRecorderRef.pause();
+          isVideoPaused = true;
+          playCameraShutterSound("video_stop");
+          showToast("تم إيقاف الفيديو مؤقتاً");
+        } else if (isVideoPaused && mediaRecorderRef.state === "paused") {
+          mediaRecorderRef.resume();
+          isVideoPaused = false;
+          playCameraShutterSound("video_start");
+          showToast("تم استئناف تسجيل الفيديو");
+        }
+      } catch {}
+      updateCameraCaptureUi();
+    }
+
+    function stopAndSaveCameraVideo() {
+      if (!mediaRecorderRef || mediaRecorderRef.state === "inactive") {
+        isRecordingVideo = false;
+        isVideoPaused = false;
+        updateCameraCaptureUi();
+        return;
+      }
+      playCameraShutterSound("video_stop");
+      try {
+        mediaRecorderRef.stop();
+      } catch {}
+    }
+
+    function renderStudioApp() {
+      const modal = document.getElementById("windowModal");
+      const content = document.getElementById("winContent");
+      content.classList.remove("store-bg");
+      document.getElementById("winTitle").textContent = "الاستوديو — معرض الصور والفيديوهات";
+
+      const cardsHtml = studioMediaList.length
+        ? studioMediaList.map(item => {
+            const mediaPreview = item.type === "video"
+              ? `<video class="studio-media-thumb" src="${escapeHtml(item.dataUrl)}" controls playsinline></video>`
+              : `<img class="studio-media-thumb" src="${escapeHtml(item.dataUrl)}" alt="${escapeHtml(item.title)}" />`;
+
+            return `
+              <div class="studio-media-card">
+                ${mediaPreview}
+                <div>
+                  <strong style="font-size:12.5px">${escapeHtml(item.title)}</strong>
+                  <div style="font-size:11px;color:var(--muted)">${item.type === "video" ? "فيديو" : "صورة"} • ${escapeHtml(item.createdAt || "")}</div>
+                </div>
+                <div style="display:flex;gap:6px;flex-wrap:wrap">
+                  <a class="btn teal" style="flex:1" href="${escapeHtml(item.dataUrl)}" download="${escapeHtml(item.title)}">تنزيل</a>
+                  <button type="button" class="btn danger" onclick="deleteStudioMedia('${escapeHtml(item.id)}')">حذف</button>
+                </div>
+              </div>
+            `;
+          }).join("")
+        : `<div class="card"><span style="font-size:12.5px;color:var(--muted)">الاستوديو فارغ حالياً — التقط صورة أو سجل فيديو من الكاميرا ليظهر هنا تلقائياً.</span></div>`;
+
+      content.innerHTML = `
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+            <div style="display:flex;align-items:center;gap:10px">
+              ${getStudioIconSvg(34)}
+              <div>
+                <strong>الاستوديو (${studioMediaList.length} عنصر)</strong>
+                <div style="font-size:11.5px;color:var(--muted)">يحتوي على الصور الملتقطة والفيديوهات المحفوظة من الكاميرا</div>
+              </div>
+            </div>
+            <button type="button" class="btn blue" onclick="openApp('camera')">فتح الكاميرا</button>
+          </div>
+        </div>
+        <div class="studio-grid">${cardsHtml}</div>
+      `;
+      modal.classList.add("open");
+    }
+
+    function renderCameraApp() {
+      const modal = document.getElementById("windowModal");
+      const content = document.getElementById("winContent");
+      content.classList.remove("store-bg");
+      document.getElementById("winTitle").textContent = "Camera";
+
+      content.innerHTML = `
+        <div class="card camera-stage">
+          <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px">
+            <div style="display:flex;align-items:center;gap:10px">
+              ${getCameraIconSvg(32)}
+              <div>
+                <strong>Camera</strong>
+                <div id="cameraRecStatusText" style="font-size:11.5px;color:var(--muted)">جاهز: اضغط الدائرة البيضاء لالتقاط صورة أو ابدأ تسجيل فيديو</div>
+              </div>
+            </div>
+            <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
+              <select id="cameraCaptureModeSelect" style="width:auto;padding:5px 8px" onchange="updateCameraCaptureUi()">
+                <option value="photo">وضع صورة</option>
+                <option value="video">وضع فيديو</option>
+              </select>
+              <button type="button" class="btn secondary" onclick="openApp('studio')">الاستوديو (${studioMediaList.length})</button>
+            </div>
+          </div>
+
+          <video id="cameraVideoPreview" class="camera-viewport" autoplay playsinline muted></video>
+          <canvas id="cameraCaptureCanvas" style="display:none"></canvas>
+
+          <div class="cam-controls-bar">
+            <button
+              type="button"
+              id="camWhiteCircleBtn"
+              class="cam-white-circle-btn"
+              onclick="handleCameraWhiteCircleClick()"
+              title="التقاط / بدء أو إنهاء الفيديو"
+              aria-label="التقاط أو بدء أو إنهاء الفيديو"
+            ></button>
+
+            <button
+              type="button"
+              id="camPauseBarsBtn"
+              class="cam-pause-bars-btn"
+              style="display:none"
+              onclick="togglePauseCameraVideo()"
+              title="إيقاف الفيديو مؤقتاً / استئناف"
+              aria-label="إيقاف الفيديو مؤقتاً"
+            >
+              <span class="pause-bar-line"></span>
+              <span class="pause-bar-line"></span>
+            </button>
+          </div>
+
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button type="button" class="btn ok" onclick="startDeviceCamera()">تشغيل الكاميرا</button>
+            <button type="button" class="btn secondary" onclick="stopDeviceCameraWithToast()">إيقاف الكاميرا</button>
+          </div>
+
+          <div id="cameraSnapshotBox" style="display:${lastCapturedPhotoUrl ? "flex" : "none"};flex-direction:column;gap:8px;padding-top:6px;border-top:1px solid var(--border)">
+            <strong style="font-size:12.5px">آخر صورة ملتقطة:</strong>
+            <img id="cameraSnapshotImg" class="camera-snapshot-img" src="${escapeHtml(lastCapturedPhotoUrl)}" alt="لقطة الكاميرا" />
+            <div style="display:flex;gap:8px;flex-wrap:wrap">
+              <a id="cameraDownloadLink" class="btn teal" href="${escapeHtml(lastCapturedPhotoUrl)}" download="Doors_Camera_Snapshot.png">تنزيل الصورة (PNG)</a>
+              <button type="button" class="btn" onclick="setCapturedPhotoAsAvatar()">تعيين كصورة للحساب</button>
+            </div>
+          </div>
+        </div>
+      `;
+      modal.classList.add("open");
+      updateCameraCaptureUi();
+      startDeviceCamera();
+    }
+
+    async function startDeviceCamera() {
+      const videoEl = document.getElementById("cameraVideoPreview");
+      if (!videoEl) return;
+      stopCameraStream();
+
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        return showToast("المتصفح الحالي لا يدعم الوصول المباشر للكاميرا");
+      }
+
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: "user" },
+          audio: true
+        });
+        cameraStreamRef = stream;
+        videoEl.srcObject = stream;
+        await videoEl.play().catch(() => {});
+        showToast("تم تشغيل الكاميرا");
+      } catch {
+        try {
+          const fallbackStream = await navigator.mediaDevices.getUserMedia({
+            video: { facingMode: "user" },
+            audio: false
+          });
+          cameraStreamRef = fallbackStream;
+          videoEl.srcObject = fallbackStream;
+          await videoEl.play().catch(() => {});
+          showToast("تم تشغيل الكاميرا");
+        } catch {
+          showToast("تعذر الوصول إلى الكاميرا: تحقق من الصلاحيات أو وجود كاميرا متصلة");
+        }
+      }
+    }
+
+    function stopDeviceCameraWithToast() {
+      stopCameraStream();
+      updateCameraCaptureUi();
+      const videoEl = document.getElementById("cameraVideoPreview");
+      if (videoEl) videoEl.srcObject = null;
+      showToast("تم إيقاف الكاميرا");
+    }
+
+    function captureCameraPhoto() {
+      const videoEl = document.getElementById("cameraVideoPreview");
+      const canvasEl = document.getElementById("cameraCaptureCanvas");
+      if (!videoEl || !canvasEl || !cameraStreamRef || !videoEl.videoWidth) {
+        return showToast("شغّل الكاميرا أولاً لالتقاط صورة");
+      }
+
+      playCameraShutterSound("photo");
+
+      canvasEl.width = videoEl.videoWidth;
+      canvasEl.height = videoEl.videoHeight;
+      const ctx = canvasEl.getContext("2d");
+      ctx.drawImage(videoEl, 0, 0, canvasEl.width, canvasEl.height);
+
+      const dataUrl = canvasEl.toDataURL("image/png");
+      lastCapturedPhotoUrl = dataUrl;
+      addMediaToStudio({
+        type: "photo",
+        title: `صورة_${new Date().toLocaleTimeString("ar-IQ").replace(/:/g, "-")}.png`,
+        dataUrl
+      });
+
+      const box = document.getElementById("cameraSnapshotBox");
+      const img = document.getElementById("cameraSnapshotImg");
+      const dl = document.getElementById("cameraDownloadLink");
+      if (box) box.style.display = "flex";
+      if (img) img.src = dataUrl;
+      if (dl) dl.href = dataUrl;
+      showToast("تم التقاط الصورة وحفظها في الاستوديو");
+    }
+
+    function setCapturedPhotoAsAvatar() {
+      if (!lastCapturedPhotoUrl) return showToast("التقط صورة أولاً");
+      state.account.avatarUrl = lastCapturedPhotoUrl;
+      saveState();
+      showToast("تم تعيين الصورة الملتقطة كصورة لحسابك");
     }
 
     // ==================== وحدة الطرفية (Terminal) ====================
@@ -3300,6 +4199,7 @@
           "  touch <file> [text]  Create personal file",
           "  cat <file>           Read personal file content",
           "  drive [C:|D:|E:]    Show or set target drive",
+          "  studio               Open Studio",
           "  arena                Open Zozen Arena",
           "  store                Open Zozen Store",
           "  clear                Clear terminal output"
@@ -3345,6 +4245,11 @@
         state.settings.targetDrive = arg1.toUpperCase();
         saveState();
         return `Target drive updated to: ${state.settings.targetDrive}`;
+      }
+
+      if (cmd === "studio") {
+        setTimeout(() => openApp("studio"), 80);
+        return "Launching Studio...";
       }
 
       if (cmd === "arena") {
@@ -4291,109 +5196,6 @@
       startArenaLoop();
     }
 
-    function renderCameraApp() {
-      const modal = document.getElementById("windowModal");
-      const content = document.getElementById("winContent");
-      content.classList.remove("store-bg");
-      document.getElementById("winTitle").textContent = "Camera";
-
-      content.innerHTML = `
-        <div class="card camera-stage">
-          <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px">
-            <div style="display:flex;align-items:center;gap:10px">
-              ${getCameraIconSvg(32)}
-              <div>
-                <strong>Camera</strong>
-                <div style="font-size:11.5px;color:var(--muted)">تطبيق كاميرا مدمج في Doors OS Pro — لا يمكن حذفه من النظام</div>
-              </div>
-            </div>
-            <span class="status-pill on">محمي في النظام</span>
-          </div>
-
-          <video id="cameraVideoPreview" class="camera-viewport" autoplay playsinline muted></video>
-          <canvas id="cameraCaptureCanvas" style="display:none"></canvas>
-
-          <div style="display:flex;gap:8px;flex-wrap:wrap">
-            <button type="button" class="btn ok" onclick="startDeviceCamera()">تشغيل الكاميرا</button>
-            <button type="button" class="btn blue" onclick="captureCameraPhoto()">التقاط صورة</button>
-            <button type="button" class="btn secondary" onclick="stopDeviceCameraWithToast()">إيقاف الكاميرا</button>
-          </div>
-
-          <div id="cameraSnapshotBox" style="display:${lastCapturedPhotoUrl ? "flex" : "none"};flex-direction:column;gap:8px;padding-top:6px;border-top:1px solid var(--border)">
-            <strong style="font-size:12.5px">آخر صورة ملتقطة:</strong>
-            <img id="cameraSnapshotImg" class="camera-snapshot-img" src="${escapeHtml(lastCapturedPhotoUrl)}" alt="لقطة الكاميرا" />
-            <div style="display:flex;gap:8px;flex-wrap:wrap">
-              <a id="cameraDownloadLink" class="btn teal" href="${escapeHtml(lastCapturedPhotoUrl)}" download="Doors_Camera_Snapshot.png">تنزيل الصورة (PNG)</a>
-              <button type="button" class="btn" onclick="setCapturedPhotoAsAvatar()">تعيين كصورة للحساب</button>
-            </div>
-          </div>
-        </div>
-      `;
-      modal.classList.add("open");
-      startDeviceCamera();
-    }
-
-    async function startDeviceCamera() {
-      const videoEl = document.getElementById("cameraVideoPreview");
-      if (!videoEl) return;
-      stopCameraStream();
-
-      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-        return showToast("المتصفح الحالي لا يدعم الوصول المباشر للكاميرا");
-      }
-
-      try {
-        const stream = await navigator.mediaDevices.getUserMedia({
-          video: { facingMode: "user" },
-          audio: false
-        });
-        cameraStreamRef = stream;
-        videoEl.srcObject = stream;
-        await videoEl.play().catch(() => {});
-        showToast("تم تشغيل الكاميرا");
-      } catch {
-        showToast("تعذر الوصول إلى الكاميرا: تحقق من الصلاحيات أو وجود كاميرا متصلة");
-      }
-    }
-
-    function stopDeviceCameraWithToast() {
-      stopCameraStream();
-      const videoEl = document.getElementById("cameraVideoPreview");
-      if (videoEl) videoEl.srcObject = null;
-      showToast("تم إيقاف الكاميرا");
-    }
-
-    function captureCameraPhoto() {
-      const videoEl = document.getElementById("cameraVideoPreview");
-      const canvasEl = document.getElementById("cameraCaptureCanvas");
-      if (!videoEl || !canvasEl || !cameraStreamRef || !videoEl.videoWidth) {
-        return showToast("شغّل الكاميرا أولاً لالتقاط صورة");
-      }
-
-      canvasEl.width = videoEl.videoWidth;
-      canvasEl.height = videoEl.videoHeight;
-      const ctx = canvasEl.getContext("2d");
-      ctx.drawImage(videoEl, 0, 0, canvasEl.width, canvasEl.height);
-
-      const dataUrl = canvasEl.toDataURL("image/png");
-      lastCapturedPhotoUrl = dataUrl;
-
-      const box = document.getElementById("cameraSnapshotBox");
-      const img = document.getElementById("cameraSnapshotImg");
-      const dl = document.getElementById("cameraDownloadLink");
-      if (box) box.style.display = "flex";
-      if (img) img.src = dataUrl;
-      if (dl) dl.href = dataUrl;
-      showToast("تم التقاط الصورة بنجاح");
-    }
-
-    function setCapturedPhotoAsAvatar() {
-      if (!lastCapturedPhotoUrl) return showToast("التقط صورة أولاً");
-      state.account.avatarUrl = lastCapturedPhotoUrl;
-      saveState();
-      showToast("تم تعيين الصورة الملتقطة كصورة لحسابك");
-    }
-
     function renderPhoneApp() {
       const phone = ensurePhoneNumber();
       const modal = document.getElementById("windowModal");
@@ -4803,139 +5605,119 @@
               <div>الرابط: <strong style="direction:ltr;display:inline-block">${escapeHtml(item.url || "")}</strong></div>
               <div>رابط التشغيل المباشر: <strong style="direction:ltr;display:inline-block">${escapeHtml(targetLaunch || item.url || "")}</strong></div>
               ${item.description ? `<div>الوصف الدلالي: <strong>${escapeHtml(item.description)}</strong></div>` : ""}
-              <div>المجلد: <strong>${inFolder ? `مجلد ${escapeHtml(inFolder.name)}` : "على سطح المكتب مباشرة"}</strong></div>
-              <div>طريقة الفتح: <strong>نافذة Edge مستقلة</strong></div>
-              <div>الحالة في المتجر: <strong>مجاني بالكامل</strong></div>
-              <div>الحساب الرافع: <strong>${escapeHtml(item.owner || "System")}</strong> ${isMine ? "(حسابك الحالي)" : ""}</div>
+              <div>المجلد: <strong>${inFolder ? `مجلد ${escapeHtml(inFolder.name)}` : "سطح المكتب مباشرة"}</strong></div>
+              <div>الحالة: <strong>${onDesktop ? "محفوظ على الجهاز" : "في المتجر فقط (غير منزّل على الجهاز)"}</strong></div>
+              <div>الناشر: <strong>${escapeHtml(item.owner || "System")}</strong> — النوع: <strong>مجاني • نافذة Edge</strong></div>
             </div>
             <div style="display:flex;gap:8px;flex-wrap:wrap">
-              ${!onDesktop
-                ? `<button class="btn teal" onclick="installStoreLink('${escapeHtml(item.id)}')">تنزيل وحفظ على الجهاز</button>`
-                : `<button class="btn ok" onclick="openStoreItemById('${escapeHtml(item.id)}')">فتح في نافذة Edge</button>`}
-              ${protectedItem
-                ? `<span class="status-pill">تطبيق نظام محمي</span>`
-                : (onDesktop ? `<button class="btn danger" onclick="removeStoreLink('${escapeHtml(item.id)}')">إزالة من سطح المكتب</button>` : "")}
+              ${!onDesktop ? `<button class="btn teal" onclick="installStoreLink('${escapeHtml(item.id)}')">تنزيل على الجهاز</button>` : `<button class="btn ok" onclick="openStoreItemById('${escapeHtml(item.id)}')">فتح في نافذة Edge</button>`}
+              ${!protectedItem && onDesktop ? `<button class="btn danger" onclick="removeStoreLink('${escapeHtml(item.id)}')">إزالة من الجهاز</button>` : ""}
+              ${isMine ? `<span class="status-pill on">من مرفوعات حسابك</span>` : ""}
             </div>
           </div>
         `;
       }
 
       if (storeInnerBox.mode === "my_uploads") {
-        const rowsHtml = !curUser
-          ? `<div style="font-size:12px;color:var(--muted)">سجّل الدخول في المتجر أولاً لعرض المواقع المرفوعة على حسابك.</div>`
-          : (mySites.length
-              ? mySites.map(s => {
-                  const onDesk = isItemOnDesktop(s);
-                  return `
-                    <div class="net-row">
-                      <div>
-                        <strong>${escapeHtml(s.title)}</strong>
-                        <div style="font-size:11px;color:var(--muted);direction:ltr;text-align:right">${escapeHtml(s.url || "")}</div>
-                      </div>
-                      <div style="display:flex;gap:6px">
-                        ${!onDesk
-                          ? `<button class="btn teal" onclick="installStoreLink('${escapeHtml(s.id)}')">تنزيل على الجهاز</button>`
-                          : `<button class="btn ok" onclick="openStoreItemById('${escapeHtml(s.id)}')">فتح في نافذة Edge</button>`}
-                        ${!isProtectedApp(s) && onDesk ? `<button class="btn danger" onclick="removeStoreLink('${escapeHtml(s.id)}')">إزالة</button>` : ""}
-                      </div>
-                    </div>
-                  `;
-                }).join("")
-              : `<div style="font-size:12px;color:var(--muted)">لم تقم برفع أي مواقع على حساب <strong>${escapeHtml(curUser.username)}</strong> بعد.</div>`);
+        const rows = mySites.length
+          ? mySites.map(s => `
+              <div class="net-row">
+                <div>
+                  <strong>${escapeHtml(s.title)}</strong>
+                  <div style="font-size:11px;color:var(--muted);direction:ltr;text-align:right">${escapeHtml(s.url || "")}</div>
+                </div>
+                <div style="display:flex;gap:6px">
+                  ${!isItemOnDesktop(s) ? `<button class="btn teal" onclick="installStoreLink('${escapeHtml(s.id)}')">تنزيل على الجهاز</button>` : `<button class="btn ok" onclick="openStoreItemById('${escapeHtml(s.id)}')">فتح في Edge</button>`}
+                  ${!isProtectedApp(s) && isItemOnDesktop(s) ? `<button class="btn danger" onclick="removeStoreLink('${escapeHtml(s.id)}')">إزالة</button>` : ""}
+                </div>
+              </div>
+            `).join("")
+          : `<div style="font-size:12px;color:var(--muted)">لا توجد مواقع مرفوعة باسم الحساب الحالي بعد.</div>`;
 
         return `
           <div class="store-inner-drawer">
             <div style="display:flex;justify-content:space-between;align-items:center">
-              <strong>مواقع رفعتها (${curUser ? escapeHtml(curUser.username) : "غير مسجل"})</strong>
+              <strong>المواقع التي رفعتها (${mySites.length})</strong>
               <button class="btn secondary" onclick="closeStoreInnerBox()">إغلاق</button>
             </div>
-            <div style="display:flex;flex-direction:column;gap:8px">${rowsHtml}</div>
+            <div style="display:flex;flex-direction:column;gap:6px">${rows}</div>
           </div>
         `;
       }
 
       if (storeInnerBox.mode === "duplicates") {
-        const dupHtml = blockedDuplicateAttempts.length
+        const dupRows = blockedDuplicateAttempts.length
           ? blockedDuplicateAttempts.slice().reverse().map(d => `
               <div class="net-row">
-                <div>
-                  <strong style="direction:ltr;display:inline-block">${escapeHtml(d.url)}</strong>
-                  <div style="font-size:11px;color:var(--muted)">محاولة بواسطة: ${escapeHtml(d.user)} — ${escapeHtml(d.time)}</div>
-                </div>
-                <span class="status-pill off">مرفوض (مكرر)</span>
+                <div style="font-size:11.5px;direction:ltr;text-align:right">${escapeHtml(d.url)}</div>
+                <span class="status-pill off">${escapeHtml(d.user)} • ${escapeHtml(d.time)}</span>
               </div>
             `).join("")
-          : `<div style="font-size:12px;color:var(--muted)">أي موقع مرفوع مسبقاً يُمنع رفعه مرة ثانية تلقائياً سواء من نفس الحساب أو من حساب آخر.</div>`;
+          : `<div style="font-size:12px;color:var(--muted)">نظام منع التكرار مفعل — لم يتم تسجيل محاولات مكررة حتى الآن.</div>`;
 
         return `
           <div class="store-inner-drawer">
             <div style="display:flex;justify-content:space-between;align-items:center">
-              <strong>سجل منع المواقع المكررة</strong>
+              <strong>منع التكرار (${blockedDuplicateAttempts.length} محاولة محجوبة)</strong>
               <button class="btn secondary" onclick="closeStoreInnerBox()">إغلاق</button>
             </div>
-            <div style="display:flex;flex-direction:column;gap:8px">${dupHtml}</div>
+            <div style="display:flex;flex-direction:column;gap:6px">${dupRows}</div>
+          </div>
+        `;
+      }
+
+      if (storeInnerBox.mode === "install_list") {
+        const uninstalledSites = state.store.links.filter(l => !isProtectedApp(l) && !isItemOnDesktop(l));
+        const rows = uninstalledSites.length
+          ? uninstalledSites.map(s => `
+              <div class="net-row">
+                <div>
+                  <strong>${escapeHtml(s.title)}</strong>
+                  <div style="font-size:11px;color:var(--muted)">في المتجر فقط — غير منزّل على الجهاز</div>
+                </div>
+                <button class="btn teal" onclick="installStoreLink('${escapeHtml(s.id)}')">تنزيل على الجهاز</button>
+              </div>
+            `).join("")
+          : `<div style="font-size:12px;color:var(--muted)">جميع مواقع المتجر الإضافية محفوظة على الجهاز حالياً.</div>`;
+
+        return `
+          <div class="store-inner-drawer">
+            <div style="display:flex;justify-content:space-between;align-items:center">
+              <strong>المواقع غير المنزّلة على الجهاز (${uninstalledSites.length})</strong>
+              <button class="btn secondary" onclick="closeStoreInnerBox()">إغلاق</button>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:6px">${rows}</div>
           </div>
         `;
       }
 
       if (storeInnerBox.mode === "protected_info") {
-        const protList = state.store.links.filter(isProtectedApp).map(p => `
-          <div class="net-row">
-            <strong>${escapeHtml(p.title)}</strong>
-            <span class="status-pill on">محمي من الحذف</span>
-          </div>
-        `).join("");
-
+        const protNames = PROTECTED_SYSTEM_ITEMS.map(p => p.title).join(" • ");
         return `
           <div class="store-inner-drawer">
             <div style="display:flex;justify-content:space-between;align-items:center">
-              <strong>تطبيقات النظام المحمية</strong>
+              <strong>التطبيقات المحمية الأساسية</strong>
               <button class="btn secondary" onclick="closeStoreInnerBox()">إغلاق</button>
             </div>
-            <div style="display:flex;flex-direction:column;gap:8px">
-              <div class="net-row"><strong>Zozen Arena</strong><span class="status-pill on">محمي من الحذف</span></div>
-              <div class="net-row"><strong>Camera</strong><span class="status-pill on">محمي من الحذف</span></div>
-              <div class="net-row"><strong>NC Phone</strong><span class="status-pill on">محمي من الحذف</span></div>
-              <div class="net-row"><strong>Terminal</strong><span class="status-pill on">محمي من الحذف</span></div>
-              <div class="net-row"><strong>Zozen Store</strong><span class="status-pill on">محمي من الحذف</span></div>
-              ${protList}
+            <div style="font-size:12px;color:var(--muted);line-height:1.6">
+              التطبيقات الأساسية للنظام محمية ولا يمكن إزالتها: <strong>${escapeHtml(protNames)}</strong>.
             </div>
           </div>
         `;
       }
 
-      const pendingStoreItems = state.store.links.filter(l => !isProtectedApp(l) && !isItemOnDesktop(l));
-      return `
-        <div class="store-inner-drawer">
-          <div style="display:flex;justify-content:space-between;align-items:center">
-            <strong>مواقع المتجر غير المنزّلة على الجهاز</strong>
-            <button class="btn secondary" onclick="closeStoreInnerBox()">إغلاق</button>
-          </div>
-          ${pendingStoreItems.length
-            ? pendingStoreItems.map(h => `
-                <div class="net-row">
-                  <div>
-                    <strong>${escapeHtml(h.title)}</strong>
-                    <div style="font-size:11px;color:var(--muted);direction:ltr;text-align:right">${escapeHtml(h.url || "")}</div>
-                  </div>
-                  <button class="btn teal" onclick="installStoreLink('${escapeHtml(h.id)}')">تنزيل على الجهاز</button>
-                </div>
-              `).join("")
-            : `<div style="font-size:12px;color:var(--muted)">جميع مواقع المتجر مُنزّلة ومحفوظة على الجهاز حالياً.</div>`}
-        </div>
-      `;
+      return "";
     }
 
-    function renderStoreApp(shouldSync = true) {
-      enforceProtectedApps(state);
-      const modal = document.getElementById("windowModal");
-      const content = document.getElementById("winContent");
-      const prevSearchInput = document.getElementById("storeSearchInput");
-      const wasSearchFocused = document.activeElement === prevSearchInput;
-      const prevCursorPos = wasSearchFocused && typeof prevSearchInput.selectionStart === "number"
-        ? prevSearchInput.selectionStart
+    function renderStoreApp(shouldSync = false) {
+      const searchInputEl = document.getElementById("storeSearchInput");
+      const wasSearchFocused = Boolean(searchInputEl && document.activeElement === searchInputEl);
+      const prevCursorPos = wasSearchFocused && typeof searchInputEl.selectionStart === "number"
+        ? searchInputEl.selectionStart
         : null;
 
+      const modal = document.getElementById("windowModal");
+      const content = document.getElementById("winContent");
       content.classList.add("store-bg");
       document.getElementById("winTitle").textContent = "Zozen Store";
 
@@ -5010,7 +5792,7 @@
             ${getStoreLogoSvg(58)}
             <div>
               <div style="font-size:16px;font-weight:800;color:#0f172a">Zozen Store</div>
-              <div style="font-size:12px;color:#475569">مجلد YouTube يضم Google و Microsoft بينما Meta مباشرة على سطح المكتب</div>
+              <div style="font-size:12px;color:#475569">YouTube على سطح المكتب مباشرة، ومجلد Google يضم خدمات Google و Microsoft</div>
             </div>
           </div>
           <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
@@ -5711,6 +6493,15 @@
       if (avatarEl) {
         state.account.avatarUrl = avatarEl.value.trim();
       }
+      if (state.account.sessionActive) {
+        writePersistedSession({
+          loggedIn: true,
+          username: state.account.username || "Mustafa",
+          identifier: state.account.identifier || state.account.email || "",
+          avatarUrl: state.account.avatarUrl || "",
+          savedAt: Date.now()
+        });
+      }
       saveState();
       renderSettingsApp();
       showToast("تم حفظ بيانات الحساب والصورة");
@@ -5763,6 +6554,7 @@
 
     setWindowScalePercent(100);
     refreshUI();
+    showEntryDoorIfNeeded();
     startClock();
     runNetworkDiagnostic();
     syncLinksFromSupabase();
